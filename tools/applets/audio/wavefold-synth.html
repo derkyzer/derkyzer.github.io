@@ -1,0 +1,3033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="keywords" content="Audio, DSP, Synth, Wavefolder, FFT, Oscilloscope">
+  <title>Wavefold Synth Lab — Interactive Wavefolder &amp; FFT Scope</title>
+  <style>
+    :root {
+      --bg: #07090d;
+      --surface: #0c1016;
+      --surface-alt: #11161f;
+      --canvas-bg: #04060a;
+      --grid-line: rgba(255, 255, 255, 0.055);
+      --grid-major: rgba(255, 255, 255, 0.12);
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --cyan: #00ffff;
+      --cyan-rgb: 0, 255, 255;
+      --magenta: #ff00ff;
+      --magenta-rgb: 255, 0, 255;
+      --yellow: #ffff00;
+      --yellow-rgb: 255, 255, 0;
+      --fold-inf: #3a86ff;
+      --fold-single: #ff3b5c;
+      --fold-clamp: #ff9f1c;
+      --fold-soft: #ffff00;
+      --text: #d8e1ea;
+      --text-muted: #8b9bad;
+      --text-dim: #627285;
+      --heading: #f2f6fa;
+      --key-white: #dce4ec;
+      --key-white-active: #00ffff;
+      --key-black: #0f141c;
+      --key-black-active: #ff00ff;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      --sidebar-w: 304px;
+      --topbar-h: 46px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --surface-alt: #e4eaf1;
+      --canvas-bg: #f6f8fb;
+      --grid-line: rgba(15, 23, 42, 0.06);
+      --grid-major: rgba(15, 23, 42, 0.14);
+      --border: rgba(15, 23, 42, 0.13);
+      --border-strong: rgba(15, 23, 42, 0.26);
+      --cyan: #007a8a;
+      --cyan-rgb: 0, 122, 138;
+      --magenta: #b30086;
+      --magenta-rgb: 179, 0, 134;
+      --yellow: #9a6e00;
+      --yellow-rgb: 154, 110, 0;
+      --fold-inf: #1d5fd6;
+      --fold-single: #c91d3e;
+      --fold-clamp: #c46d00;
+      --fold-soft: #9a6e00;
+      --text: #1c2735;
+      --text-muted: #4b5b6e;
+      --text-dim: #6f8094;
+      --heading: #0b121c;
+      --key-white: #ffffff;
+      --key-white-active: #009fb2;
+      --key-black: #1e293b;
+      --key-black-active: #b30086;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+      border-radius: 0;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      max-width: 100vw;
+      overflow: hidden;
+    }
+
+    /* Top Bar */
+    .topbar {
+      flex: 0 0 auto;
+      height: var(--topbar-h);
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      z-index: 40;
+      min-width: 0;
+    }
+
+    .brand-slot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      border-right: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--heading);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-pip {
+      width: 7px;
+      height: 7px;
+      background: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .topbar-status {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 14px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      min-width: 0;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .topbar-status::-webkit-scrollbar {
+      display: none;
+    }
+
+    .status-metric {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-metric .val {
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    .status-metric .val.mag {
+      color: var(--magenta);
+    }
+
+    .status-metric .val.yel {
+      color: var(--yellow);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: stretch;
+      flex-shrink: 0;
+      border-left: 1px solid var(--border);
+    }
+
+    .top-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 13px;
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .top-btn:last-child {
+      border-right: none;
+    }
+
+    .top-btn:hover {
+      color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.07);
+    }
+
+    .top-btn.is-playing {
+      color: #05070a;
+      background: var(--cyan);
+    }
+
+    html[data-theme="light"] .top-btn.is-playing {
+      color: #ffffff;
+    }
+
+    .top-btn.is-playing:hover {
+      opacity: 0.9;
+      color: #05070a;
+    }
+
+    html[data-theme="light"] .top-btn.is-playing:hover {
+      color: #ffffff;
+    }
+
+    .top-btn[aria-expanded="true"] {
+      color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.08);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      position: relative;
+      flex: 1 1 auto;
+      display: flex;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    /* Left Control Sidebar */
+    .control-sidebar {
+      flex: 0 0 var(--sidebar-w);
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      z-index: 30;
+    }
+
+    .app-shell.sidebar-collapsed .control-sidebar {
+      display: none;
+    }
+
+    .sidebar-scroll {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+    }
+
+    .sidebar-group {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding-bottom: 11px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-group:last-child {
+      border-bottom: none;
+      padding-bottom: 6px;
+    }
+
+    .group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .group-title {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .group-meta {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      color: var(--cyan);
+      letter-spacing: 0.04em;
+    }
+
+    .btn-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 3px;
+    }
+
+    .btn-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3px;
+    }
+
+    .btn-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+
+    .btn-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .lab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 29px;
+      padding: 4px 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: border-color 0.12s ease, color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .lab-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--heading);
+    }
+
+    .lab-btn.active {
+      border-color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.14);
+      color: var(--cyan);
+    }
+
+    .lab-btn.active-inf {
+      border-color: var(--fold-inf);
+      background: rgba(58, 134, 255, 0.16);
+      color: var(--fold-inf);
+    }
+
+    .lab-btn.active-single {
+      border-color: var(--fold-single);
+      background: rgba(255, 59, 92, 0.16);
+      color: var(--fold-single);
+    }
+
+    .lab-btn.active-clamp {
+      border-color: var(--fold-clamp);
+      background: rgba(255, 159, 28, 0.16);
+      color: var(--fold-clamp);
+    }
+
+    .lab-btn.active-soft {
+      border-color: var(--fold-soft);
+      background: rgba(var(--yellow-rgb), 0.14);
+      color: var(--fold-soft);
+    }
+
+    .lab-btn.is-solid {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: #05070a;
+    }
+
+    html[data-theme="light"] .lab-btn.is-solid {
+      color: #ffffff;
+    }
+
+    .lab-btn.is-solid:hover {
+      opacity: 0.9;
+      color: #05070a;
+    }
+
+    html[data-theme="light"] .lab-btn.is-solid:hover {
+      color: #ffffff;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+
+    .preset-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 28px;
+      padding: 4px 7px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 9.5px;
+      text-align: left;
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color 0.12s ease, color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--heading);
+    }
+
+    .preset-btn.active {
+      border-color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.12);
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    .preset-idx {
+      color: var(--text-dim);
+      font-size: 8.5px;
+      flex-shrink: 0;
+    }
+
+    .preset-btn.active .preset-idx {
+      color: var(--cyan);
+    }
+
+    .preset-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Slider Controls */
+    .lab-control {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .lab-control-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .lab-control label {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .lab-readout {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      color: var(--cyan);
+      white-space: nowrap;
+    }
+
+    .lab-readout.mag {
+      color: var(--magenta);
+    }
+
+    input[type="range"].lab-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 16px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"].lab-slider::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 2px;
+      background: var(--border-strong);
+    }
+
+    input[type="range"].lab-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 10px;
+      height: 13px;
+      margin-top: -5.5px;
+      background: var(--cyan);
+      border: 1px solid var(--bg);
+    }
+
+    input[type="range"].lab-slider.mag::-webkit-slider-thumb {
+      background: var(--magenta);
+    }
+
+    input[type="range"].lab-slider:hover::-webkit-slider-thumb {
+      background: var(--heading);
+      border-color: var(--cyan);
+    }
+
+    input[type="range"].lab-slider::-moz-range-track {
+      width: 100%;
+      height: 2px;
+      background: var(--border-strong);
+      border: none;
+    }
+
+    input[type="range"].lab-slider::-moz-range-thumb {
+      width: 10px;
+      height: 13px;
+      background: var(--cyan);
+      border: 1px solid var(--bg);
+    }
+
+    input[type="range"].lab-slider.mag::-moz-range-thumb {
+      background: var(--magenta);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      accent-color: var(--cyan);
+      width: 13px;
+      height: 13px;
+      cursor: pointer;
+    }
+
+    .sidebar-hint {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      line-height: 1.5;
+      color: var(--text-dim);
+    }
+
+    /* Main Stage (Dual Canvas + Piano Strip) */
+    .stage-column {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: var(--canvas-bg);
+      overflow: hidden;
+    }
+
+    .canvas-pane {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .scope-pane {
+      flex: 1.45 1 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .fft-pane {
+      flex: 1 1 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .canvas-pane canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    #waveCanvas {
+      cursor: crosshair;
+    }
+
+    #fftCanvas {
+      cursor: crosshair;
+    }
+
+    .pane-overlay-tl {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 8px;
+      background: rgba(7, 9, 13, 0.78);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      pointer-events: none;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--heading);
+    }
+
+    html[data-theme="light"] .pane-overlay-tl,
+    html[data-theme="light"] .pane-overlay-tr {
+      background: rgba(255, 255, 255, 0.84);
+    }
+
+    .pane-overlay-tl .tag {
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .pane-overlay-tl .tag.mag {
+      color: var(--magenta);
+    }
+
+    .pane-overlay-tr {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px;
+      background: rgba(7, 9, 13, 0.78);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      pointer-events: none;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .pane-overlay-tr .k {
+      color: var(--text-dim);
+    }
+
+    .pane-overlay-tr .v {
+      color: var(--text);
+    }
+
+    .pane-overlay-tr .v.cyan {
+      color: var(--cyan);
+    }
+
+    /* Mini Keyboard Strip */
+    .keyboard-bar {
+      flex: 0 0 88px;
+      display: flex;
+      align-items: stretch;
+      background: var(--surface);
+      padding: 6px 10px 8px 10px;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .octave-controls {
+      flex: 0 0 74px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .oct-label {
+      font-family: var(--mono);
+      font-size: 9px;
+      text-align: center;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .oct-val {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--cyan);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .oct-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+    }
+
+    .piano-keys {
+      position: relative;
+      flex: 1 1 auto;
+      display: flex;
+      min-width: 0;
+      height: 100%;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    .piano-key-white {
+      position: relative;
+      flex: 1 1 0;
+      height: 100%;
+      background: var(--key-white);
+      border: 1px solid #090c12;
+      color: #1c2735;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 4px;
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.06s ease;
+    }
+
+    .piano-key-white:hover {
+      background: #c8f5f8;
+    }
+
+    .piano-key-white.active {
+      background: var(--key-white-active);
+      color: #05070a;
+    }
+
+    .piano-key-white .shortcut {
+      font-size: 8px;
+      opacity: 0.55;
+      line-height: 1.1;
+    }
+
+    .piano-key-black {
+      position: absolute;
+      top: 0;
+      height: 58%;
+      background: var(--key-black);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-top: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 3px;
+      font-family: var(--mono);
+      font-size: 8px;
+      cursor: pointer;
+      z-index: 3;
+      transition: background-color 0.06s ease;
+    }
+
+    .piano-key-black:hover {
+      background: #222c3c;
+      color: #ffffff;
+    }
+
+    .piano-key-black.active {
+      background: var(--key-black-active);
+      color: #ffffff;
+      border-color: var(--magenta);
+    }
+
+    .drawer-backdrop {
+      display: none;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(var(--topbar-h) + 10px);
+      right: 12px;
+      padding: 6px 11px;
+      background: var(--surface);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-4px);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      z-index: 100;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 960px) {
+      .brand-slot {
+        display: none;
+      }
+      .pane-overlay-tr {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      :root {
+        --topbar-h: 44px;
+        --sidebar-w: min(304px, 88vw);
+      }
+
+      .control-sidebar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: var(--sidebar-w);
+        box-shadow: 12px 0 36px rgba(0, 0, 0, 0.72);
+        z-index: 35;
+      }
+
+      .sidebar-scroll {
+        padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .app-shell:not(.sidebar-collapsed) .drawer-backdrop {
+        display: block;
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 32;
+      }
+
+      .topbar-status .hide-sm {
+        display: none;
+      }
+
+      .keyboard-bar {
+        flex: 0 0 76px;
+        padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .octave-controls {
+        flex: 0 0 58px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .top-btn .hide-xs {
+        display: none;
+      }
+      .top-btn {
+        padding: 0 9px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <header class="topbar">
+      <div class="brand-slot">
+        <span class="brand-pip" aria-hidden="true"></span>
+        <span>WAVEFOLD LAB</span>
+      </div>
+
+      <div class="topbar-status" aria-live="polite">
+        <span class="status-metric">THD <span class="val" id="metricThd">0.0%</span></span>
+        <span class="status-metric">ODD/EVEN <span class="val mag" id="metricBalance">--</span></span>
+        <span class="status-metric hide-sm">CREST <span class="val yel" id="metricCrest">1.41</span></span>
+        <span class="status-metric hide-sm">DC <span class="val" id="metricDc">0.00</span></span>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="top-btn" id="playToggleBtn" aria-pressed="false" title="Play/Stop continuous tone (Space)">
+          <span id="playBtnLabel">PLAY</span>
+        </button>
+        <button type="button" class="top-btn" id="exportWavBtn" title="Download seamless 44.1kHz WAV loop">
+          <span>WAV</span>
+        </button>
+        <button type="button" class="top-btn" id="exportPngBtn" title="Download scope &amp; FFT PNG snapshot">
+          <span class="hide-xs">PNG</span>
+        </button>
+        <button type="button" class="top-btn" id="themeToggleBtn" title="Toggle dark/light theme">
+          <span class="hide-xs">THEME</span>
+        </button>
+        <button type="button" class="top-btn" id="sidebarToggleBtn" aria-expanded="true" aria-controls="controlSidebar">
+          <span>CTRL</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="control-sidebar" id="controlSidebar" aria-label="Synthesizer and wavefolder controls">
+        <div class="sidebar-scroll">
+          <!-- Presets -->
+          <section class="sidebar-group">
+            <div class="group-header">
+              <span class="group-title">Presets</span>
+              <span class="group-meta" id="presetBadge">WEST COAST</span>
+            </div>
+            <div class="preset-grid" id="presetGrid"></div>
+          </section>
+
+          <!-- Base Waveform -->
+          <section class="sidebar-group">
+            <div class="group-header">
+              <span class="group-title">Base Waveform</span>
+              <span class="group-meta" id="waveBadge">SINE</span>
+            </div>
+            <div class="btn-grid-5" id="waveSelector">
+              <button type="button" class="lab-btn" data-wave="sine">Sin</button>
+              <button type="button" class="lab-btn" data-wave="triangle">Tri</button>
+              <button type="button" class="lab-btn" data-wave="square">Sqr</button>
+              <button type="button" class="lab-btn" data-wave="saw">Saw</button>
+              <button type="button" class="lab-btn" data-wave="custom">Draw</button>
+            </div>
+            <div class="btn-grid-2">
+              <button type="button" class="lab-btn" id="resetCustomBtn">Reset Cycle</button>
+              <button type="button" class="lab-btn" id="resetFoldsBtn">Reset Folds</button>
+            </div>
+          </section>
+
+          <!-- Wavefolder Engine -->
+          <section class="sidebar-group">
+            <div class="group-header">
+              <span class="group-title">FoldLine Engine</span>
+              <span class="group-meta" id="foldModeBadge">INFINITE</span>
+            </div>
+            <div class="btn-grid-4" id="foldModeSelector">
+              <button type="button" class="lab-btn" data-fold="infinite" title="Iterative reflection (waveloop blue line)">Inf</button>
+              <button type="button" class="lab-btn" data-fold="single" title="Single bounce reflection (waveloop red line)">1×Fold</button>
+              <button type="button" class="lab-btn" data-fold="clamp" title="Hard clip clamp">Clamp</button>
+              <button type="button" class="lab-btn" data-fold="soft" title="Analog tanh soft saturation">Soft</button>
+            </div>
+
+            <div class="lab-control">
+              <div class="lab-control-top">
+                <label for="driveSlider">Drive / Gain</label>
+                <span class="lab-readout" id="driveReadout">2.20×</span>
+              </div>
+              <input type="range" class="lab-slider" id="driveSlider" min="0.25" max="6.0" step="0.01" value="2.2">
+            </div>
+
+            <div class="lab-control">
+              <div class="lab-control-top">
+                <label for="upperFoldSlider">Upper Fold (+)</label>
+                <span class="lab-readout" id="upperFoldReadout">+0.72</span>
+              </div>
+              <input type="range" class="lab-slider" id="upperFoldSlider" min="0.08" max="1.2" step="0.01" value="0.72">
+            </div>
+
+            <div class="lab-control">
+              <div class="lab-control-top">
+                <label for="lowerFoldSlider">Lower Fold (−)</label>
+                <span class="lab-readout" id="lowerFoldReadout">−0.72</span>
+              </div>
+              <input type="range" class="lab-slider" id="lowerFoldSlider" min="-1.2" max="-0.08" step="0.01" value="-0.72">
+            </div>
+
+            <label class="toggle-row">
+              <span>Link ± Fold Symmetry</span>
+              <input type="checkbox" id="linkFoldsToggle" checked>
+            </label>
+
+            <div class="lab-control">
+              <div class="lab-control-top">
+                <label for="biasSlider">Symmetry Bias (DC)</label>
+                <span class="lab-readout" id="biasReadout">0.00</span>
+              </div>
+              <input type="range" class="lab-slider" id="biasSlider" min="-1.0" max="1.0" step="0.01" value="0">
+            </div>
+
+            <div class="lab-control">
+              <div class="lab-control-top">
+                <label for="phaseSlider">Phase Offset</label>
+                <span class="lab-readout" id="phaseReadout">0°</span>
+              </div>
+              <input type="range" class="lab-slider" id="phaseSlider" min="0" max="360" step="1" value="0">
+            </div>
+          </section>
+
+          <!-- Detrough / Envelope (waves/detrough.py) -->
+          <section class="sidebar-group">
+            <div class="group-header">
+              <span class="group-title">Detrough &amp; Envelope</span>
+              <span class="group-meta" id="detroughBadge">WIN 15</span>
+            </div>
+            <div class="lab-control">
+              <div class="lab-control-top">
+                <label for="smoothSlider">Smoothing Window</label>
+                <span class="lab-readout mag" id="smoothReadout">1 (off)</span>
+              </div>
+              <input type="range" class="lab-slider mag" id="smoothSlider" min="1" max="51" step="2" value="1">
+            </div>
+
+            <div class="lab-control">
+              <div class="lab-control-top">
+                <label for="envSlider">Envelope Window</label>
+                <span class="lab-readout mag" id="envReadout">15</span>
+              </div>
+              <input type="range" class="lab-slider mag" id="envSlider" min="3" max="101" step="2" value="15">
+            </div>
+
+            <label class="toggle-row">
+              <span>Show Envelope Overlay</span>
+              <input type="checkbox" id="showEnvToggle" checked>
+            </label>
+            <label class="toggle-row">
+              <span>Show Dry Ghost Wave</span>
+              <input type="checkbox" id="showDryToggle" checked>
+            </label>
+          </section>
+
+          <!-- Audio Output -->
+          <section class="sidebar-group">
+            <div class="group-header">
+              <span class="group-title">Audio Synth</span>
+              <span class="group-meta" id="noteBadge">A3</span>
+            </div>
+            <div class="lab-control">
+              <div class="lab-control-top">
+                <label for="freqSlider">Frequency</label>
+                <span class="lab-readout" id="freqReadout">220.0 Hz</span>
+              </div>
+              <input type="range" class="lab-slider" id="freqSlider" min="55" max="1046.5" step="0.5" value="220">
+            </div>
+
+            <div class="lab-control">
+              <div class="lab-control-top">
+                <label for="volSlider">Output Limit</label>
+                <span class="lab-readout" id="volReadout">45%</span>
+              </div>
+              <input type="range" class="lab-slider" id="volSlider" min="0" max="100" step="1" value="45">
+            </div>
+
+            <div class="lab-control">
+              <div class="lab-control-top">
+                <label for="cyclesSlider">Scope Cycles</label>
+                <span class="lab-readout" id="cyclesReadout">2×</span>
+              </div>
+              <input type="range" class="lab-slider" id="cyclesSlider" min="1" max="4" step="1" value="2">
+            </div>
+          </section>
+
+          <p class="sidebar-hint">
+            Drag the colored fold lines up/down (right-click to toggle Infinite / 1×Fold). Drag control points to sculpt a Custom wave. Keys A–K play notes; Space toggles drone.
+          </p>
+        </div>
+      </aside>
+
+      <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+      <main class="stage-column">
+        <section class="canvas-pane scope-pane" aria-label="Wavefolder single-cycle oscilloscope">
+          <canvas id="waveCanvas"></canvas>
+          <div class="pane-overlay-tl">
+            <span class="tag">SCOPE</span>
+            <span id="scopeTitle">FOLDED CYCLE</span>
+          </div>
+          <div class="pane-overlay-tr" id="scopeHoverReadout">
+            <span><span class="k">AMP</span> <span class="v cyan" id="hovAmp">0.00</span></span>
+            <span><span class="k">DRY</span> <span class="v" id="hovDry">0.00</span></span>
+            <span><span class="k">ENV</span> <span class="v" id="hovEnv">0.00</span></span>
+            <span><span class="k">PH</span> <span class="v" id="hovPhase">0°</span></span>
+          </div>
+        </section>
+
+        <section class="canvas-pane fft-pane" aria-label="Real-time FFT harmonic spectrum">
+          <canvas id="fftCanvas"></canvas>
+          <div class="pane-overlay-tl">
+            <span class="tag mag">FFT</span>
+            <span id="fftSourceLabel">HARMONIC SPECTRUM (H1–H32)</span>
+          </div>
+          <div class="pane-overlay-tr" id="fftHoverReadout">
+            <span><span class="k">H</span> <span class="v cyan" id="hovHarm">H1</span></span>
+            <span><span class="k">FREQ</span> <span class="v" id="hovFreq">220 Hz</span></span>
+            <span><span class="k">MAG</span> <span class="v" id="hovDb">0.0 dB</span></span>
+          </div>
+        </section>
+
+        <section class="keyboard-bar" aria-label="Interactive synth keyboard">
+          <div class="octave-controls">
+            <span class="oct-label">Octave</span>
+            <span class="oct-val" id="octaveReadout">C3</span>
+            <div class="oct-btns">
+              <button type="button" class="lab-btn" id="octDownBtn" aria-label="Octave down">−</button>
+              <button type="button" class="lab-btn" id="octUpBtn" aria-label="Octave up">+</button>
+            </div>
+          </div>
+          <div class="piano-keys" id="pianoKeys"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // Constants & DSP Buffers
+      // ============================================================
+      const TABLE_SIZE = 512;          // Power of 2 for radix-2 FFT
+      const HARMONIC_COUNT = 64;       // Harmonics sent to PeriodicWave
+      const FFT_DISPLAY_HARMONICS = 32;
+      const CUSTOM_POINTS = 16;
+      const MAX_SAFE_GAIN = 0.42;      // Hard output limiter ceiling
+
+      const PRESETS = [
+        {
+          id: 'pure-sine',
+          name: 'Pure Sine',
+          wave: 'sine',
+          foldMode: 'infinite',
+          drive: 1.0,
+          upperFold: 1.0,
+          lowerFold: -1.0,
+          bias: 0.0,
+          phase: 0,
+          smooth: 1,
+          envWindow: 15,
+          freq: 220,
+          cycles: 2
+        },
+        {
+          id: 'west-coast',
+          name: 'West Coast Fold',
+          wave: 'sine',
+          foldMode: 'infinite',
+          drive: 2.35,
+          upperFold: 0.72,
+          lowerFold: -0.72,
+          bias: 0.0,
+          phase: 0,
+          smooth: 1,
+          envWindow: 15,
+          freq: 220,
+          cycles: 2
+        },
+        {
+          id: 'inf-bounce',
+          name: 'Infinite Bounce',
+          wave: 'triangle',
+          foldMode: 'infinite',
+          drive: 4.1,
+          upperFold: 0.56,
+          lowerFold: -0.56,
+          bias: 0.12,
+          phase: 0,
+          smooth: 1,
+          envWindow: 19,
+          freq: 164.8,
+          cycles: 2
+        },
+        {
+          id: 'soft-sat',
+          name: 'Soft Saturation',
+          wave: 'sine',
+          foldMode: 'soft',
+          drive: 2.9,
+          upperFold: 0.85,
+          lowerFold: -0.85,
+          bias: 0.24,
+          phase: 0,
+          smooth: 3,
+          envWindow: 21,
+          freq: 196,
+          cycles: 2
+        },
+        {
+          id: 'sculpted-bell',
+          name: 'Sculpted Bell',
+          wave: 'custom',
+          foldMode: 'single',
+          drive: 1.85,
+          upperFold: 0.68,
+          lowerFold: -0.68,
+          bias: -0.05,
+          phase: 0,
+          smooth: 5,
+          envWindow: 17,
+          freq: 329.6,
+          cycles: 2,
+          custom: [0.0, 0.75, 0.95, 0.2, -0.45, 0.55, 0.9, 0.15, -0.1, -0.78, -0.92, -0.25, 0.4, -0.6, -0.85, -0.2]
+        },
+        {
+          id: 'gritty-saw',
+          name: 'Gritty Saw',
+          wave: 'saw',
+          foldMode: 'single',
+          drive: 2.6,
+          upperFold: 0.62,
+          lowerFold: -0.62,
+          bias: 0.18,
+          phase: 0,
+          smooth: 3,
+          envWindow: 13,
+          freq: 110,
+          cycles: 2
+        }
+      ];
+
+      const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+      const KEYBOARD_MAP = [
+        { offset: 0, name: 'C', black: false, key: 'a' },
+        { offset: 1, name: 'C#', black: true, key: 'w', afterWhite: 0 },
+        { offset: 2, name: 'D', black: false, key: 's' },
+        { offset: 3, name: 'D#', black: true, key: 'e', afterWhite: 1 },
+        { offset: 4, name: 'E', black: false, key: 'd' },
+        { offset: 5, name: 'F', black: false, key: 'f' },
+        { offset: 6, name: 'F#', black: true, key: 't', afterWhite: 3 },
+        { offset: 7, name: 'G', black: false, key: 'g' },
+        { offset: 8, name: 'G#', black: true, key: 'y', afterWhite: 4 },
+        { offset: 9, name: 'A', black: false, key: 'h' },
+        { offset: 10, name: 'A#', black: true, key: 'u', afterWhite: 5 },
+        { offset: 11, name: 'B', black: false, key: 'j' },
+        { offset: 12, name: 'C', black: false, key: 'k' }
+      ];
+
+      // ============================================================
+      // Application State
+      // ============================================================
+      const state = {
+        presetId: 'west-coast',
+        wave: 'sine',
+        foldMode: 'infinite', // infinite | single | clamp | soft
+        drive: 2.35,
+        upperFold: 0.72,
+        lowerFold: -0.72,
+        linkFolds: true,
+        bias: 0.0,
+        phase: 0,
+        smooth: 1,
+        envWindow: 15,
+        showEnv: true,
+        showDry: true,
+        freq: 220,
+        volume: 0.45,
+        cycles: 2,
+        octave: 3,
+        customPoints: Array.from({ length: CUSTOM_POINTS }, (_, i) => Math.sin((i / CUSTOM_POINTS) * Math.PI * 2)),
+        // Derived DSP buffers
+        dryWave: new Float32Array(TABLE_SIZE),
+        foldedWave: new Float32Array(TABLE_SIZE),
+        envelope: new Float32Array(TABLE_SIZE),
+        fftReal: new Float32Array(TABLE_SIZE),
+        fftImag: new Float32Array(TABLE_SIZE),
+        harmMag: new Float32Array(TABLE_SIZE / 2),
+        thdPct: 0,
+        oddEvenRatio: 0,
+        crestFactor: 1.41,
+        dcOffset: 0,
+        // Audio state
+        isDronePlaying: false,
+        activeNotes: new Map(), // midi -> key string
+        currentMidi: 57, // A3
+        // Pointer interaction
+        dragTarget: null, // { type: 'upper'|'lower'|'point', index }
+        hoverScope: null, // { idx, x, y }
+        hoverFft: null,   // { harm }
+        // Theme
+        theme: document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'
+      };
+
+      // ============================================================
+      // DOM References
+      // ============================================================
+      const appShell = document.getElementById('appShell');
+      const waveCanvas = document.getElementById('waveCanvas');
+      const fftCanvas = document.getElementById('fftCanvas');
+      const waveCtx = waveCanvas.getContext('2d');
+      const fftCtx = fftCanvas.getContext('2d');
+      const drawerBackdrop = document.getElementById('drawerBackdrop');
+      const toastEl = document.getElementById('toast');
+
+      const playToggleBtn = document.getElementById('playToggleBtn');
+      const playBtnLabel = document.getElementById('playBtnLabel');
+      const exportWavBtn = document.getElementById('exportWavBtn');
+      const exportPngBtn = document.getElementById('exportPngBtn');
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const sidebarToggleBtn = document.getElementById('sidebarToggleBtn');
+
+      const presetGrid = document.getElementById('presetGrid');
+      const waveSelector = document.getElementById('waveSelector');
+      const foldModeSelector = document.getElementById('foldModeSelector');
+      const resetCustomBtn = document.getElementById('resetCustomBtn');
+      const resetFoldsBtn = document.getElementById('resetFoldsBtn');
+
+      const driveSlider = document.getElementById('driveSlider');
+      const upperFoldSlider = document.getElementById('upperFoldSlider');
+      const lowerFoldSlider = document.getElementById('lowerFoldSlider');
+      const linkFoldsToggle = document.getElementById('linkFoldsToggle');
+      const biasSlider = document.getElementById('biasSlider');
+      const phaseSlider = document.getElementById('phaseSlider');
+      const smoothSlider = document.getElementById('smoothSlider');
+      const envSlider = document.getElementById('envSlider');
+      const showEnvToggle = document.getElementById('showEnvToggle');
+      const showDryToggle = document.getElementById('showDryToggle');
+      const freqSlider = document.getElementById('freqSlider');
+      const volSlider = document.getElementById('volSlider');
+      const cyclesSlider = document.getElementById('cyclesSlider');
+
+      const octDownBtn = document.getElementById('octDownBtn');
+      const octUpBtn = document.getElementById('octUpBtn');
+      const octaveReadout = document.getElementById('octaveReadout');
+      const pianoKeysEl = document.getElementById('pianoKeys');
+
+      // Readouts
+      const metricThd = document.getElementById('metricThd');
+      const metricBalance = document.getElementById('metricBalance');
+      const metricCrest = document.getElementById('metricCrest');
+      const metricDc = document.getElementById('metricDc');
+      const presetBadge = document.getElementById('presetBadge');
+      const waveBadge = document.getElementById('waveBadge');
+      const foldModeBadge = document.getElementById('foldModeBadge');
+      const detroughBadge = document.getElementById('detroughBadge');
+      const noteBadge = document.getElementById('noteBadge');
+      const driveReadout = document.getElementById('driveReadout');
+      const upperFoldReadout = document.getElementById('upperFoldReadout');
+      const lowerFoldReadout = document.getElementById('lowerFoldReadout');
+      const biasReadout = document.getElementById('biasReadout');
+      const phaseReadout = document.getElementById('phaseReadout');
+      const smoothReadout = document.getElementById('smoothReadout');
+      const envReadout = document.getElementById('envReadout');
+      const freqReadout = document.getElementById('freqReadout');
+      const volReadout = document.getElementById('volReadout');
+      const cyclesReadout = document.getElementById('cyclesReadout');
+      const scopeTitle = document.getElementById('scopeTitle');
+      const fftSourceLabel = document.getElementById('fftSourceLabel');
+
+      const hovAmp = document.getElementById('hovAmp');
+      const hovDry = document.getElementById('hovDry');
+      const hovEnv = document.getElementById('hovEnv');
+      const hovPhase = document.getElementById('hovPhase');
+      const hovHarm = document.getElementById('hovHarm');
+      const hovFreq = document.getElementById('hovFreq');
+      const hovDb = document.getElementById('hovDb');
+
+      // ============================================================
+      // Utility Helpers
+      // ============================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('visible');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('visible');
+        }, 1800);
+      }
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function midiToFreq(midi) {
+        return 440 * Math.pow(2, (midi - 69) / 12);
+      }
+
+      function freqToNoteName(freq) {
+        const midi = Math.round(69 + 12 * Math.log2(Math.max(freq, 20) / 440));
+        const name = NOTE_NAMES[((midi % 12) + 12) % 12];
+        const oct = Math.floor(midi / 12) - 1;
+        return name + String(oct);
+      }
+
+      function cssVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      }
+
+      function sampleCatmullRomPeriodic(points, t) {
+        const n = points.length;
+        const pos = ((t % 1) + 1) % 1 * n;
+        const i1 = Math.floor(pos) % n;
+        const frac = pos - Math.floor(pos);
+        const i0 = (i1 - 1 + n) % n;
+        const i2 = (i1 + 1) % n;
+        const i3 = (i1 + 2) % n;
+        const p0 = points[i0];
+        const p1 = points[i1];
+        const p2 = points[i2];
+        const p3 = points[i3];
+        const f2 = frac * frac;
+        const f3 = f2 * frac;
+        return 0.5 * (
+          (2 * p1) +
+          (-p0 + p2) * frac +
+          (2 * p0 - 5 * p1 + 4 * p2 - p3) * f2 +
+          (-p0 + 3 * p1 - 3 * p2 + p3) * f3
+        );
+      }
+
+      // ============================================================
+      // DSP Engine: Base Wave + FoldLine + Detrough + Radix-2 FFT
+      // ============================================================
+      function evalBaseWave(t) {
+        const ph = ((t + state.phase / 360) % 1 + 1) % 1;
+        switch (state.wave) {
+          case 'sine':
+            return Math.sin(ph * Math.PI * 2);
+          case 'triangle':
+            return 1 - 4 * Math.abs(Math.round(ph - 0.25) - (ph - 0.25));
+          case 'square':
+            return Math.sin(ph * Math.PI * 2) >= 0 ? 1 : -1;
+          case 'saw':
+            return 2 * ph - 1;
+          case 'custom':
+            return clamp(sampleCatmullRomPeriodic(state.customPoints, ph), -1.3, 1.3);
+          default:
+            return Math.sin(ph * Math.PI * 2);
+        }
+      }
+
+      function applyFold(x, upper, lower, mode) {
+        if (upper <= lower + 0.02) {
+          upper = lower + 0.02;
+        }
+        let y = x;
+        if (mode === 'clamp') {
+          return clamp(y, lower, upper);
+        }
+        if (mode === 'soft') {
+          // Asymmetric soft saturation scaled to [lower, upper]
+          const mid = 0.5 * (upper + lower);
+          const halfSpan = Math.max(0.05, 0.5 * (upper - lower));
+          return mid + halfSpan * Math.tanh((y - mid) / halfSpan);
+        }
+        if (mode === 'single') {
+          if (y > upper) y = 2 * upper - y;
+          else if (y < lower) y = 2 * lower - y;
+          return clamp(y, -1.6, 1.6);
+        }
+        // 'infinite' — iterative bounce inspired by waveloop/main.py
+        const span = upper - lower;
+        let guard = 0;
+        while ((y > upper || y < lower) && guard < 64) {
+          if (y > upper) y = 2 * upper - y;
+          if (y < lower) y = 2 * lower - y;
+          guard++;
+        }
+        if (guard >= 64) {
+          // Exact triangle-wave fold fallback for extreme drive
+          const m = (((y - lower) % (2 * span)) + 2 * span) % (2 * span);
+          y = m <= span ? lower + m : upper - (m - span);
+        }
+        return y;
+      }
+
+      function circularMovingAverage(src, dst, winSize, useAbs) {
+        const n = src.length;
+        const w = Math.max(1, winSize | 0);
+        if (w <= 1 && !useAbs) {
+          dst.set(src);
+          return;
+        }
+        const half = Math.floor(w / 2);
+        for (let i = 0; i < n; i++) {
+          let sum = 0;
+          for (let k = -half; k <= half; k++) {
+            const idx = (i + k + n * 4) % n;
+            const v = src[idx];
+            sum += useAbs ? Math.abs(v) : v;
+          }
+          dst[i] = sum / (half * 2 + 1);
+        }
+      }
+
+      // In-place radix-2 Cooley-Tukey FFT
+      function fftInPlace(real, imag) {
+        const n = real.length;
+        for (let i = 1, j = 0; i < n; i++) {
+          let bit = n >> 1;
+          for (; j & bit; bit >>= 1) j ^= bit;
+          j ^= bit;
+          if (i < j) {
+            const tr = real[i]; real[i] = real[j]; real[j] = tr;
+            const ti = imag[i]; imag[i] = imag[j]; imag[j] = ti;
+          }
+        }
+        for (let len = 2; len <= n; len <<= 1) {
+          const ang = (-2 * Math.PI) / len;
+          const wLenR = Math.cos(ang);
+          const wLenI = Math.sin(ang);
+          const half = len >> 1;
+          for (let i = 0; i < n; i += len) {
+            let wR = 1;
+            let wI = 0;
+            for (let j = 0; j < half; j++) {
+              const uR = real[i + j];
+              const uI = imag[i + j];
+              const vR = real[i + j + half] * wR - imag[i + j + half] * wI;
+              const vI = real[i + j + half] * wI + imag[i + j + half] * wR;
+              real[i + j] = uR + vR;
+              imag[i + j] = uI + vI;
+              real[i + j + half] = uR - vR;
+              imag[i + j + half] = uI - vI;
+              const nextR = wR * wLenR - wI * wLenI;
+              wI = wR * wLenI + wI * wLenR;
+              wR = nextR;
+            }
+          }
+        }
+      }
+
+      const tempWave = new Float32Array(TABLE_SIZE);
+
+      function recomputeDSP() {
+        const upper = state.upperFold;
+        const lower = state.lowerFold;
+
+        let sum = 0;
+        let sumSq = 0;
+        let peak = 0;
+
+        for (let i = 0; i < TABLE_SIZE; i++) {
+          const t = i / TABLE_SIZE;
+          const dry = evalBaseWave(t) * state.drive + state.bias;
+          state.dryWave[i] = dry;
+          tempWave[i] = applyFold(dry, upper, lower, state.foldMode);
+        }
+
+        // Apply detrough/smoothing circular moving average
+        circularMovingAverage(tempWave, state.foldedWave, state.smooth, false);
+
+        // Compute stats on folded wave
+        for (let i = 0; i < TABLE_SIZE; i++) {
+          const v = state.foldedWave[i];
+          sum += v;
+          sumSq += v * v;
+          const av = Math.abs(v);
+          if (av > peak) peak = av;
+        }
+        const dc = sum / TABLE_SIZE;
+        const rms = Math.sqrt(sumSq / TABLE_SIZE);
+        state.dcOffset = dc;
+        state.crestFactor = rms > 1e-6 ? peak / rms : 0;
+
+        // Calculate envelope like waves/detrough.py: convolve(|signal|, ones(win)/win)
+        circularMovingAverage(state.foldedWave, state.envelope, state.envWindow, true);
+
+        // FFT of single cycle (DC-centered for cleaner audio harmonic readout)
+        for (let i = 0; i < TABLE_SIZE; i++) {
+          state.fftReal[i] = state.foldedWave[i] - dc;
+          state.fftImag[i] = 0;
+        }
+        fftInPlace(state.fftReal, state.fftImag);
+
+        let h1 = 0;
+        let harmSqSum = 0;
+        let oddEnergy = 0;
+        let evenEnergy = 0;
+        const invN = 2 / TABLE_SIZE;
+
+        for (let k = 0; k < TABLE_SIZE / 2; k++) {
+          const re = state.fftReal[k] * invN;
+          const im = state.fftImag[k] * invN;
+          const mag = Math.hypot(re, im);
+          state.harmMag[k] = mag;
+          if (k === 1) {
+            h1 = mag;
+          } else if (k >= 2 && k <= 64) {
+            harmSqSum += mag * mag;
+            if (k % 2 === 1) oddEnergy += mag;
+            else evenEnergy += mag;
+          }
+        }
+        // Include h1 in oddEnergy for balance
+        oddEnergy += h1;
+
+        state.thdPct = h1 > 1e-5 ? Math.min(999, (Math.sqrt(harmSqSum) / h1) * 100) : 0;
+        state.oddEvenRatio = evenEnergy > 1e-4 ? oddEnergy / evenEnergy : -1; // -1 means pure odd
+
+        updateMetricsUI();
+        updatePeriodicWave();
+        renderScope();
+        if (!isAudioActive()) {
+          renderFftStatic();
+        }
+      }
+
+      // ============================================================
+      // Web Audio API Synthesizer Engine
+      // ============================================================
+      let audioCtx = null;
+      let masterGain = null;
+      let analyser = null;
+      let liveFftData = null;
+      let droneOsc = null;
+      let droneGain = null;
+      let currentPeriodicWave = null;
+      let liveAnimId = null;
+
+      function ensureAudioContext() {
+        if (!audioCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) {
+            showToast('Web Audio API unavailable');
+            return null;
+          }
+          audioCtx = new AudioCtx();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = state.volume * MAX_SAFE_GAIN;
+
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 2048;
+          analyser.smoothingTimeConstant = 0.72;
+          liveFftData = new Uint8Array(analyser.frequencyBinCount);
+
+          masterGain.connect(analyser);
+          analyser.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function buildPeriodicWave(ctx) {
+        const real = new Float32Array(HARMONIC_COUNT + 1);
+        const imag = new Float32Array(HARMONIC_COUNT + 1);
+        real[0] = 0;
+        imag[0] = 0;
+        const scale = 2 / TABLE_SIZE;
+        for (let k = 1; k <= HARMONIC_COUNT; k++) {
+          // Web Audio PeriodicWave uses: sum(real[k]*cos(kwt) + imag[k]*sin(kwt))
+          // DFT produces real = cos coeff, imag = -sin coeff
+          real[k] = state.fftReal[k] * scale;
+          imag[k] = -state.fftImag[k] * scale;
+        }
+        return ctx.createPeriodicWave(real, imag, { disableNormalization: false });
+      }
+
+      function updatePeriodicWave() {
+        if (!audioCtx) return;
+        currentPeriodicWave = buildPeriodicWave(audioCtx);
+        if (droneOsc) {
+          droneOsc.setPeriodicWave(currentPeriodicWave);
+        }
+      }
+
+      function isAudioActive() {
+        return state.isDronePlaying || state.activeNotes.size > 0;
+      }
+
+      function startLiveLoop() {
+        if (liveAnimId !== null) return;
+        fftSourceLabel.textContent = 'LIVE AUDIO FFT (ANALYSER)';
+        const tick = () => {
+          if (!isAudioActive() || !analyser) {
+            liveAnimId = null;
+            fftSourceLabel.textContent = 'HARMONIC SPECTRUM (H1–H32)';
+            renderFftStatic();
+            return;
+          }
+          analyser.getByteFrequencyData(liveFftData);
+          renderFftLive();
+          liveAnimId = requestAnimationFrame(tick);
+        };
+        liveAnimId = requestAnimationFrame(tick);
+      }
+
+      function setDronePlaying(play) {
+        if (play) {
+          const ctx = ensureAudioContext();
+          if (!ctx) return;
+          if (!currentPeriodicWave) {
+            currentPeriodicWave = buildPeriodicWave(ctx);
+          }
+          if (!droneOsc) {
+            droneOsc = ctx.createOscillator();
+            droneGain = ctx.createGain();
+            droneGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+            droneOsc.setPeriodicWave(currentPeriodicWave);
+            droneOsc.frequency.setValueAtTime(state.freq, ctx.currentTime);
+            droneOsc.connect(droneGain);
+            droneGain.connect(masterGain);
+            droneOsc.start();
+          }
+          droneOsc.frequency.setTargetAtTime(state.freq, ctx.currentTime, 0.015);
+          droneGain.gain.cancelScheduledValues(ctx.currentTime);
+          droneGain.gain.setTargetAtTime(0.8, ctx.currentTime, 0.025);
+          state.isDronePlaying = true;
+          playToggleBtn.classList.add('is-playing');
+          playToggleBtn.setAttribute('aria-pressed', 'true');
+          playBtnLabel.textContent = 'STOP';
+          startLiveLoop();
+        } else {
+          state.isDronePlaying = false;
+          if (audioCtx && droneGain && droneOsc) {
+            const now = audioCtx.currentTime;
+            const oscToStop = droneOsc;
+            const gainToStop = droneGain;
+            droneOsc = null;
+            droneGain = null;
+            gainToStop.gain.cancelScheduledValues(now);
+            gainToStop.gain.setTargetAtTime(0.0001, now, 0.02);
+            setTimeout(() => {
+              try { oscToStop.stop(); oscToStop.disconnect(); gainToStop.disconnect(); } catch (_) {}
+            }, 140);
+          }
+          playToggleBtn.classList.remove('is-playing');
+          playToggleBtn.setAttribute('aria-pressed', 'false');
+          playBtnLabel.textContent = 'PLAY';
+        }
+      }
+
+      const activeVoices = new Map(); // midi -> { osc, gain }
+
+      function noteOn(midi) {
+        if (activeVoices.has(midi)) return;
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        if (!currentPeriodicWave) currentPeriodicWave = buildPeriodicWave(ctx);
+
+        const freq = midiToFreq(midi);
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.setPeriodicWave(currentPeriodicWave);
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.75, ctx.currentTime + 0.014);
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start();
+
+        activeVoices.set(midi, { osc, gain });
+        state.activeNotes.set(midi, true);
+        state.currentMidi = midi;
+        state.freq = freq;
+        freqSlider.value = String(clamp(freq, parseFloat(freqSlider.min), parseFloat(freqSlider.max)));
+        updateFreqReadout();
+
+        if (droneOsc && audioCtx) {
+          droneOsc.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.012);
+        }
+        highlightKey(midi, true);
+        startLiveLoop();
+      }
+
+      function noteOff(midi) {
+        const voice = activeVoices.get(midi);
+        state.activeNotes.delete(midi);
+        highlightKey(midi, false);
+        if (!voice || !audioCtx) return;
+        activeVoices.delete(midi);
+        const now = audioCtx.currentTime;
+        voice.gain.gain.cancelScheduledValues(now);
+        voice.gain.gain.setTargetAtTime(0.0001, now, 0.03);
+        setTimeout(() => {
+          try { voice.osc.stop(); voice.osc.disconnect(); voice.gain.disconnect(); } catch (_) {}
+        }, 180);
+      }
+
+      function updateMasterVolume() {
+        if (masterGain && audioCtx) {
+          masterGain.gain.setTargetAtTime(state.volume * MAX_SAFE_GAIN, audioCtx.currentTime, 0.02);
+        }
+      }
+
+      // ============================================================
+      // Canvas Sizing Helper
+      // ============================================================
+      function resizeCanvasToDisplay(canvas, ctx) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(1, Math.round(rect.width));
+        const h = Math.max(1, Math.round(rect.height));
+        const targetW = Math.round(w * dpr);
+        const targetH = Math.round(h * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { w, h };
+      }
+
+      // ============================================================
+      // Oscilloscope & FoldLine Editor Canvas Renderer
+      // ============================================================
+      function getScopeMetrics(w, h) {
+        const padL = 44;
+        const padR = 18;
+        const padT = 34;
+        const padB = 22;
+        const plotW = Math.max(10, w - padL - padR);
+        const plotH = Math.max(10, h - padT - padB);
+        const yMax = 1.45;
+        const yToPx = (val) => padT + (1 - (val + yMax) / (2 * yMax)) * plotH;
+        const pxToY = (py) => ((1 - (py - padT) / plotH) * 2 * yMax) - yMax;
+        return { padL, padR, padT, padB, plotW, plotH, yMax, yToPx, pxToY };
+      }
+
+      function getFoldColor() {
+        switch (state.foldMode) {
+          case 'infinite': return cssVar('--fold-inf');
+          case 'single': return cssVar('--fold-single');
+          case 'clamp': return cssVar('--fold-clamp');
+          case 'soft': return cssVar('--fold-soft');
+          default: return cssVar('--cyan');
+        }
+      }
+
+      function renderScope() {
+        const { w, h } = resizeCanvasToDisplay(waveCanvas, waveCtx);
+        const m = getScopeMetrics(w, h);
+        const ctx = waveCtx;
+
+        const bg = cssVar('--canvas-bg');
+        const grid = cssVar('--grid-line');
+        const major = cssVar('--grid-major');
+        const cyan = cssVar('--cyan');
+        const mag = cssVar('--magenta');
+        const textDim = cssVar('--text-dim');
+        const textMuted = cssVar('--text-muted');
+        const foldColor = getFoldColor();
+
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Background grid
+        ctx.lineWidth = 1;
+        ctx.font = '10px ' + cssVar('--mono');
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        const yTicks = [-1.0, -0.5, 0.0, 0.5, 1.0];
+        for (const yt of yTicks) {
+          const py = Math.round(m.yToPx(yt)) + 0.5;
+          ctx.strokeStyle = yt === 0 ? major : grid;
+          ctx.beginPath();
+          ctx.moveTo(m.padL, py);
+          ctx.lineTo(m.padL + m.plotW, py);
+          ctx.stroke();
+          ctx.fillStyle = yt === 0 ? textMuted : textDim;
+          ctx.fillText((yt > 0 ? '+' : '') + yt.toFixed(1), m.padL - 8, py);
+        }
+
+        const totalSub = state.cycles * 4;
+        for (let i = 0; i <= totalSub; i++) {
+          const px = Math.round(m.padL + (i / totalSub) * m.plotW) + 0.5;
+          ctx.strokeStyle = i % 4 === 0 ? major : grid;
+          ctx.beginPath();
+          ctx.moveTo(px, m.padT);
+          ctx.lineTo(px, m.padT + m.plotH);
+          ctx.stroke();
+        }
+
+        // Shaded FoldLine regions (above upper, below lower)
+        const pyUp = m.yToPx(state.upperFold);
+        const pyLo = m.yToPx(state.lowerFold);
+
+        ctx.save();
+        ctx.globalAlpha = 0.07;
+        ctx.fillStyle = foldColor;
+        ctx.fillRect(m.padL, m.padT, m.plotW, Math.max(0, pyUp - m.padT));
+        ctx.fillRect(m.padL, pyLo, m.plotW, Math.max(0, m.padT + m.plotH - pyLo));
+        ctx.restore();
+
+        // Clip curves to plot area
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(m.padL, m.padT, m.plotW, m.plotH);
+        ctx.clip();
+
+        // Detrough envelope overlay (from waves/detrough.py)
+        if (state.showEnv) {
+          ctx.beginPath();
+          const steps = Math.max(200, Math.min(800, Math.round(m.plotW)));
+          for (let s = 0; s <= steps; s++) {
+            const frac = s / steps;
+            const idx = Math.floor(frac * state.cycles * TABLE_SIZE) % TABLE_SIZE;
+            const px = m.padL + frac * m.plotW;
+            const py = m.yToPx(state.envelope[idx]);
+            if (s === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          for (let s = steps; s >= 0; s--) {
+            const frac = s / steps;
+            const idx = Math.floor(frac * state.cycles * TABLE_SIZE) % TABLE_SIZE;
+            const px = m.padL + frac * m.plotW;
+            const py = m.yToPx(-state.envelope[idx]);
+            ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fillStyle = state.theme === 'light' ? 'rgba(179, 0, 134, 0.11)' : 'rgba(255, 0, 255, 0.09)';
+          ctx.fill();
+
+          ctx.strokeStyle = state.theme === 'light' ? 'rgba(179, 0, 134, 0.55)' : 'rgba(255, 0, 255, 0.45)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let s = 0; s <= steps; s++) {
+            const frac = s / steps;
+            const idx = Math.floor(frac * state.cycles * TABLE_SIZE) % TABLE_SIZE;
+            const px = m.padL + frac * m.plotW;
+            const py = m.yToPx(state.envelope[idx]);
+            if (s === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          ctx.beginPath();
+          for (let s = 0; s <= steps; s++) {
+            const frac = s / steps;
+            const idx = Math.floor(frac * state.cycles * TABLE_SIZE) % TABLE_SIZE;
+            const px = m.padL + frac * m.plotW;
+            const py = m.yToPx(-state.envelope[idx]);
+            if (s === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+
+        // Dry ghost waveform
+        if (state.showDry) {
+          ctx.save();
+          ctx.strokeStyle = state.theme === 'light' ? 'rgba(15, 23, 42, 0.25)' : 'rgba(216, 225, 234, 0.24)';
+          ctx.lineWidth = 1.25;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          const steps = Math.max(200, Math.min(900, Math.round(m.plotW)));
+          for (let s = 0; s <= steps; s++) {
+            const frac = s / steps;
+            const idx = Math.floor(frac * state.cycles * TABLE_SIZE) % TABLE_SIZE;
+            const px = m.padL + frac * m.plotW;
+            const py = m.yToPx(state.dryWave[idx]);
+            if (s === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Folded wet waveform
+        ctx.save();
+        ctx.strokeStyle = cyan;
+        ctx.lineWidth = 2.2;
+        if (state.theme === 'dark') {
+          ctx.shadowColor = cyan;
+          ctx.shadowBlur = 7;
+        }
+        ctx.beginPath();
+        const steps = Math.max(240, Math.min(1000, Math.round(m.plotW * 1.2)));
+        for (let s = 0; s <= steps; s++) {
+          const frac = s / steps;
+          const exactIdx = (frac * state.cycles * TABLE_SIZE) % TABLE_SIZE;
+          const i0 = Math.floor(exactIdx);
+          const i1 = (i0 + 1) % TABLE_SIZE;
+          const f = exactIdx - i0;
+          const val = state.foldedWave[i0] * (1 - f) + state.foldedWave[i1] * f;
+          const px = m.padL + frac * m.plotW;
+          const py = m.yToPx(val);
+          if (s === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore(); // end clip
+
+        // Draggable FoldLine thresholds (upper & lower)
+        drawFoldLineHandle(ctx, m, state.upperFold, foldColor, '+FOLD', state.dragTarget && state.dragTarget.type === 'upper');
+        drawFoldLineHandle(ctx, m, state.lowerFold, foldColor, '−FOLD', state.dragTarget && state.dragTarget.type === 'lower');
+
+        // Custom cycle draggable control points (shown in Custom mode)
+        if (state.wave === 'custom') {
+          const cycleW = m.plotW / state.cycles;
+          for (let i = 0; i < CUSTOM_POINTS; i++) {
+            const ph = i / CUSTOM_POINTS;
+            const px = m.padL + ph * cycleW;
+            const py = m.yToPx(clamp(state.customPoints[i], -1.35, 1.35));
+            const active = state.dragTarget && state.dragTarget.type === 'point' && state.dragTarget.index === i;
+
+            ctx.fillStyle = active ? '#ffffff' : mag;
+            ctx.strokeStyle = bg;
+            ctx.lineWidth = 1.5;
+            const r = active ? 6.5 : 5;
+            ctx.beginPath();
+            ctx.rect(px - r, py - r, r * 2, r * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+
+        // Hover crosshair (detrough.py inspired instantaneous readout)
+        if (state.hoverScope) {
+          const { idx, x } = state.hoverScope;
+          const px = clamp(x, m.padL, m.padL + m.plotW);
+          const py = m.yToPx(state.foldedWave[idx]);
+
+          ctx.strokeStyle = state.theme === 'light' ? 'rgba(0,122,138,0.45)' : 'rgba(0,255,255,0.35)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(px, m.padT);
+          ctx.lineTo(px, m.padT + m.plotH);
+          ctx.stroke();
+
+          ctx.fillStyle = mag;
+          ctx.beginPath();
+          ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+
+        // X-axis phase labels
+        ctx.fillStyle = textDim;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let c = 0; c <= state.cycles; c++) {
+          const px = m.padL + (c / state.cycles) * m.plotW;
+          ctx.fillText(String(c * 360) + '°', px, m.padT + m.plotH + 6);
+        }
+      }
+
+      function drawFoldLineHandle(ctx, m, val, color, label, active) {
+        const py = Math.round(m.yToPx(val)) + 0.5;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = active ? 2.5 : 1.75;
+        ctx.setLineDash([7, 4]);
+        ctx.beginPath();
+        ctx.moveTo(m.padL, py);
+        ctx.lineTo(m.padL + m.plotW, py);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Left & right sharp handle tabs
+        ctx.fillStyle = color;
+        ctx.fillRect(m.padL, py - 5, 10, 10);
+        ctx.fillRect(m.padL + m.plotW - 10, py - 5, 10, 10);
+
+        if (active) {
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(m.padL, py - 5, 10, 10);
+          ctx.strokeRect(m.padL + m.plotW - 10, py - 5, 10, 10);
+        }
+
+        // Label badge on right edge
+        ctx.font = 'bold 9px ' + cssVar('--mono');
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillStyle = color;
+        ctx.fillText(label + ' ' + (val >= 0 ? '+' : '') + val.toFixed(2), m.padL + m.plotW - 14, py - 3);
+        ctx.restore();
+      }
+
+      // ============================================================
+      // FFT Harmonic Spectrum Canvas Renderer
+      // ============================================================
+      function getFftMetrics(w, h) {
+        const padL = 44;
+        const padR = 18;
+        const padT = 30;
+        const padB = 22;
+        const plotW = Math.max(10, w - padL - padR);
+        const plotH = Math.max(10, h - padT - padB);
+        return { padL, padR, padT, padB, plotW, plotH };
+      }
+
+      function renderFftStatic() {
+        const { w, h } = resizeCanvasToDisplay(fftCanvas, fftCtx);
+        const m = getFftMetrics(w, h);
+        const ctx = fftCtx;
+
+        const bg = cssVar('--canvas-bg');
+        const grid = cssVar('--grid-line');
+        const major = cssVar('--grid-major');
+        const cyan = cssVar('--cyan');
+        const mag = cssVar('--magenta');
+        const yel = cssVar('--yellow');
+        const textDim = cssVar('--text-dim');
+
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // dB Grid (-60 dB to 0 dB)
+        const dbFloor = -60;
+        ctx.font = '10px ' + cssVar('--mono');
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = 1;
+
+        for (let db = 0; db >= dbFloor; db -= 15) {
+          const frac = (db - dbFloor) / (0 - dbFloor);
+          const py = Math.round(m.padT + (1 - frac) * m.plotH) + 0.5;
+          ctx.strokeStyle = db === 0 ? major : grid;
+          ctx.beginPath();
+          ctx.moveTo(m.padL, py);
+          ctx.lineTo(m.padL + m.plotW, py);
+          ctx.stroke();
+          ctx.fillStyle = textDim;
+          ctx.fillText(String(db) + 'dB', m.padL - 6, py);
+        }
+
+        // Peak reference across H1..H32
+        let maxMag = 0.0001;
+        for (let k = 1; k <= FFT_DISPLAY_HARMONICS; k++) {
+          if (state.harmMag[k] > maxMag) maxMag = state.harmMag[k];
+        }
+
+        const slotW = m.plotW / FFT_DISPLAY_HARMONICS;
+        const barW = Math.max(2, slotW * 0.72);
+
+        for (let k = 1; k <= FFT_DISPLAY_HARMONICS; k++) {
+          const norm = state.harmMag[k] / maxMag;
+          const db = Math.max(dbFloor, 20 * Math.log10(Math.max(norm, 1e-4)));
+          const frac = (db - dbFloor) / (0 - dbFloor);
+          const barH = Math.max(1, frac * m.plotH);
+          const bx = m.padL + (k - 1) * slotW + (slotW - barW) * 0.5;
+          const by = m.padT + m.plotH - barH;
+
+          const isHover = state.hoverFft && state.hoverFft.harm === k;
+          if (isHover) {
+            ctx.fillStyle = yel;
+          } else if (k === 1) {
+            ctx.fillStyle = cyan;
+          } else if (k % 2 === 1) {
+            ctx.fillStyle = state.theme === 'light' ? 'rgba(0, 122, 138, 0.78)' : 'rgba(0, 255, 255, 0.72)';
+          } else {
+            ctx.fillStyle = state.theme === 'light' ? 'rgba(179, 0, 134, 0.78)' : 'rgba(255, 0, 255, 0.74)';
+          }
+
+          ctx.fillRect(bx, by, barW, barH);
+
+          // Harmonic labels
+          if (k === 1 || k % 4 === 0 || isHover) {
+            ctx.fillStyle = isHover ? yel : textDim;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillText('H' + String(k), bx + barW * 0.5, m.padT + m.plotH + 6);
+          }
+        }
+      }
+
+      function renderFftLive() {
+        const { w, h } = resizeCanvasToDisplay(fftCanvas, fftCtx);
+        const m = getFftMetrics(w, h);
+        const ctx = fftCtx;
+
+        const bg = cssVar('--canvas-bg');
+        const grid = cssVar('--grid-line');
+        const major = cssVar('--grid-major');
+        const cyan = cssVar('--cyan');
+        const mag = cssVar('--magenta');
+        const textDim = cssVar('--text-dim');
+
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.font = '10px ' + cssVar('--mono');
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = 1;
+
+        for (let i = 0; i <= 4; i++) {
+          const frac = i / 4;
+          const py = Math.round(m.padT + (1 - frac) * m.plotH) + 0.5;
+          ctx.strokeStyle = i === 0 ? major : grid;
+          ctx.beginPath();
+          ctx.moveTo(m.padL, py);
+          ctx.lineTo(m.padL + m.plotW, py);
+          ctx.stroke();
+          ctx.fillStyle = textDim;
+          ctx.fillText(String(Math.round(-60 + frac * 60)) + 'dB', m.padL - 6, py);
+        }
+
+        const sampleRate = audioCtx ? audioCtx.sampleRate : 44100;
+        const maxDisplayFreq = 12000;
+        const bins = liveFftData.length;
+        const binWidthHz = (sampleRate / 2) / bins;
+        const maxBin = Math.min(bins, Math.ceil(maxDisplayFreq / binWidthHz));
+
+        // Filled live spectrum curve
+        ctx.beginPath();
+        ctx.moveTo(m.padL, m.padT + m.plotH);
+        for (let b = 0; b < maxBin; b++) {
+          const freq = b * binWidthHz;
+          // Log-like frequency mapping for musical balance
+          const xNorm = Math.log10(1 + freq / 120) / Math.log10(1 + maxDisplayFreq / 120);
+          const px = m.padL + xNorm * m.plotW;
+          const yNorm = liveFftData[b] / 255;
+          const py = m.padT + (1 - yNorm) * m.plotH;
+          ctx.lineTo(px, py);
+        }
+        ctx.lineTo(m.padL + m.plotW, m.padT + m.plotH);
+        ctx.closePath();
+
+        const grad = ctx.createLinearGradient(0, m.padT, 0, m.padT + m.plotH);
+        grad.addColorStop(0, state.theme === 'light' ? 'rgba(179,0,134,0.35)' : 'rgba(255,0,255,0.38)');
+        grad.addColorStop(0.5, state.theme === 'light' ? 'rgba(0,122,138,0.22)' : 'rgba(0,255,255,0.22)');
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.beginPath();
+        for (let b = 0; b < maxBin; b++) {
+          const freq = b * binWidthHz;
+          const xNorm = Math.log10(1 + freq / 120) / Math.log10(1 + maxDisplayFreq / 120);
+          const px = m.padL + xNorm * m.plotW;
+          const yNorm = liveFftData[b] / 255;
+          const py = m.padT + (1 - yNorm) * m.plotH;
+          if (b === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = cyan;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // Frequency markers
+        ctx.fillStyle = textDim;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        const ticks = [100, 250, 500, 1000, 2000, 4000, 8000, 12000];
+        for (const f of ticks) {
+          const xNorm = Math.log10(1 + f / 120) / Math.log10(1 + maxDisplayFreq / 120);
+          const px = m.padL + xNorm * m.plotW;
+          ctx.fillText(f >= 1000 ? (f / 1000) + 'k' : String(f), px, m.padT + m.plotH + 6);
+        }
+
+        // Highlight fundamental marker
+        const fNorm = Math.log10(1 + clamp(state.freq, 20, maxDisplayFreq) / 120) / Math.log10(1 + maxDisplayFreq / 120);
+        const fpx = m.padL + fNorm * m.plotW;
+        ctx.strokeStyle = mag;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(fpx, m.padT);
+        ctx.lineTo(fpx, m.padT + m.plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // ============================================================
+      // Pure JS RIFF WAVE Encoder & PNG Export
+      // ============================================================
+      function encodeWav16Mono(samples, sampleRate) {
+        const buffer = new ArrayBuffer(44 + samples.length * 2);
+        const view = new DataView(buffer);
+        const writeStr = (offset, s) => {
+          for (let i = 0; i < s.length; i++) view.setUint8(offset + i, s.charCodeAt(i));
+        };
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + samples.length * 2, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true); // PCM
+        view.setUint16(22, 1, true); // mono
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, samples.length * 2, true);
+
+        let peak = 0;
+        for (let i = 0; i < samples.length; i++) {
+          const av = Math.abs(samples[i]);
+          if (av > peak) peak = av;
+        }
+        const norm = peak > 1e-6 ? 0.9 / peak : 1;
+        let offset = 44;
+        for (let i = 0; i < samples.length; i++) {
+          const s = clamp(samples[i] * norm, -1, 1);
+          view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+          offset += 2;
+        }
+        return new Blob([buffer], { type: 'audio/wav' });
+      }
+
+      function exportWav() {
+        const sampleRate = 44100;
+        const durationSec = 1.0;
+        const totalSamples = Math.round(sampleRate * durationSec);
+        const pcm = new Float32Array(totalSamples);
+        const freq = state.freq;
+        for (let i = 0; i < totalSamples; i++) {
+          const phase = ((i * freq) / sampleRate) % 1;
+          const exactIdx = phase * TABLE_SIZE;
+          const i0 = Math.floor(exactIdx) % TABLE_SIZE;
+          const i1 = (i0 + 1) % TABLE_SIZE;
+          const f = exactIdx - Math.floor(exactIdx);
+          pcm[i] = state.foldedWave[i0] * (1 - f) + state.foldedWave[i1] * f;
+        }
+        const blob = encodeWav16Mono(pcm, sampleRate);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'wavefold-' + state.presetId + '-' + Math.round(freq) + 'hz.wav';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Exported 44.1kHz WAV loop');
+      }
+
+      function exportPng() {
+        const w = 1200;
+        const h = 720;
+        const out = document.createElement('canvas');
+        out.width = w;
+        out.height = h;
+        const ctx = out.getContext('2d');
+
+        ctx.fillStyle = cssVar('--canvas-bg');
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.drawImage(waveCanvas, 0, 50, w, 390);
+        ctx.drawImage(fftCanvas, 0, 444, w, 266);
+
+        // Header bar stamp
+        ctx.fillStyle = cssVar('--surface');
+        ctx.fillRect(0, 0, w, 48);
+        ctx.strokeStyle = cssVar('--border');
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, 48.5);
+        ctx.lineTo(w, 48.5);
+        ctx.moveTo(0, 442.5);
+        ctx.lineTo(w, 442.5);
+        ctx.stroke();
+
+        ctx.fillStyle = cssVar('--cyan');
+        ctx.font = 'bold 16px ' + cssVar('--mono');
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('WAVEFOLD SYNTH LAB', 20, 24);
+
+        ctx.fillStyle = cssVar('--text-muted');
+        ctx.font = '12px ' + cssVar('--mono');
+        ctx.textAlign = 'right';
+        ctx.fillText(
+          state.wave.toUpperCase() + ' | ' +
+          state.foldMode.toUpperCase() + ' | DRIVE ' + state.drive.toFixed(2) + 'x | ' +
+          'THD ' + state.thdPct.toFixed(1) + '% | ' +
+          state.freq.toFixed(1) + ' Hz',
+          w - 20,
+          24
+        );
+
+        out.toBlob((blob) => {
+          if (!blob) return;
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'wavefold-snapshot.png';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('Exported PNG snapshot');
+        }, 'image/png');
+      }
+
+      // ============================================================
+      // UI Building & Synchronization
+      // ============================================================
+      function buildPresets() {
+        presetGrid.textContent = '';
+        PRESETS.forEach((p, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preset-btn';
+          btn.dataset.preset = p.id;
+
+          const idxSpan = document.createElement('span');
+          idxSpan.className = 'preset-idx';
+          idxSpan.textContent = String(idx + 1);
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'preset-name';
+          nameSpan.textContent = p.name;
+
+          btn.appendChild(idxSpan);
+          btn.appendChild(nameSpan);
+          btn.addEventListener('click', () => applyPreset(p));
+          presetGrid.appendChild(btn);
+        });
+      }
+
+      const keyElementsByOffset = new Map();
+      function buildKeyboard() {
+        pianoKeysEl.textContent = '';
+        keyElementsByOffset.clear();
+        const whiteCount = KEYBOARD_MAP.filter((k) => !k.black).length;
+
+        // White keys
+        KEYBOARD_MAP.filter((k) => !k.black).forEach((k) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'piano-key-white';
+          btn.dataset.offset = String(k.offset);
+
+          const nameEl = document.createElement('span');
+          nameEl.textContent = k.name;
+          const scEl = document.createElement('span');
+          scEl.className = 'shortcut';
+          scEl.textContent = k.key.toUpperCase();
+
+          btn.appendChild(nameEl);
+          btn.appendChild(scEl);
+          bindKeyEvents(btn, k.offset);
+          pianoKeysEl.appendChild(btn);
+          keyElementsByOffset.set(k.offset, btn);
+        });
+
+        // Black keys positioned absolutely
+        KEYBOARD_MAP.filter((k) => k.black).forEach((k) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'piano-key-black';
+          btn.dataset.offset = String(k.offset);
+          const pctW = (100 / whiteCount) * 0.62;
+          const leftPct = ((k.afterWhite + 1) / whiteCount) * 100 - pctW / 2;
+          btn.style.width = pctW + '%';
+          btn.style.left = leftPct + '%';
+          btn.textContent = k.key.toUpperCase();
+          bindKeyEvents(btn, k.offset);
+          pianoKeysEl.appendChild(btn);
+          keyElementsByOffset.set(k.offset, btn);
+        });
+      }
+
+      function bindKeyEvents(btn, offset) {
+        let activeMidi = null;
+        const start = (e) => {
+          e.preventDefault();
+          activeMidi = (state.octave + 1) * 12 + offset;
+          try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+          noteOn(activeMidi);
+        };
+        const end = () => {
+          if (activeMidi !== null) {
+            noteOff(activeMidi);
+            activeMidi = null;
+          }
+        };
+        btn.addEventListener('pointerdown', start);
+        btn.addEventListener('pointerup', end);
+        btn.addEventListener('pointercancel', end);
+        btn.addEventListener('lostpointercapture', end);
+      }
+
+      function highlightKey(midi, active) {
+        const offset = midi - (state.octave + 1) * 12;
+        const el = keyElementsByOffset.get(offset);
+        if (el) el.classList.toggle('active', active);
+      }
+
+      function applyPreset(p) {
+        state.presetId = p.id;
+        state.wave = p.wave;
+        state.foldMode = p.foldMode;
+        state.drive = p.drive;
+        state.upperFold = p.upperFold;
+        state.lowerFold = p.lowerFold;
+        state.linkFolds = Math.abs(p.upperFold + p.lowerFold) < 0.01;
+        state.bias = p.bias;
+        state.phase = p.phase;
+        state.smooth = p.smooth;
+        state.envWindow = p.envWindow;
+        state.freq = p.freq;
+        state.cycles = p.cycles;
+        if (p.custom) {
+          state.customPoints = p.custom.slice();
+        }
+        if (droneOsc && audioCtx) {
+          droneOsc.frequency.setTargetAtTime(state.freq, audioCtx.currentTime, 0.015);
+        }
+        syncControlsUI();
+        recomputeDSP();
+      }
+
+      function syncControlsUI() {
+        driveSlider.value = String(state.drive);
+        upperFoldSlider.value = String(state.upperFold);
+        lowerFoldSlider.value = String(state.lowerFold);
+        linkFoldsToggle.checked = state.linkFolds;
+        biasSlider.value = String(state.bias);
+        phaseSlider.value = String(state.phase);
+        smoothSlider.value = String(state.smooth);
+        envSlider.value = String(state.envWindow);
+        showEnvToggle.checked = state.showEnv;
+        showDryToggle.checked = state.showDry;
+        freqSlider.value = String(state.freq);
+        volSlider.value = String(Math.round(state.volume * 100));
+        cyclesSlider.value = String(state.cycles);
+
+        driveReadout.textContent = state.drive.toFixed(2) + '×';
+        upperFoldReadout.textContent = '+' + state.upperFold.toFixed(2);
+        lowerFoldReadout.textContent = (state.lowerFold >= 0 ? '+' : '−') + Math.abs(state.lowerFold).toFixed(2);
+        biasReadout.textContent = (state.bias >= 0 ? '+' : '') + state.bias.toFixed(2);
+        phaseReadout.textContent = String(Math.round(state.phase)) + '°';
+        smoothReadout.textContent = state.smooth <= 1 ? '1 (off)' : String(state.smooth);
+        envReadout.textContent = String(state.envWindow);
+        detroughBadge.textContent = 'WIN ' + String(state.envWindow);
+        volReadout.textContent = String(Math.round(state.volume * 100)) + '%';
+        cyclesReadout.textContent = String(state.cycles) + '×';
+        octaveReadout.textContent = 'C' + String(state.octave);
+        updateFreqReadout();
+
+        // Preset buttons
+        const activePreset = PRESETS.find((p) => p.id === state.presetId);
+        presetBadge.textContent = activePreset ? activePreset.name.toUpperCase() : 'CUSTOM';
+        presetGrid.querySelectorAll('.preset-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.preset === state.presetId);
+        });
+
+        // Wave buttons
+        waveBadge.textContent = state.wave.toUpperCase();
+        waveSelector.querySelectorAll('.lab-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.wave === state.wave);
+        });
+        scopeTitle.textContent = state.wave === 'custom'
+          ? 'CUSTOM SCULPT — DRAG POINTS'
+          : state.wave.toUpperCase() + ' → ' + state.foldMode.toUpperCase();
+
+        // Fold mode buttons
+        const foldNames = { infinite: 'INFINITE', single: '1× FOLD', clamp: 'CLAMP', soft: 'SOFT CLIP' };
+        foldModeBadge.textContent = foldNames[state.foldMode] || state.foldMode.toUpperCase();
+        foldModeSelector.querySelectorAll('.lab-btn').forEach((b) => {
+          const mode = b.dataset.fold;
+          b.classList.remove('active-inf', 'active-single', 'active-clamp', 'active-soft');
+          if (mode === state.foldMode) {
+            b.classList.add('active-' + mode);
+          }
+        });
+      }
+
+      function updateFreqReadout() {
+        freqReadout.textContent = state.freq.toFixed(1) + ' Hz';
+        noteBadge.textContent = freqToNoteName(state.freq);
+      }
+
+      function updateMetricsUI() {
+        metricThd.textContent = state.thdPct.toFixed(1) + '%';
+        metricBalance.textContent = state.oddEvenRatio < 0
+          ? 'ODD'
+          : state.oddEvenRatio.toFixed(2) + ':1';
+        metricCrest.textContent = state.crestFactor.toFixed(2);
+        metricDc.textContent = (state.dcOffset >= 0 ? '+' : '') + state.dcOffset.toFixed(2);
+      }
+
+      // ============================================================
+      // Pointer Interactions on Scope Canvas (FoldLines & Custom Wave)
+      // ============================================================
+      waveCanvas.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        const rect = waveCanvas.getBoundingClientRect();
+        const py = e.clientY - rect.top;
+        const m = getScopeMetrics(rect.width, rect.height);
+        const pyUp = m.yToPx(state.upperFold);
+        const pyLo = m.yToPx(state.lowerFold);
+        if (Math.abs(py - pyUp) < 16 || Math.abs(py - pyLo) < 16) {
+          state.foldMode = state.foldMode === 'infinite' ? 'single' : 'infinite';
+          state.presetId = 'custom';
+          syncControlsUI();
+          recomputeDSP();
+          showToast('Fold mode: ' + state.foldMode.toUpperCase());
+        }
+      });
+
+      waveCanvas.addEventListener('pointerdown', (e) => {
+        if (e.button === 2) return;
+        const rect = waveCanvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        const m = getScopeMetrics(rect.width, rect.height);
+
+        const pyUp = m.yToPx(state.upperFold);
+        const pyLo = m.yToPx(state.lowerFold);
+
+        // 1. Check FoldLine handles first
+        if (Math.abs(py - pyUp) < 12) {
+          state.dragTarget = { type: 'upper' };
+          try { waveCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+          renderScope();
+          return;
+        }
+        if (Math.abs(py - pyLo) < 12) {
+          state.dragTarget = { type: 'lower' };
+          try { waveCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+          renderScope();
+          return;
+        }
+
+        // 2. Check Custom control points
+        if (state.wave === 'custom') {
+          const cycleW = m.plotW / state.cycles;
+          let bestIdx = -1;
+          let bestDist = 18;
+          for (let i = 0; i < CUSTOM_POINTS; i++) {
+            const cx = m.padL + (i / CUSTOM_POINTS) * cycleW;
+            const cy = m.yToPx(clamp(state.customPoints[i], -1.35, 1.35));
+            const dist = Math.hypot(px - cx, py - cy);
+            if (dist < bestDist) {
+              bestDist = dist;
+              bestIdx = i;
+            }
+          }
+          if (bestIdx !== -1) {
+            state.dragTarget = { type: 'point', index: bestIdx };
+            try { waveCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+            renderScope();
+            return;
+          }
+          // Clicking anywhere inside plot in Custom mode sculpts nearest point
+          if (px >= m.padL && px <= m.padL + m.plotW && py >= m.padT && py <= m.padT + m.plotH) {
+            state.dragTarget = { type: 'draw' };
+            try { waveCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+            sculptCustomAt(px, py, m);
+          }
+        }
+      });
+
+      function sculptCustomAt(px, py, m) {
+        const cycleW = m.plotW / state.cycles;
+        const rel = (((px - m.padL) / cycleW) % 1 + 1) % 1;
+        const idx = Math.round(rel * CUSTOM_POINTS) % CUSTOM_POINTS;
+        const val = clamp(m.pxToY(py), -1.25, 1.25);
+        state.customPoints[idx] = val;
+        state.presetId = 'custom';
+        syncControlsUI();
+        recomputeDSP();
+      }
+
+      waveCanvas.addEventListener('pointermove', (e) => {
+        const rect = waveCanvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        const m = getScopeMetrics(rect.width, rect.height);
+
+        if (state.dragTarget) {
+          if (state.dragTarget.type === 'upper') {
+            const val = clamp(m.pxToY(py), 0.08, 1.2);
+            state.upperFold = val;
+            if (state.linkFolds) state.lowerFold = -val;
+            state.presetId = 'custom';
+            syncControlsUI();
+            recomputeDSP();
+          } else if (state.dragTarget.type === 'lower') {
+            const val = clamp(m.pxToY(py), -1.2, -0.08);
+            state.lowerFold = val;
+            if (state.linkFolds) state.upperFold = -val;
+            state.presetId = 'custom';
+            syncControlsUI();
+            recomputeDSP();
+          } else if (state.dragTarget.type === 'point') {
+            state.customPoints[state.dragTarget.index] = clamp(m.pxToY(py), -1.25, 1.25);
+            state.presetId = 'custom';
+            syncControlsUI();
+            recomputeDSP();
+          } else if (state.dragTarget.type === 'draw') {
+            sculptCustomAt(px, py, m);
+          }
+          return;
+        }
+
+        // Hover cursor & detrough readout
+        const pyUp = m.yToPx(state.upperFold);
+        const pyLo = m.yToPx(state.lowerFold);
+        if (Math.abs(py - pyUp) < 10 || Math.abs(py - pyLo) < 10) {
+          waveCanvas.style.cursor = 'ns-resize';
+        } else {
+          waveCanvas.style.cursor = 'crosshair';
+        }
+
+        if (px >= m.padL && px <= m.padL + m.plotW && py >= m.padT && py <= m.padT + m.plotH) {
+          const frac = (px - m.padL) / m.plotW;
+          const idx = Math.floor(frac * state.cycles * TABLE_SIZE) % TABLE_SIZE;
+          state.hoverScope = { idx, x: px, y: py };
+          hovAmp.textContent = (state.foldedWave[idx] >= 0 ? '+' : '') + state.foldedWave[idx].toFixed(2);
+          hovDry.textContent = (state.dryWave[idx] >= 0 ? '+' : '') + state.dryWave[idx].toFixed(2);
+          hovEnv.textContent = state.envelope[idx].toFixed(2);
+          hovPhase.textContent = Math.round((idx / TABLE_SIZE) * 360) + '°';
+          renderScope();
+        }
+      });
+
+      function endScopeDrag() {
+        if (state.dragTarget) {
+          state.dragTarget = null;
+          renderScope();
+        }
+      }
+      waveCanvas.addEventListener('pointerup', endScopeDrag);
+      waveCanvas.addEventListener('pointercancel', endScopeDrag);
+      waveCanvas.addEventListener('pointerleave', () => {
+        state.hoverScope = null;
+        renderScope();
+      });
+
+      // FFT Hover Readout
+      fftCanvas.addEventListener('pointermove', (e) => {
+        if (isAudioActive()) return;
+        const rect = fftCanvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const m = getFftMetrics(rect.width, rect.height);
+        if (px < m.padL || px > m.padL + m.plotW) {
+          if (state.hoverFft) {
+            state.hoverFft = null;
+            renderFftStatic();
+          }
+          return;
+        }
+        const harm = clamp(Math.floor(((px - m.padL) / m.plotW) * FFT_DISPLAY_HARMONICS) + 1, 1, FFT_DISPLAY_HARMONICS);
+        let maxMag = 0.0001;
+        for (let k = 1; k <= FFT_DISPLAY_HARMONICS; k++) {
+          if (state.harmMag[k] > maxMag) maxMag = state.harmMag[k];
+        }
+        const db = Math.max(-60, 20 * Math.log10(Math.max(state.harmMag[harm] / maxMag, 1e-4)));
+        hovHarm.textContent = 'H' + String(harm);
+        hovFreq.textContent = Math.round(state.freq * harm) + ' Hz';
+        hovDb.textContent = db.toFixed(1) + ' dB';
+        state.hoverFft = { harm };
+        renderFftStatic();
+      });
+
+      fftCanvas.addEventListener('pointerleave', () => {
+        state.hoverFft = null;
+        if (!isAudioActive()) renderFftStatic();
+      });
+
+      // ============================================================
+      // Control Event Listeners
+      // ============================================================
+      playToggleBtn.addEventListener('click', () => setDronePlaying(!state.isDronePlaying));
+      exportWavBtn.addEventListener('click', exportWav);
+      exportPngBtn.addEventListener('click', exportPng);
+
+      function setTheme(theme) {
+        const next = theme === 'light' ? 'light' : 'dark';
+        state.theme = next;
+        if (next === 'light') {
+          document.documentElement.setAttribute('data-theme', 'light');
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+        }
+        renderScope();
+        if (!isAudioActive()) renderFftStatic();
+      }
+
+      themeToggleBtn.addEventListener('click', () => {
+        setTheme(state.theme === 'dark' ? 'light' : 'dark');
+      });
+
+      // Listen for parent container theme sync messages (strict origin check)
+      window.addEventListener('message', (event) => {
+        if (event.origin !== window.location.origin) return;
+        const data = event.data;
+        if (data && data.type === 'kyzer-theme' && (data.theme === 'light' || data.theme === 'dark')) {
+          setTheme(data.theme);
+        }
+      });
+
+      sidebarToggleBtn.addEventListener('click', () => {
+        const collapsed = appShell.classList.toggle('sidebar-collapsed');
+        sidebarToggleBtn.setAttribute('aria-expanded', String(!collapsed));
+        setTimeout(() => {
+          renderScope();
+          if (!isAudioActive()) renderFftStatic();
+        }, 20);
+      });
+
+      drawerBackdrop.addEventListener('click', () => {
+        appShell.classList.add('sidebar-collapsed');
+        sidebarToggleBtn.setAttribute('aria-expanded', 'false');
+      });
+
+      waveSelector.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-wave]');
+        if (!btn) return;
+        const nextWave = btn.dataset.wave;
+        if (nextWave === 'custom' && state.wave !== 'custom') {
+          // Seed custom points from current wave shape so sculpting starts seamlessly
+          for (let i = 0; i < CUSTOM_POINTS; i++) {
+            state.customPoints[i] = clamp(evalBaseWave(i / CUSTOM_POINTS), -1.1, 1.1);
+          }
+        }
+        state.wave = nextWave;
+        state.presetId = 'custom';
+        syncControlsUI();
+        recomputeDSP();
+      });
+
+      foldModeSelector.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-fold]');
+        if (!btn) return;
+        state.foldMode = btn.dataset.fold;
+        state.presetId = 'custom';
+        syncControlsUI();
+        recomputeDSP();
+      });
+
+      resetCustomBtn.addEventListener('click', () => {
+        for (let i = 0; i < CUSTOM_POINTS; i++) {
+          state.customPoints[i] = Math.sin((i / CUSTOM_POINTS) * Math.PI * 2);
+        }
+        state.phase = 0;
+        state.bias = 0;
+        syncControlsUI();
+        recomputeDSP();
+        showToast('Cycle reset to sine');
+      });
+
+      resetFoldsBtn.addEventListener('click', () => {
+        state.upperFold = 0.8;
+        state.lowerFold = -0.8;
+        state.drive = 1.0;
+        syncControlsUI();
+        recomputeDSP();
+        showToast('Folds reset to ±0.80');
+      });
+
+      driveSlider.addEventListener('input', () => {
+        state.drive = parseFloat(driveSlider.value);
+        state.presetId = 'custom';
+        syncControlsUI();
+        recomputeDSP();
+      });
+
+      upperFoldSlider.addEventListener('input', () => {
+        state.upperFold = parseFloat(upperFoldSlider.value);
+        if (state.linkFolds) state.lowerFold = -state.upperFold;
+        state.presetId = 'custom';
+        syncControlsUI();
+        recomputeDSP();
+      });
+
+      lowerFoldSlider.addEventListener('input', () => {
+        state.lowerFold = parseFloat(lowerFoldSlider.value);
+        if (state.linkFolds) state.upperFold = -state.lowerFold;
+        state.presetId = 'custom';
+        syncControlsUI();
+        recomputeDSP();
+      });
+
+      linkFoldsToggle.addEventListener('change', () => {
+        state.linkFolds = linkFoldsToggle.checked;
+        if (state.linkFolds) {
+          state.lowerFold = -state.upperFold;
+          syncControlsUI();
+          recomputeDSP();
+        }
+      });
+
+      biasSlider.addEventListener('input', () => {
+        state.bias = parseFloat(biasSlider.value);
+        state.presetId = 'custom';
+        syncControlsUI();
+        recomputeDSP();
+      });
+
+      phaseSlider.addEventListener('input', () => {
+        state.phase = parseFloat(phaseSlider.value);
+        state.presetId = 'custom';
+        syncControlsUI();
+        recomputeDSP();
+      });
+
+      smoothSlider.addEventListener('input', () => {
+        let v = parseInt(smoothSlider.value, 10);
+        if (v % 2 === 0) v += 1;
+        state.smooth = v;
+        state.presetId = 'custom';
+        syncControlsUI();
+        recomputeDSP();
+      });
+
+      envSlider.addEventListener('input', () => {
+        let v = parseInt(envSlider.value, 10);
+        if (v % 2 === 0) v += 1;
+        state.envWindow = v;
+        syncControlsUI();
+        recomputeDSP();
+      });
+
+      showEnvToggle.addEventListener('change', () => {
+        state.showEnv = showEnvToggle.checked;
+        renderScope();
+      });
+
+      showDryToggle.addEventListener('change', () => {
+        state.showDry = showDryToggle.checked;
+        renderScope();
+      });
+
+      freqSlider.addEventListener('input', () => {
+        state.freq = parseFloat(freqSlider.value);
+        updateFreqReadout();
+        if (droneOsc && audioCtx) {
+          droneOsc.frequency.setTargetAtTime(state.freq, audioCtx.currentTime, 0.015);
+        }
+      });
+
+      volSlider.addEventListener('input', () => {
+        state.volume = parseInt(volSlider.value, 10) / 100;
+        volReadout.textContent = volSlider.value + '%';
+        updateMasterVolume();
+      });
+
+      cyclesSlider.addEventListener('input', () => {
+        state.cycles = parseInt(cyclesSlider.value, 10);
+        cyclesReadout.textContent = String(state.cycles) + '×';
+        renderScope();
+      });
+
+      octDownBtn.addEventListener('click', () => {
+        state.octave = Math.max(1, state.octave - 1);
+        octaveReadout.textContent = 'C' + String(state.octave);
+      });
+
+      octUpBtn.addEventListener('click', () => {
+        state.octave = Math.min(5, state.octave + 1);
+        octaveReadout.textContent = 'C' + String(state.octave);
+      });
+
+      // Computer keyboard play (A-K) & Space drone toggle
+      const keyToOffset = new Map();
+      KEYBOARD_MAP.forEach((k) => keyToOffset.set(k.key, k.offset));
+      const heldKeys = new Map();
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+          if (e.code !== 'Space') return;
+        }
+        if (e.repeat) return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          setDronePlaying(!state.isDronePlaying);
+          return;
+        }
+        const key = e.key.toLowerCase();
+        if (keyToOffset.has(key) && !e.metaKey && !e.ctrlKey && !e.altKey) {
+          const midi = (state.octave + 1) * 12 + keyToOffset.get(key);
+          heldKeys.set(key, midi);
+          noteOn(midi);
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        const key = e.key.toLowerCase();
+        if (heldKeys.has(key)) {
+          const midi = heldKeys.get(key);
+          heldKeys.delete(key);
+          noteOff(midi);
+        }
+      });
+
+      // Responsive Resize
+      const handleResize = () => {
+        renderScope();
+        if (!isAudioActive()) renderFftStatic();
+      };
+      if (typeof ResizeObserver === 'function') {
+        const ro = new ResizeObserver(handleResize);
+        ro.observe(document.querySelector('.stage-column'));
+      }
+      window.addEventListener('resize', handleResize);
+
+      // Bootstrap
+      buildPresets();
+      buildKeyboard();
+      if (window.innerWidth <= 768) {
+        appShell.classList.add('sidebar-collapsed');
+        sidebarToggleBtn.setAttribute('aria-expanded', 'false');
+      }
+      applyPreset(PRESETS[1]); // West Coast Fold default
+    })();
+  </script>
+  <script src="../../../assets/js/standalone-nav.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<script>
+try{var t=localStorage.getItem('kyzer_theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}
+</script>
+<title>KYZER · Search</title>
+<meta name="description" content="Search projects, tools, repositories, and notes across derkyzer.com.">
+<meta property="og:title" content="KYZER · Search">
+<meta property="og:description" content="Search projects, tools, repositories, and notes across derkyzer.com.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://derkyzer.com/search/">
+<meta property="og:image" content="https://derkyzer.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="KYZER · Search">
+<meta name="twitter:description" content="Search projects, tools, repositories, and notes across derkyzer.com.">
+<meta name="twitter:image" content="https://derkyzer.com/og-image.png">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/theme.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/command-palette.css">
+<link rel="stylesheet" href="../assets/css/pages/search.css">
+</head>
+
+<body class="dark-mode subpage">
+
+<!-- @partial:header -->
+<header class="title-bar">
+  <div class="nav-colophon-tag">
+    <a href="../" class="subpage-brand-kyzer" aria-label="Return to KYZER Home" data-tooltip="KYZER Home"><span class="morph-slot"><span class="swatch-rect rect-cyan"></span><span class="morph-char char-k">K</span></span><span class="morph-slot"><span class="swatch-rect rect-magenta"></span><span class="morph-char char-y">Y</span></span><span class="morph-slot"><span class="swatch-rect rect-yellow"></span><span class="morph-char char-z">Z</span></span><span class="morph-suffix"><span class="morph-char char-e">E</span><span class="morph-char char-r">R</span></span></a>
+  </div>
+
+  <div class="subpage-title-center mono">05 · SEARCH</div>
+
+  <a href="../search/" class="search-toggle chroma-hover" id="searchToggle" aria-label="Search site" title="Search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+      <circle cx="10.5" cy="10.5" r="6.5" stroke="var(--magenta)"></circle>
+      <line x1="15.5" y1="15.5" x2="21" y2="21" stroke="var(--cyan)"></line>
+    </svg>
+  </a>
+  <button class="a11y-toggle chroma-hover" id="a11yToggle" aria-label="Accessibility Settings" title="Accessibility Settings" data-tooltip="Accessibility Options">
+    <svg viewBox="0 0 160 160" role="img" aria-label="Accessibility Settings Icon">
+      <circle cx="80" cy="40" r="14" fill="var(--cyan)"></circle>
+      <path d="M 45 65 L 115 65 M 80 65 L 80 110 M 80 110 L 55 150 M 80 110 L 105 150" stroke="var(--yellow)" stroke-width="8" stroke-linecap="round"></path>
+    </svg>
+  </button>
+  <button class="tray-toggle chroma-hover" id="trayToggle" aria-label="Open Navigation Drawer">☰</button>
+</header>
+<!-- /@partial:header -->
+
+<!-- @partial:drawer -->
+<div class="content-tray" id="contentTray">
+  <nav class="icon-links" aria-label="Navigation Drawer">
+    <a href="../projects/" aria-label="Projects">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Projects Icon">
+        <title>Projects</title>
+        <defs>
+          <linearGradient id="gradient0" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="var(--cyan)" />
+            <stop offset="1" stop-color="var(--magenta)" />
+          </linearGradient>
+        </defs>
+        <rect fill="none" stroke="url(#gradient0)" stroke-width="6" height="50" width="80" x="40" y="55"></rect>
+        <line stroke="url(#gradient0)" stroke-width="6" x1="55" x2="105" y1="40" y2="40"></line>
+        <circle cx="80" cy="80" fill="var(--cyan)" r="8"></circle>
+      </svg>
+      <span class="drawer-label">Projects</span>
+    </a>
+    <a href="../tools/" aria-label="Tools">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Tools Icon">
+        <title>Tools</title>
+        <polygon fill="none" stroke="var(--cyan)" stroke-width="6" points="80,45 115,115 45,115"></polygon>
+        <circle cx="80" cy="90" fill="var(--magenta)" r="10"></circle>
+      </svg>
+      <span class="drawer-label">Tools</span>
+    </a>
+    <a href="#" id="themeToggle" aria-label="Toggle Theme">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Theme Toggle Icon">
+        <title>Toggle Theme</title>
+        <circle cx="80" cy="80" fill="none" stroke="var(--yellow)" stroke-width="6" r="30"></circle>
+        <circle cx="80" cy="80" fill="var(--cyan)" r="14"></circle>
+        <line stroke="var(--magenta)" stroke-width="4" x1="80" x2="80" y1="35" y2="45"></line>
+        <line stroke="var(--magenta)" stroke-width="4" x1="80" x2="80" y1="115" y2="125"></line>
+        <line stroke="var(--magenta)" stroke-width="4" x1="35" x2="45" y1="80" y2="80"></line>
+        <line stroke="var(--magenta)" stroke-width="4" x1="115" x2="125" y1="80" y2="80"></line>
+      </svg>
+      <span class="drawer-label">Theme</span>
+    </a>
+    <a href="../blog/" aria-label="Notes">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Notes Icon">
+        <title>Notes</title>
+        <defs>
+          <linearGradient id="gradient1" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="var(--magenta)" />
+            <stop offset="1" stop-color="var(--yellow)" />
+          </linearGradient>
+        </defs>
+        <rect fill="none" stroke="url(#gradient1)" stroke-width="6" height="70" width="60" x="50" y="45"></rect>
+        <line stroke="var(--heading-color)" stroke-width="4" x1="65" x2="95" y1="65" y2="65"></line>
+        <line stroke="var(--heading-color)" stroke-width="4" x1="65" x2="95" y1="85" y2="85"></line>
+        <line stroke="var(--heading-color)" stroke-width="4" x1="65" x2="85" y1="105" y2="105"></line>
+      </svg>
+      <span class="drawer-label">Notes</span>
+    </a>
+    <a href="../contact/" aria-label="Contact">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Contact Icon">
+        <title>Contact</title>
+        <rect fill="none" stroke="var(--yellow)" stroke-width="6" height="50" width="70" x="45" y="55"></rect>
+        <polyline fill="none" stroke="var(--cyan)" stroke-width="5" points="45,55 80,85 115,55"></polyline>
+      </svg>
+      <span class="drawer-label">Contact</span>
+    </a>
+  </nav>
+</div>
+<!-- /@partial:drawer -->
+
+<!-- @partial:a11y -->
+<div class="tray-a11y-panel" id="a11yPanel" aria-label="Accessibility Controls">
+  <div class="tray-a11y-header">
+    <span>ACCESSIBILITY</span>
+    <span style="font-size: 11px; color: var(--text-dim);">PREFERENCES</span>
+  </div>
+  <label class="tray-a11y-row">
+    <span>Reduced Motion</span>
+    <input type="checkbox" id="a11yReduceMotion" />
+  </label>
+  <label class="tray-a11y-row">
+    <span>High Contrast Borders</span>
+    <input type="checkbox" id="a11yHighContrast" />
+  </label>
+  <label class="tray-a11y-row">
+    <span>Disable Grid Waves</span>
+    <input type="checkbox" id="a11yDisableWaves" />
+  </label>
+  <label class="tray-a11y-row">
+    <span>Reader Friendly</span>
+    <input type="checkbox" id="a11yReaderFriendly" />
+  </label>
+  <label class="tray-a11y-row">
+    <span>Low Power Mode</span>
+    <input type="checkbox" id="a11yLowPower" />
+  </label>
+</div>
+<!-- /@partial:a11y -->
+
+<div class="tooltip" id="iconTooltip"></div>
+
+<div id="pageWrapper">
+  <div class="content-divider"></div>
+
+  <main class="subpage-content">
+    <section class="subpage-hero tech-panel panel-brackets glow-container">
+      <div class="bracket-tr"></div>
+      <div class="bracket-bl"></div>
+
+      <div class="subpage-badge search-badge">
+        <span class="pip pip-magenta"></span>
+        <span>05 · SEARCH</span>
+      </div>
+
+      <h1 class="subpage-title chroma-hover">Search</h1>
+      <p class="subpage-desc">
+        Filter projects, tools, repositories, and notes by keyword or topic.
+      </p>
+    </section>
+
+    <section class="search-controls tech-panel" aria-label="Search controls">
+      <div class="search-input-row">
+        <label for="siteSearchInput" class="search-label">QUERY</label>
+        <input
+          type="search"
+          id="siteSearchInput"
+          class="search-input"
+          placeholder="Search title, tag, language, or note..."
+          autocomplete="off"
+        >
+        <span id="searchCountBadge" class="search-count-badge">LOADING...</span>
+      </div>
+
+      <div class="search-scopes" role="tablist" aria-label="Filter by type">
+        <button type="button" class="scope-pill active" data-scope="all" role="tab" aria-selected="true">All</button>
+        <button type="button" class="scope-pill" data-scope="project" role="tab" aria-selected="false">Projects</button>
+        <button type="button" class="scope-pill" data-scope="tool" role="tab" aria-selected="false">Tools</button>
+        <button type="button" class="scope-pill" data-scope="repo" role="tab" aria-selected="false">Repos</button>
+        <button type="button" class="scope-pill" data-scope="note" role="tab" aria-selected="false">Notes</button>
+        <button type="button" data-open-palette aria-label="Open command palette" style="margin-left: auto; background: transparent; border: 1px solid var(--panel-border); border-radius: 0; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; padding: 5px 10px; cursor: pointer;">
+          <kbd style="font-family: inherit; color: var(--text-secondary);">Ctrl+K</kbd> · <kbd style="font-family: inherit; color: var(--text-secondary);">/</kbd> Palette
+        </button>
+      </div>
+
+      <div class="search-tags-row">
+        <div class="search-tags-header">
+          <span class="search-tags-label">TOPICS</span>
+          <button type="button" id="clearFiltersBtn" class="btn btn-ghost search-clear-btn" hidden>Clear filters</button>
+        </div>
+        <div id="searchTagChips" class="search-tag-chips" aria-label="Topic filters"></div>
+      </div>
+    </section>
+
+    <section aria-live="polite" aria-label="Search results">
+      <div id="searchResultsGrid" class="search-results-grid cmy-cycle">
+        <div class="search-empty-panel tech-panel">Loading index...</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- @partial:footer -->
+  <footer class="triple-footer">
+    <div class="footer-col footer-col-location">
+      <h3>
+        <span class="footer-pip" style="background: var(--cyan);"></span>
+        <span>LOCATION</span>
+      </h3>
+      <div class="footer-meta">
+        <p><strong>BASE</strong> <span>Huntsville, AL</span></p>
+        <p><strong>REGION</strong> <span>Southeast US</span></p>
+        <p><strong>ZONE</strong> <span>US Central (CT)</span></p>
+      </div>
+    </div>
+
+    <div class="footer-col footer-col-nav">
+      <h3>
+        <span class="footer-pip" style="background: var(--magenta);"></span>
+        <span>NAVIGATION</span>
+      </h3>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="../" class="chroma-hover">Home</a>
+        <a href="../projects/" class="chroma-hover">Projects</a>
+        <a href="../tools/" class="chroma-hover">Tools</a>
+        <a href="../blog/" class="chroma-hover">Notes</a>
+        <a href="../contact/" class="chroma-hover">Contact</a>
+      </nav>
+    </div>
+
+    <div class="footer-col footer-col-links">
+      <h3>
+        <span class="footer-pip" style="background: var(--yellow);"></span>
+        <span>LINKS</span>
+      </h3>
+      <nav class="footer-nav" aria-label="Links">
+        <a href="https://github.com/derkyzer" class="chroma-hover" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.linkedin.com/in/kyzerw" class="chroma-hover" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="../contact/" class="chroma-hover">Contact</a>
+      </nav>
+    </div>
+
+    <p class="footer-tagline">Electronics Engineering Technician &amp; Creative Technologist</p>
+  </footer>
+
+  <div class="footer-bottom-text">
+    KYZER WEBER © 2027 · Huntsville, AL
+  </div>
+  <!-- /@partial:footer -->
+</div>
+
+<button class="back-to-top chroma-hover" id="backToTop" aria-label="Back to Top">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <polyline points="18 15 12 9 6 15"></polyline>
+  </svg>
+</button>
+
+<script src="../assets/js/grid-shader.js" defer></script>
+<script src="../assets/js/core.js" defer></script>
+<script src="../assets/js/command-palette.js" defer></script>
+<script src="../assets/js/pages/search.js" defer></script>
+</body>
+</html>

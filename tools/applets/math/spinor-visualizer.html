@@ -1,0 +1,2250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="keywords" content="Math, Physics, Spinor, SU2, Quaternion, Bloch, 3D">
+  <title>Spinor Visualizer — SU(2), 720° Rotation &amp; Bloch Sphere</title>
+  <style>
+    :root {
+      --bg: #07090d;
+      --surface: #0c1016;
+      --surface-alt: #11161f;
+      --stage-bg: #030508;
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --cyan: #00ffff;
+      --cyan-rgb: 0, 255, 255;
+      --magenta: #ff00ff;
+      --magenta-rgb: 255, 0, 255;
+      --yellow: #ffff00;
+      --yellow-rgb: 255, 255, 0;
+      --text: #d8e1ea;
+      --text-muted: #8b9bad;
+      --text-dim: #627285;
+      --heading: #f2f6fa;
+      --btn-active-fg: #05070a;
+      --hud-bg: rgba(7, 9, 13, 0.8);
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      --sidebar-w: 304px;
+      --topbar-h: 46px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --surface-alt: #f4f7fa;
+      --stage-bg: #e7edf4;
+      --border: rgba(15, 23, 42, 0.14);
+      --border-strong: rgba(15, 23, 42, 0.28);
+      --cyan: #007a8a;
+      --cyan-rgb: 0, 122, 138;
+      --magenta: #b30086;
+      --magenta-rgb: 179, 0, 134;
+      --yellow: #8f6b00;
+      --yellow-rgb: 143, 107, 0;
+      --text: #1f2937;
+      --text-muted: #4b5563;
+      --text-dim: #6b7280;
+      --heading: #0b1220;
+      --btn-active-fg: #ffffff;
+      --hud-bg: rgba(255, 255, 255, 0.86);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+      border-radius: 0;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      max-width: 100vw;
+      overflow: hidden;
+    }
+
+    /* Top Bar */
+    .topbar {
+      flex: 0 0 auto;
+      height: var(--topbar-h);
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      z-index: 40;
+      min-width: 0;
+    }
+
+    .brand-slot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      border-right: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--heading);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-pip {
+      width: 7px;
+      height: 7px;
+      background: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .tablist {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: stretch;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      min-width: 0;
+    }
+
+    .tablist::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 16px;
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--border);
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--heading);
+      background: rgba(var(--cyan-rgb), 0.04);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.08);
+      border-bottom-color: var(--cyan);
+    }
+
+    .tab-btn:focus-visible {
+      outline-offset: -2px;
+    }
+
+    .tab-idx {
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+
+    .tab-btn[aria-selected="true"] .tab-idx {
+      color: var(--cyan);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: stretch;
+      flex-shrink: 0;
+      border-left: 1px solid var(--border);
+    }
+
+    .icon-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 14px;
+      background: transparent;
+      border: none;
+      border-left: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .icon-action-btn:first-child {
+      border-left: none;
+    }
+
+    .icon-action-btn:hover {
+      color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.06);
+    }
+
+    .icon-action-btn[aria-expanded="true"] {
+      color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.08);
+    }
+
+    .icon-action-btn:focus-visible {
+      outline-offset: -2px;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      position: relative;
+      flex: 1 1 auto;
+      display: flex;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    /* Left Sidebar */
+    .control-sidebar {
+      flex: 0 0 var(--sidebar-w);
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      z-index: 30;
+    }
+
+    .app-shell.sidebar-collapsed .control-sidebar {
+      display: none;
+    }
+
+    .sidebar-scroll {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+    }
+
+    .sidebar-group {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-group:last-child {
+      border-bottom: none;
+      padding-bottom: 4px;
+    }
+
+    .group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .group-title {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .group-meta {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      color: var(--cyan);
+      letter-spacing: 0.04em;
+    }
+
+    .group-meta.is-neg {
+      color: var(--magenta);
+    }
+
+    .group-meta.is-warn {
+      color: var(--yellow);
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .btn-row-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    .btn-row-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .btn-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .btn-row-6 {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+    }
+
+    .lab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 30px;
+      padding: 4px 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color 0.12s ease, color 0.12s ease, background-color 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .lab-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.08);
+    }
+
+    .lab-btn:active {
+      transform: scale(0.98);
+    }
+
+    .lab-btn.is-active {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: var(--btn-active-fg);
+    }
+
+    .lab-btn.is-active:hover {
+      color: var(--btn-active-fg);
+      opacity: 0.92;
+    }
+
+    .lab-btn.is-magenta {
+      border-color: rgba(var(--magenta-rgb), 0.55);
+      color: var(--magenta);
+      background: rgba(var(--magenta-rgb), 0.08);
+    }
+
+    .lab-btn.is-magenta.is-active {
+      background: var(--magenta);
+      border-color: var(--magenta);
+      color: var(--btn-active-fg);
+    }
+
+    .lab-btn.gate-btn {
+      min-height: 32px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .lab-btn.toggle-btn {
+      font-size: 9.5px;
+      padding: 4px 4px;
+      border-color: var(--border);
+      color: var(--text-muted);
+    }
+
+    .lab-btn.toggle-btn.is-on {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.1);
+    }
+
+    /* Sliders */
+    .lab-control {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .lab-control-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .lab-control label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .lab-readout {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--cyan);
+      white-space: nowrap;
+    }
+
+    input[type="range"].lab-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 18px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"].lab-slider:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    input[type="range"].lab-slider::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 2px;
+      background: var(--border-strong);
+      border-radius: 0;
+    }
+
+    input[type="range"].lab-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 11px;
+      height: 14px;
+      margin-top: -6px;
+      background: var(--cyan);
+      border: 1px solid var(--surface);
+      border-radius: 0;
+    }
+
+    input[type="range"].lab-slider:hover::-webkit-slider-thumb {
+      background: var(--heading);
+      border-color: var(--cyan);
+    }
+
+    input[type="range"].lab-slider::-moz-range-track {
+      width: 100%;
+      height: 2px;
+      background: var(--border-strong);
+      border: none;
+      border-radius: 0;
+    }
+
+    input[type="range"].lab-slider::-moz-range-thumb {
+      width: 11px;
+      height: 14px;
+      background: var(--cyan);
+      border: 1px solid var(--surface);
+      border-radius: 0;
+    }
+
+    /* Double-Cover Sign Banner */
+    .sign-meter {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--cyan);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+    }
+
+    .sign-meter.is-negative {
+      border-left-color: var(--magenta);
+      background: rgba(var(--magenta-rgb), 0.08);
+    }
+
+    .sign-meter-label {
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .sign-meter-val {
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .sign-meter.is-negative .sign-meter-val {
+      color: var(--magenta);
+    }
+
+    /* Math Readout Cards */
+    .math-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 7px 9px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .quat-cell {
+      padding: 4px 2px;
+      background: rgba(var(--cyan-rgb), 0.04);
+      border: 1px solid var(--border);
+    }
+
+    .quat-cell.is-neg {
+      background: rgba(var(--magenta-rgb), 0.08);
+      border-color: rgba(var(--magenta-rgb), 0.35);
+    }
+
+    .quat-k {
+      display: block;
+      font-size: 9px;
+      color: var(--text-dim);
+      letter-spacing: 0.06em;
+    }
+
+    .quat-v {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--heading);
+    }
+
+    .matrix-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 8px;
+      padding: 6px 10px;
+      border-left: 2px solid var(--cyan);
+      border-right: 2px solid var(--cyan);
+      background: var(--surface-alt);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+
+    .matrix-wrap.is-negative {
+      border-left-color: var(--magenta);
+      border-right-color: var(--magenta);
+    }
+
+    .matrix-cell {
+      color: var(--heading);
+      white-space: nowrap;
+    }
+
+    .kv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kv-k {
+      color: var(--text-muted);
+    }
+
+    .kv-v {
+      color: var(--heading);
+      text-align: right;
+    }
+
+    .kv-v.cyan {
+      color: var(--cyan);
+    }
+
+    .kv-v.magenta {
+      color: var(--magenta);
+    }
+
+    .kv-v.yellow {
+      color: var(--yellow);
+    }
+
+    .sidebar-hint {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      line-height: 1.5;
+      color: var(--text-dim);
+    }
+
+    /* Stage Grid */
+    .stage-grid {
+      position: relative;
+      flex: 1 1 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr;
+      gap: 1px;
+      background: var(--border);
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .stage-grid.mode-belt {
+      grid-template-columns: 1fr;
+    }
+
+    .stage-grid.mode-belt #pane-bloch {
+      display: none;
+    }
+
+    .stage-grid.mode-bloch {
+      grid-template-columns: 1fr;
+    }
+
+    .stage-grid.mode-bloch #pane-belt {
+      display: none;
+    }
+
+    .stage-pane {
+      position: relative;
+      background: var(--stage-bg);
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .stage-pane canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .stage-pane canvas:active {
+      cursor: grabbing;
+    }
+
+    .stage-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      max-width: calc(100% - 20px);
+      padding: 5px 9px;
+      background: var(--hud-bg);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--heading);
+    }
+
+    .stage-badge-idx {
+      color: var(--cyan);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .stage-badge-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .stage-pill {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 5px 9px;
+      background: var(--hud-bg);
+      border: 1px solid rgba(var(--cyan-rgb), 0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      pointer-events: none;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.06em;
+      color: var(--cyan);
+    }
+
+    .stage-pill.is-negative {
+      border-color: rgba(var(--magenta-rgb), 0.65);
+      color: var(--magenta);
+    }
+
+    .stage-footer-left {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      max-width: calc(100% - 20px);
+      padding: 6px 9px;
+      background: var(--hud-bg);
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--cyan);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      pointer-events: none;
+      font-family: var(--mono);
+      font-size: 10px;
+      line-height: 1.4;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage-footer-left.is-negative {
+      border-left-color: var(--magenta);
+    }
+
+    /* Keep bottom-right clear for #kyzer-standalone-hud on desktop */
+    .stage-pane#pane-bloch .stage-footer-left {
+      max-width: min(340px, calc(100% - 140px));
+    }
+
+    .gate-desc {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      line-height: 1.4;
+      color: var(--text-muted);
+      min-height: 14px;
+    }
+
+    .prob-bar {
+      display: flex;
+      height: 5px;
+      width: 100%;
+      background: rgba(var(--magenta-rgb), 0.35);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .prob-bar-fill {
+      height: 100%;
+      background: var(--cyan);
+      width: 100%;
+      transition: width 0.04s linear;
+    }
+
+    /* Mobile responsive */
+    @media (max-width: 960px) {
+      .brand-slot {
+        padding: 0 10px;
+        font-size: 10px;
+        letter-spacing: 0.08em;
+      }
+
+      .tab-btn {
+        padding: 0 11px;
+        font-size: 10px;
+      }
+
+      .icon-action-btn {
+        padding: 0 10px;
+        font-size: 10px;
+      }
+
+      .control-sidebar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(310px, 88vw);
+        flex: none;
+        box-shadow: 6px 0 28px rgba(0, 0, 0, 0.45);
+      }
+
+      .stage-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 1fr;
+      }
+
+      .stage-grid.mode-belt,
+      .stage-grid.mode-bloch {
+        grid-template-rows: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .brand-text-long {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <header class="topbar">
+      <div class="brand-slot">
+        <span class="brand-pip" aria-hidden="true"></span>
+        <span>SPINOR<span class="brand-text-long"> VISUALIZER</span></span>
+      </div>
+      <nav class="tablist" role="tablist" aria-label="Visualizer views">
+        <button class="tab-btn" type="button" role="tab" id="tab-split" data-mode="split" aria-selected="true">
+          <span class="tab-idx">01</span><span>Split</span>
+        </button>
+        <button class="tab-btn" type="button" role="tab" id="tab-belt" data-mode="belt" aria-selected="false">
+          <span class="tab-idx">02</span><span>Dirac Belt</span>
+        </button>
+        <button class="tab-btn" type="button" role="tab" id="tab-bloch" data-mode="bloch" aria-selected="false">
+          <span class="tab-idx">03</span><span>Bloch Sphere</span>
+        </button>
+      </nav>
+      <div class="topbar-actions">
+        <button class="icon-action-btn" type="button" id="btn-reset-view" title="Reset 3D camera (R)">Reset View</button>
+        <button class="icon-action-btn" type="button" id="btn-toggle-sidebar" aria-expanded="true" aria-controls="control-sidebar">Controls</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="control-sidebar" id="control-sidebar" aria-label="Spinor controls and mathematical readouts">
+        <div class="sidebar-scroll">
+          <!-- Rotation Angle -->
+          <section class="sidebar-group">
+            <div class="group-header">
+              <span class="group-title">Rotation α ∈ [0°, 720°]</span>
+              <span class="group-meta" id="angle-readout">0.0°</span>
+            </div>
+
+            <div class="btn-row">
+              <button class="lab-btn" type="button" id="btn-play">▶ Animate</button>
+              <button class="lab-btn" type="button" id="btn-zero">↺ Reset 0°</button>
+            </div>
+
+            <div class="lab-control">
+              <div class="lab-control-top">
+                <label for="slider-angle">Angle α</label>
+                <span class="lab-readout" id="half-angle-readout">α/2 = 0.0°</span>
+              </div>
+              <input class="lab-slider" type="range" id="slider-angle" min="0" max="720" step="0.5" value="0">
+            </div>
+
+            <div class="btn-row-5" role="group" aria-label="Quick rotation angles">
+              <button class="lab-btn quick-angle" type="button" data-angle="0">0°</button>
+              <button class="lab-btn quick-angle" type="button" data-angle="180">180°</button>
+              <button class="lab-btn quick-angle" type="button" data-angle="360">360°</button>
+              <button class="lab-btn quick-angle" type="button" data-angle="540">540°</button>
+              <button class="lab-btn quick-angle" type="button" data-angle="720">720°</button>
+            </div>
+
+            <div class="lab-control">
+              <div class="lab-control-top">
+                <label for="slider-speed">Anim Speed</label>
+                <span class="lab-readout" id="speed-readout">1.0×</span>
+              </div>
+              <input class="lab-slider" type="range" id="slider-speed" min="0.2" max="3.0" step="0.1" value="1.0">
+            </div>
+
+            <div class="sign-meter" id="sign-meter">
+              <span class="sign-meter-label">SU(2) Sheet</span>
+              <span class="sign-meter-val" id="sign-meter-val">+1 · IDENTITY</span>
+            </div>
+          </section>
+
+          <!-- Rotation Axis -->
+          <section class="sidebar-group">
+            <div class="group-header">
+              <span class="group-title">Axis n̂ (θ, φ)</span>
+              <span class="group-meta" id="axis-vec-readout">(1.00, 0.00, 0.00)</span>
+            </div>
+
+            <div class="lab-control">
+              <div class="lab-control-top">
+                <label for="slider-theta">Polar θ</label>
+                <span class="lab-readout" id="theta-readout">90.0°</span>
+              </div>
+              <input class="lab-slider" type="range" id="slider-theta" min="0" max="180" step="1" value="90">
+            </div>
+
+            <div class="lab-control">
+              <div class="lab-control-top">
+                <label for="slider-phi">Azimuth φ</label>
+                <span class="lab-readout" id="phi-readout">0.0°</span>
+              </div>
+              <input class="lab-slider" type="range" id="slider-phi" min="0" max="360" step="1" value="0">
+            </div>
+          </section>
+
+          <!-- Quantum Gates -->
+          <section class="sidebar-group">
+            <div class="group-header">
+              <span class="group-title">Quantum Gate Presets</span>
+              <span class="group-meta" id="active-gate-label">CUSTOM</span>
+            </div>
+            <div class="btn-row-6" role="group" aria-label="Quantum gates">
+              <button class="lab-btn gate-btn" type="button" data-gate="X" title="Pauli-X (180° around X)">X</button>
+              <button class="lab-btn gate-btn" type="button" data-gate="Y" title="Pauli-Y (180° around Y)">Y</button>
+              <button class="lab-btn gate-btn" type="button" data-gate="Z" title="Pauli-Z (180° around Z)">Z</button>
+              <button class="lab-btn gate-btn" type="button" data-gate="H" title="Hadamard (180° around (X+Z)/√2)">H</button>
+              <button class="lab-btn gate-btn" type="button" data-gate="S" title="Phase S (90° around Z)">S</button>
+              <button class="lab-btn gate-btn" type="button" data-gate="T" title="π/8 T (45° around Z)">T</button>
+            </div>
+            <div class="gate-desc" id="gate-desc">Select a gate to snap axis n̂ and angle α to its SU(2) generator.</div>
+          </section>
+
+          <!-- Initial State & Toggles -->
+          <section class="sidebar-group">
+            <div class="group-header">
+              <span class="group-title">Initial State |ψ₀⟩</span>
+              <span class="group-meta" id="init-state-meta">|0⟩</span>
+            </div>
+            <div class="btn-row-4" role="group" aria-label="Initial Bloch state">
+              <button class="lab-btn init-state-btn is-active" type="button" data-state="0">|0⟩</button>
+              <button class="lab-btn init-state-btn" type="button" data-state="1">|1⟩</button>
+              <button class="lab-btn init-state-btn" type="button" data-state="+">|+⟩</button>
+              <button class="lab-btn init-state-btn" type="button" data-state="+i">|+i⟩</button>
+            </div>
+
+            <div class="btn-row-3">
+              <button class="lab-btn toggle-btn is-on" type="button" id="toggle-belt" aria-pressed="true">Belt</button>
+              <button class="lab-btn toggle-btn is-on" type="button" id="toggle-flag" aria-pressed="true">Flag</button>
+              <button class="lab-btn toggle-btn is-on" type="button" id="toggle-trace" aria-pressed="true">Trace</button>
+            </div>
+          </section>
+
+          <!-- Quaternion Readout -->
+          <section class="sidebar-group">
+            <div class="group-header">
+              <span class="group-title">Quaternion q = (w, x, y, z)</span>
+              <span class="group-meta" id="quat-norm">‖q‖ = 1.000</span>
+            </div>
+            <div class="quat-grid">
+              <div class="quat-cell" id="qw-cell"><span class="quat-k">w</span><span class="quat-v" id="q-w">+1.000</span></div>
+              <div class="quat-cell"><span class="quat-k">x</span><span class="quat-v" id="q-x">+0.000</span></div>
+              <div class="quat-cell"><span class="quat-k">y</span><span class="quat-v" id="q-y">+0.000</span></div>
+              <div class="quat-cell"><span class="quat-k">z</span><span class="quat-v" id="q-z">+0.000</span></div>
+            </div>
+          </section>
+
+          <!-- SU(2) Matrix Readout -->
+          <section class="sidebar-group">
+            <div class="group-header">
+              <span class="group-title">SU(2) Matrix U(n̂, α)</span>
+              <span class="group-meta" id="det-readout">det = 1.00</span>
+            </div>
+            <div class="matrix-wrap" id="su2-matrix" aria-label="2 by 2 SU(2) matrix">
+              <span class="matrix-cell" id="m00">1.000</span>
+              <span class="matrix-cell" id="m01">0.000</span>
+              <span class="matrix-cell" id="m10">0.000</span>
+              <span class="matrix-cell" id="m11">1.000</span>
+            </div>
+          </section>
+
+          <!-- Spinor State Readout -->
+          <section class="sidebar-group">
+            <div class="group-header">
+              <span class="group-title">State |ψ⟩ = α|0⟩ + β|1⟩</span>
+              <span class="group-meta" id="rel-phase-readout">δ = 0°</span>
+            </div>
+            <div class="math-box">
+              <div class="kv-list">
+                <div class="kv-row"><span class="kv-k">α |0⟩</span><span class="kv-v cyan" id="amp-alpha">1.000 + 0.000i</span></div>
+                <div class="kv-row"><span class="kv-k">β |1⟩</span><span class="kv-v magenta" id="amp-beta">0.000 + 0.000i</span></div>
+                <div class="kv-row"><span class="kv-k">P(0) / P(1)</span><span class="kv-v" id="prob-readout">100.0% / 0.0%</span></div>
+                <div class="kv-row"><span class="kv-k">Bloch r</span><span class="kv-v yellow" id="bloch-vec-readout">(0.00, 0.00, 1.00)</span></div>
+              </div>
+              <div class="prob-bar" style="margin-top:6px;">
+                <div class="prob-bar-fill" id="prob-bar-fill"></div>
+              </div>
+            </div>
+            <p class="sidebar-hint">
+              Drag either canvas to orbit · Scroll to zoom · Space to play/pause · R to reset view · ←/→ to step angle.
+            </p>
+          </section>
+        </div>
+      </aside>
+
+      <main class="stage-grid" id="stage-grid">
+        <section class="stage-pane" id="pane-belt" aria-label="Dirac Belt and SO(3) Orientation Frame">
+          <canvas id="canvas-belt"></canvas>
+          <div class="stage-badge">
+            <span class="stage-badge-idx">01</span>
+            <span class="stage-badge-title">Dirac Belt &amp; SO(3) Frame</span>
+          </div>
+          <div class="stage-pill" id="belt-pill">0.0° · q = +1</div>
+          <div class="stage-footer-left" id="belt-footer">
+            Double cover SU(2) → SO(3): 360° returns the frame but twists the belt (q = −1). 720° untangles it (q = +1).
+          </div>
+        </section>
+
+        <section class="stage-pane" id="pane-bloch" aria-label="Bloch Sphere and Spinor State Vector">
+          <canvas id="canvas-bloch"></canvas>
+          <div class="stage-badge">
+            <span class="stage-badge-idx">02</span>
+            <span class="stage-badge-title">Bloch Sphere &amp; Spinor Phase</span>
+          </div>
+          <div class="stage-pill" id="bloch-pill">α/2 = 0.0° · |0⟩</div>
+          <div class="stage-footer-left" id="bloch-footer">
+            Phase ring advances at half-angle α/2. At 360°, |ψ⟩ acquires global phase −1; at 720°, +1.
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------- Theme Synchronization ---------- */
+      function applyTheme(theme) {
+        if (theme === 'light') {
+          document.documentElement.setAttribute('data-theme', 'light');
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+        }
+        renderOnce();
+      }
+
+      window.addEventListener('message', function (event) {
+        if (event.origin !== window.location.origin) return;
+        const data = event.data;
+        if (data && data.type === 'kyzer-theme' && (data.theme === 'light' || data.theme === 'dark')) {
+          applyTheme(data.theme);
+        }
+      });
+
+      function isLightTheme() {
+        return document.documentElement.getAttribute('data-theme') === 'light';
+      }
+
+      function palette() {
+        if (isLightTheme()) {
+          return {
+            bg: '#e7edf4',
+            bgGradTop: '#f3f6fa',
+            bgGradBot: '#dce5ef',
+            grid: 'rgba(15, 23, 42, 0.10)',
+            gridStrong: 'rgba(15, 23, 42, 0.22)',
+            text: '#0b1220',
+            textMuted: 'rgba(30, 41, 59, 0.65)',
+            cyan: '#007a8a',
+            cyanSoft: 'rgba(0, 122, 138, 0.22)',
+            magenta: '#b30086',
+            magentaSoft: 'rgba(179, 0, 134, 0.22)',
+            yellow: '#9c7300',
+            axisX: '#c82a2a',
+            axisY: '#1b8a4b',
+            axisZ: '#1a56c4',
+            frameEdge: 'rgba(15, 23, 42, 0.72)',
+            frameFill: 'rgba(15, 23, 42, 0.06)',
+            anchor: '#334155',
+            sphereWire: 'rgba(15, 23, 42, 0.14)',
+            sphereEquator: 'rgba(0, 122, 138, 0.45)',
+            sphereRim: 'rgba(15, 23, 42, 0.35)',
+            trackBg: 'rgba(15, 23, 42, 0.14)',
+            beltDark: [26, 36, 52],
+            flagFill: 'rgba(200, 42, 42, 0.68)',
+            flagStroke: '#991b1b'
+          };
+        }
+        return {
+          bg: '#030508',
+          bgGradTop: '#070b12',
+          bgGradBot: '#020306',
+          grid: 'rgba(255, 255, 255, 0.07)',
+          gridStrong: 'rgba(255, 255, 255, 0.18)',
+          text: '#f2f6fa',
+          textMuted: 'rgba(216, 225, 234, 0.56)',
+          cyan: '#00ffff',
+          cyanSoft: 'rgba(0, 255, 255, 0.22)',
+          magenta: '#ff00ff',
+          magentaSoft: 'rgba(255, 0, 255, 0.22)',
+          yellow: '#ffff00',
+          axisX: '#ff4d6d',
+          axisY: '#38ef7d',
+          axisZ: '#4da6ff',
+          frameEdge: 'rgba(242, 246, 250, 0.78)',
+          frameFill: 'rgba(255, 255, 255, 0.045)',
+          anchor: '#4b5563',
+          sphereWire: 'rgba(255, 255, 255, 0.10)',
+          sphereEquator: 'rgba(0, 255, 255, 0.42)',
+          sphereRim: 'rgba(255, 255, 255, 0.24)',
+          trackBg: 'rgba(255, 255, 255, 0.10)',
+          beltDark: [18, 28, 42],
+          flagFill: 'rgba(255, 77, 109, 0.58)',
+          flagStroke: '#ff4d6d'
+        };
+      }
+
+      /* ---------- Math Helpers (Complex, Vector3, Quaternion, SU(2)) ---------- */
+      const DEG = Math.PI / 180;
+      const RAD = 180 / Math.PI;
+      const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+
+      function cMul(a, b) {
+        return [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+      }
+      function cAdd(a, b) {
+        return [a[0] + b[0], a[1] + b[1]];
+      }
+      function cNorm2(a) {
+        return a[0] * a[0] + a[1] * a[1];
+      }
+      function cFmt(c, digits) {
+        const d = digits === undefined ? 3 : digits;
+        const re = Math.abs(c[0]) < 1e-6 ? 0 : c[0];
+        const im = Math.abs(c[1]) < 1e-6 ? 0 : c[1];
+        const reS = re.toFixed(d);
+        const imAbs = Math.abs(im).toFixed(d);
+        if (Math.abs(im) < 1e-4) return reS;
+        if (Math.abs(re) < 1e-4) return (im < 0 ? '-' : '') + imAbs + 'i';
+        return reS + (im < 0 ? ' - ' : ' + ') + imAbs + 'i';
+      }
+      function cFmtFull(c) {
+        const re = Math.abs(c[0]) < 1e-6 ? 0 : c[0];
+        const im = Math.abs(c[1]) < 1e-6 ? 0 : c[1];
+        return re.toFixed(3) + (im < 0 ? ' - ' : ' + ') + Math.abs(im).toFixed(3) + 'i';
+      }
+      function signedFmt(v, d) {
+        const n = Math.abs(v) < 1e-6 ? 0 : v;
+        return (n >= 0 ? '+' : '') + n.toFixed(d === undefined ? 3 : d);
+      }
+
+      function vAdd(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
+      function vSub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+      function vScale(a, s) { return [a[0] * s, a[1] * s, a[2] * s]; }
+      function vDot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+      function vCross(a, b) {
+        return [
+          a[1] * b[2] - a[2] * b[1],
+          a[2] * b[0] - a[0] * b[2],
+          a[0] * b[1] - a[1] * b[0]
+        ];
+      }
+      function vLen(a) { return Math.hypot(a[0], a[1], a[2]); }
+      function vNorm(a) {
+        const l = vLen(a);
+        return l > 1e-12 ? [a[0] / l, a[1] / l, a[2] / l] : [0, 0, 1];
+      }
+
+      function qNorm(q) {
+        const l = Math.hypot(q[0], q[1], q[2], q[3]);
+        return l > 1e-12 ? [q[0] / l, q[1] / l, q[2] / l, q[3] / l] : [1, 0, 0, 0];
+      }
+      function qMul(a, b) {
+        return [
+          a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+          a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+          a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+          a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0]
+        ];
+      }
+      function qConj(q) { return [q[0], -q[1], -q[2], -q[3]]; }
+      function qFromAxisAngle(axis, rad) {
+        const n = vNorm(axis);
+        const half = rad * 0.5;
+        const s = Math.sin(half);
+        return [Math.cos(half), n[0] * s, n[1] * s, n[2] * s];
+      }
+      function qRotateVec(v, q) {
+        const p = [0, v[0], v[1], v[2]];
+        const r = qMul(qMul(q, p), qConj(q));
+        return [r[1], r[2], r[3]];
+      }
+      // Continuous SLERP on S^3 without antipodal sign flip (preserves q vs -q homotopy)
+      function qSlerpNoFlip(a, b, t) {
+        const dot = clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3], -1, 1);
+        const theta = Math.acos(dot);
+        if (theta < 1e-5) {
+          return qNorm([
+            a[0] + (b[0] - a[0]) * t,
+            a[1] + (b[1] - a[1]) * t,
+            a[2] + (b[2] - a[2]) * t,
+            a[3] + (b[3] - a[3]) * t
+          ]);
+        }
+        const sinT = Math.sin(theta);
+        const w1 = Math.sin((1 - t) * theta) / sinT;
+        const w2 = Math.sin(t * theta) / sinT;
+        return qNorm([
+          a[0] * w1 + b[0] * w2,
+          a[1] * w1 + b[1] * w2,
+          a[2] * w1 + b[2] * w2,
+          a[3] * w1 + b[3] * w2
+        ]);
+      }
+
+      // SU(2) matrix U(n, alpha) = cos(a/2) I - i sin(a/2) (n . sigma)
+      function quaternionToSU2(q) {
+        const [w, x, y, z] = q;
+        return {
+          m00: [w, -z],
+          m01: [-y, -x],
+          m10: [y, -x],
+          m11: [w, z]
+        };
+      }
+
+      function applySU2(U, psi) {
+        return {
+          a: cAdd(cMul(U.m00, psi.a), cMul(U.m01, psi.b)),
+          b: cAdd(cMul(U.m10, psi.a), cMul(U.m11, psi.b))
+        };
+      }
+
+      function spinorToBloch(psi) {
+        // r = (2 Re(a* b), 2 Im(a* b), |a|^2 - |b|^2)
+        const aStar = [psi.a[0], -psi.a[1]];
+        const ab = cMul(aStar, psi.b);
+        return [2 * ab[0], 2 * ab[1], cNorm2(psi.a) - cNorm2(psi.b)];
+      }
+
+      function orthoBasis(n) {
+        const ref = Math.abs(n[2]) < 0.85 ? [0, 0, 1] : [1, 0, 0];
+        const u = vNorm(vCross(ref, n));
+        const v = vCross(n, u);
+        return { u, v };
+      }
+
+      /* ---------- Application State ---------- */
+      const INIT_STATES = {
+        '0': { label: '|0⟩', a: [1, 0], b: [0, 0] },
+        '1': { label: '|1⟩', a: [0, 0], b: [1, 0] },
+        '+': { label: '|+⟩', a: [Math.SQRT1_2, 0], b: [Math.SQRT1_2, 0] },
+        '+i': { label: '|+i⟩', a: [Math.SQRT1_2, 0], b: [0, Math.SQRT1_2] }
+      };
+
+      const GATES = {
+        X: { theta: 90, phi: 0, angle: 180, desc: 'Pauli-X (NOT): 180° around X̂. Flips |0⟩ ↔ |1⟩ (U = −iX).' },
+        Y: { theta: 90, phi: 90, angle: 180, desc: 'Pauli-Y: 180° around Ŷ. Flips |0⟩ → i|1⟩ (U = −iY).' },
+        Z: { theta: 0, phi: 0, angle: 180, desc: 'Pauli-Z: 180° around Ẑ. Phase-flips |+⟩ ↔ |−⟩ (U = −iZ).' },
+        H: { theta: 45, phi: 0, angle: 180, desc: 'Hadamard: 180° around (X̂+Ẑ)/√2. Maps |0⟩ ↔ |+⟩ (U = −iH).' },
+        S: { theta: 0, phi: 0, angle: 90, desc: 'Phase S: 90° around Ẑ. Maps |+⟩ → |+i⟩ (global phase e^(−iπ/4)).' },
+        T: { theta: 0, phi: 0, angle: 45, desc: 'π/8 T: 45° around Ẑ. Quarter-turn phase gate (global phase e^(−iπ/8)).' }
+      };
+
+      const state = {
+        viewMode: 'split',
+        thetaDeg: 90,
+        phiDeg: 0,
+        angleDeg: 0,
+        speed: 1.0,
+        playing: false,
+        activeGate: null,
+        initStateKey: '0',
+        showBelt: true,
+        showFlag: true,
+        showTrace: true,
+        cams: {
+          belt: { yaw: -0.62, pitch: 0.42, dist: 7.4 },
+          bloch: { yaw: 0.68, pitch: 0.36, dist: 4.15 }
+        }
+      };
+
+      function getAxisVec() {
+        const th = state.thetaDeg * DEG;
+        const ph = state.phiDeg * DEG;
+        const sinT = Math.sin(th);
+        return [sinT * Math.cos(ph), sinT * Math.sin(ph), Math.cos(th)];
+      }
+
+      /* ---------- Orbit Camera Projection (Z-up world) ---------- */
+      function makeCamera(cam, width, height, fovScale) {
+        const cp = Math.cos(cam.pitch);
+        const sp = Math.sin(cam.pitch);
+        const cy = Math.cos(cam.yaw);
+        const sy = Math.sin(cam.yaw);
+        const pos = [cam.dist * cp * cy, cam.dist * cp * sy, cam.dist * sp];
+        const forward = vNorm(vScale(pos, -1));
+        const right = vNorm(vCross(forward, [0, 0, 1]));
+        const up = vCross(right, forward);
+        const scale = Math.min(width, height) * fovScale;
+        const cx = width * 0.5;
+        const cyScreen = height * 0.52;
+
+        return {
+          pos,
+          project(p) {
+            const rel = vSub(p, pos);
+            const rx = vDot(rel, right);
+            const ry = vDot(rel, up);
+            const rz = vDot(rel, forward);
+            const z = Math.max(0.25, rz);
+            const f = scale / z;
+            return { x: cx + rx * f, y: cyScreen - ry * f, z: rz };
+          }
+        };
+      }
+
+      /* ---------- Canvas Helpers ---------- */
+      function resizeCanvas(canvas) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const w = Math.max(1, Math.floor(rect.width));
+        const h = Math.max(1, Math.floor(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const tw = Math.floor(w * dpr);
+        const th = Math.floor(h * dpr);
+        if (canvas.width !== tw || canvas.height !== th) {
+          canvas.width = tw;
+          canvas.height = th;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function drawBackground(ctx, w, h, pal) {
+        const g = ctx.createRadialGradient(w * 0.5, h * 0.45, 10, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+        g.addColorStop(0, pal.bgGradTop);
+        g.addColorStop(1, pal.bgGradBot);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      function drawLine3D(ctx, cam, a, b, color, width, dash) {
+        const pa = cam.project(a);
+        const pb = cam.project(b);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        if (dash) ctx.setLineDash(dash);
+        ctx.beginPath();
+        ctx.moveTo(pa.x, pa.y);
+        ctx.lineTo(pb.x, pb.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawArrow3D(ctx, cam, from, to, color, width, headSize) {
+        const pa = cam.project(from);
+        const pb = cam.project(to);
+        const dx = pb.x - pa.x;
+        const dy = pb.y - pa.y;
+        const len = Math.hypot(dx, dy);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        ctx.moveTo(pa.x, pa.y);
+        ctx.lineTo(pb.x, pb.y);
+        ctx.stroke();
+        if (len > 4) {
+          const hs = headSize || 8;
+          const ux = dx / len;
+          const uy = dy / len;
+          const px = -uy;
+          const py = ux;
+          ctx.beginPath();
+          ctx.moveTo(pb.x, pb.y);
+          ctx.lineTo(pb.x - ux * hs + px * hs * 0.45, pb.y - uy * hs + py * hs * 0.45);
+          ctx.lineTo(pb.x - ux * hs - px * hs * 0.45, pb.y - uy * hs - py * hs * 0.45);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawLabel3D(ctx, cam, p, text, color, font, offsetY) {
+        const sp = cam.project(p);
+        ctx.save();
+        ctx.font = font || '600 11px "JetBrains Mono", ui-monospace, monospace';
+        ctx.fillStyle = color;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, sp.x, sp.y + (offsetY || 0));
+        ctx.restore();
+      }
+
+      function rainbowHex(t, isLight) {
+        const hue = (t * 300 + 180) % 360;
+        return 'hsl(' + hue.toFixed(0) + ', 95%, ' + (isLight ? '42%' : '62%') + ')';
+      }
+
+      /* ---------- Render Canvas 1: Dirac Belt & SO(3) Frame ---------- */
+      const beltCanvas = document.getElementById('canvas-belt');
+      const blochCanvas = document.getElementById('canvas-bloch');
+
+      function beltHomotopyQuat(t, alphaRad, axis) {
+        if (alphaRad <= Math.PI * 2 + 1e-6) {
+          return qFromAxisAngle(axis, alphaRad * t);
+        }
+        // Smooth S^3 De Casteljau SLERP homotopy untangling 360° -> 720°
+        const s = clamp((alphaRad - Math.PI * 2) / (Math.PI * 2), 0, 1);
+        const n = vNorm(axis);
+        const { u } = orthoBasis(n);
+        const start = [1, 0, 0, 0];
+        const end = qFromAxisAngle(n, alphaRad);
+        const midVec = vAdd(
+          vScale(n, (1 - s) * Math.cos(s * Math.PI * 0.5)),
+          vScale(u, Math.sin(s * Math.PI) * 0.95)
+        );
+        const mid = qNorm([s * 1.15, midVec[0], midVec[1], midVec[2]]);
+        const q1 = qSlerpNoFlip(start, mid, t);
+        const q2 = qSlerpNoFlip(mid, end, t);
+        return qSlerpNoFlip(q1, q2, t);
+      }
+
+      function drawDiracBeltScene() {
+        const { ctx, w, h } = resizeCanvas(beltCanvas);
+        const pal = palette();
+        drawBackground(ctx, w, h, pal);
+
+        const cam = makeCamera(state.cams.belt, w, h, 0.96);
+        const axis = getAxisVec();
+        const alphaRad = state.angleDeg * DEG;
+        const q = qFromAxisAngle(axis, alphaRad);
+        const isNeg = q[0] < -0.02;
+
+        // Subtle reference floor grid (z = -1.7)
+        const zFloor = -1.7;
+        for (let i = -3; i <= 3; i++) {
+          const c = i === 0 ? pal.gridStrong : pal.grid;
+          drawLine3D(ctx, cam, [i, -3, zFloor], [i, 3, zFloor], c, 1);
+          drawLine3D(ctx, cam, [-3, i, zFloor], [3, i, zFloor], c, 1);
+        }
+
+        // Rotation reference circle in plane perpendicular to axis
+        const { u: axU, v: axV } = orthoBasis(axis);
+        const ringR = 1.65;
+        ctx.save();
+        ctx.strokeStyle = pal.gridStrong;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        const ringSteps = 64;
+        for (let i = 0; i <= ringSteps; i++) {
+          const ang = (i / ringSteps) * Math.PI * 2;
+          const pt = vAdd(vScale(axU, Math.cos(ang) * ringR), vScale(axV, Math.sin(ang) * ringR));
+          const sp = cam.project(pt);
+          if (i === 0) ctx.moveTo(sp.x, sp.y);
+          else ctx.lineTo(sp.x, sp.y);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Rotation axis n̂
+        drawLine3D(ctx, cam, vScale(axis, -2.1), vScale(axis, -0.8), 'rgba(255,255,0,0.35)', 1.2, [4, 4]);
+        drawArrow3D(ctx, cam, [0, 0, 0], vScale(axis, 2.25), pal.yellow, 2.0, 9);
+        drawLabel3D(ctx, cam, vScale(axis, 2.48), 'n̂', pal.yellow, '700 12px "JetBrains Mono", monospace');
+
+        // Fixed Anchor Post & Clamp
+        const anchorDist = 2.45;
+        const anchorPos = [-anchorDist, 0, 0];
+        drawLine3D(ctx, cam, [anchorPos[0], 0, zFloor], anchorPos, pal.anchor, 3);
+        const clampHalfW = 0.42;
+        drawLine3D(
+          ctx, cam,
+          [anchorPos[0], -clampHalfW, 0],
+          [anchorPos[0], clampHalfW, 0],
+          pal.frameEdge, 4
+        );
+        drawLabel3D(ctx, cam, [anchorPos[0], 0, -0.45], 'FIXED', pal.textMuted, '600 9px "JetBrains Mono", monospace');
+
+        // Dirac Ribbon / Belt
+        if (state.showBelt) {
+          const segs = 46;
+          const beltWidth = 0.40;
+          const sUntangle = state.angleDeg > 360 ? clamp((state.angleDeg - 360) / 360, 0, 1) : 0;
+          const twistAmp = Math.sin(clamp(state.angleDeg / 360, 0, 1) * Math.PI * 0.5) * 0.42;
+          const archAmp = Math.sin(sUntangle * Math.PI) * 1.15;
+
+          const edgesL = [];
+          const edgesR = [];
+          const centers = [];
+
+          for (let i = 0; i <= segs; i++) {
+            const t = i / segs;
+            // Anchor runs from (-2.45, 0, 0) to rotated attachment (-0.82, 0, 0)
+            const endPt = qRotateVec([-0.82, 0, 0], q);
+            const base = [
+              anchorPos[0] + (endPt[0] - anchorPos[0]) * t,
+              anchorPos[1] + (endPt[1] - anchorPos[1]) * t,
+              anchorPos[2] + (endPt[2] - anchorPos[2]) * t
+            ];
+            const envelope = Math.sin(t * Math.PI);
+            // Smooth visual arch during 360->720 untangling so belt clears the frame
+            const archVec = vAdd(
+              vScale([0, 0, 1], archAmp * envelope),
+              vScale(axV, twistAmp * Math.sin(t * Math.PI * 2) * (1 - sUntangle * 0.5))
+            );
+            const center = vAdd(base, archVec);
+
+            const qt = beltHomotopyQuat(t, alphaRad, axis);
+            const sideDir = qRotateVec([0, beltWidth, 0], qt);
+            edgesL.push(vSub(center, sideDir));
+            edgesR.push(vAdd(center, sideDir));
+            centers.push(center);
+          }
+
+          // Depth-sort ribbon quads
+          const quads = [];
+          for (let i = 0; i < segs; i++) {
+            const p0 = cam.project(edgesL[i]);
+            const p1 = cam.project(edgesR[i]);
+            const p2 = cam.project(edgesR[i + 1]);
+            const p3 = cam.project(edgesL[i + 1]);
+            const avgZ = (p0.z + p1.z + p2.z + p3.z) * 0.25;
+            const nSide = qRotateVec([0, 0, 1], beltHomotopyQuat((i + 0.5) / segs, alphaRad, axis));
+            const facing = vDot(nSide, vNorm(vSub(cam.pos, centers[i])));
+            quads.push({ i, p0, p1, p2, p3, avgZ, facing });
+          }
+          quads.sort((a, b) => b.avgZ - a.avgZ);
+
+          for (const qd of quads) {
+            const tMid = qd.i / segs;
+            const shade = 0.45 + 0.55 * Math.abs(qd.facing);
+            let fill;
+            if (qd.facing >= 0) {
+              fill = isLightTheme()
+                ? 'rgba(0, 122, 138, ' + (0.28 + 0.32 * shade).toFixed(2) + ')'
+                : 'rgba(0, 255, 255, ' + (0.14 + 0.26 * shade).toFixed(2) + ')';
+            } else {
+              fill = isLightTheme()
+                ? 'rgba(179, 0, 134, ' + (0.28 + 0.32 * shade).toFixed(2) + ')'
+                : 'rgba(255, 0, 255, ' + (0.16 + 0.28 * shade).toFixed(2) + ')';
+            }
+            ctx.beginPath();
+            ctx.moveTo(qd.p0.x, qd.p0.y);
+            ctx.lineTo(qd.p1.x, qd.p1.y);
+            ctx.lineTo(qd.p2.x, qd.p2.y);
+            ctx.lineTo(qd.p3.x, qd.p3.y);
+            ctx.closePath();
+            ctx.fillStyle = fill;
+            ctx.fill();
+
+            // Subtle cross-rib
+            if (qd.i % 3 === 0) {
+              ctx.strokeStyle = isNeg ? pal.magentaSoft : pal.cyanSoft;
+              ctx.lineWidth = 0.9;
+              ctx.beginPath();
+              ctx.moveTo(qd.p0.x, qd.p0.y);
+              ctx.lineTo(qd.p1.x, qd.p1.y);
+              ctx.stroke();
+            }
+            void tMid;
+          }
+
+          // Edge rails (Cyan = +side, Magenta = -side)
+          ctx.lineWidth = 2.0;
+          ctx.strokeStyle = pal.cyan;
+          ctx.beginPath();
+          for (let i = 0; i <= segs; i++) {
+            const p = cam.project(edgesL[i]);
+            if (i === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          }
+          ctx.stroke();
+
+          ctx.strokeStyle = pal.magenta;
+          ctx.beginPath();
+          for (let i = 0; i <= segs; i++) {
+            const p = cam.project(edgesR[i]);
+            if (i === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          }
+          ctx.stroke();
+        }
+
+        // Rainbow trace trail of the flag tip (nod to original visualize_spinor/main.py)
+        if (state.showTrace && state.angleDeg > 0.5) {
+          const tipLocal = [0.68, 0, 1.48];
+          const steps = Math.max(12, Math.floor(state.angleDeg / 4));
+          ctx.lineWidth = 2.0;
+          for (let i = 0; i < steps; i++) {
+            const a0 = (i / steps) * alphaRad;
+            const a1 = ((i + 1) / steps) * alphaRad;
+            const p0 = cam.project(qRotateVec(tipLocal, qFromAxisAngle(axis, a0)));
+            const p1 = cam.project(qRotateVec(tipLocal, qFromAxisAngle(axis, a1)));
+            ctx.strokeStyle = rainbowHex(i / steps, isLightTheme());
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.stroke();
+          }
+        }
+
+        // Rotating 3D Cube Frame (SO(3) Orientation)
+        const s = 0.82;
+        const cubeVerts = [
+          [-s, -s, -s], [s, -s, -s], [s, s, -s], [-s, s, -s],
+          [-s, -s, s], [s, -s, s], [s, s, s], [-s, s, s]
+        ].map(v => qRotateVec(v, q));
+        const cubeProj = cubeVerts.map(v => cam.project(v));
+        const cubeFaces = [
+          [0, 1, 2, 3], [4, 5, 6, 7],
+          [0, 1, 5, 4], [2, 3, 7, 6],
+          [1, 2, 6, 5], [0, 3, 7, 4]
+        ];
+        const sortedFaces = cubeFaces.map((f, idx) => ({
+          f, idx,
+          z: (cubeProj[f[0]].z + cubeProj[f[1]].z + cubeProj[f[2]].z + cubeProj[f[3]].z) * 0.25
+        })).sort((a, b) => b.z - a.z);
+
+        for (const face of sortedFaces) {
+          ctx.beginPath();
+          ctx.moveTo(cubeProj[face.f[0]].x, cubeProj[face.f[0]].y);
+          for (let k = 1; k < 4; k++) ctx.lineTo(cubeProj[face.f[k]].x, cubeProj[face.f[k]].y);
+          ctx.closePath();
+          ctx.fillStyle = face.idx === 1
+            ? (isNeg ? pal.magentaSoft : pal.cyanSoft)
+            : pal.frameFill;
+          ctx.fill();
+          ctx.strokeStyle = isNeg ? 'rgba(255, 0, 255, 0.55)' : pal.frameEdge;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+
+        // Body Axes X, Y, Z attached to rotating frame
+        const axLen = 1.38;
+        const bx = qRotateVec([axLen, 0, 0], q);
+        const by = qRotateVec([0, axLen, 0], q);
+        const bz = qRotateVec([0, 0, axLen], q);
+        drawArrow3D(ctx, cam, [0, 0, 0], bx, pal.axisX, 2.1, 7);
+        drawArrow3D(ctx, cam, [0, 0, 0], by, pal.axisY, 2.1, 7);
+        drawArrow3D(ctx, cam, [0, 0, 0], bz, pal.axisZ, 2.1, 7);
+        drawLabel3D(ctx, cam, vScale(bx, 1.15), 'X', pal.axisX);
+        drawLabel3D(ctx, cam, vScale(by, 1.15), 'Y', pal.axisY);
+        drawLabel3D(ctx, cam, vScale(bz, 1.15), 'Z', pal.axisZ);
+
+        // Classic Flag (from original visualize_spinor/main.py)
+        if (state.showFlag) {
+          const poleBase = qRotateVec([0, 0, 0], q);
+          const poleTop = qRotateVec([0, 0, 1.48], q);
+          const fTL = poleTop;
+          const fTR = qRotateVec([0.68, 0, 1.48], q);
+          const fBR = qRotateVec([0.68, 0, 1.06], q);
+          const fBL = qRotateVec([0, 0, 1.06], q);
+          drawLine3D(ctx, cam, poleBase, poleTop, pal.text, 2.2);
+          const pf = [fTL, fTR, fBR, fBL].map(v => cam.project(v));
+          ctx.beginPath();
+          ctx.moveTo(pf[0].x, pf[0].y);
+          for (let i = 1; i < 4; i++) ctx.lineTo(pf[i].x, pf[i].y);
+          ctx.closePath();
+          ctx.fillStyle = pal.flagFill;
+          ctx.fill();
+          ctx.strokeStyle = pal.flagStroke;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+
+        // Compact 0° -> 360° -> 720° double-cover progress bar above footer
+        const barW = Math.min(260, w - 40);
+        const barX = 12;
+        const barY = h - 56;
+        ctx.save();
+        ctx.fillStyle = pal.trackBg;
+        ctx.fillRect(barX, barY, barW, 4);
+        const pct = clamp(state.angleDeg / 720, 0, 1);
+        ctx.fillStyle = isNeg ? pal.magenta : pal.cyan;
+        ctx.fillRect(barX, barY, barW * pct, 4);
+        // Tick marks at 0, 360, 720
+        ctx.font = '600 9px "JetBrains Mono", ui-monospace, monospace';
+        ctx.fillStyle = pal.textMuted;
+        ctx.textAlign = 'left';
+        ctx.fillText('0° (+I)', barX, barY - 6);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = state.angleDeg >= 355 && state.angleDeg <= 365 ? pal.magenta : pal.textMuted;
+        ctx.fillText('360° (−I)', barX + barW * 0.5, barY - 6);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = state.angleDeg >= 715 ? pal.cyan : pal.textMuted;
+        ctx.fillText('720° (+I)', barX + barW, barY - 6);
+        ctx.fillRect(barX + barW * 0.5 - 0.5, barY - 2, 1.5, 8);
+        ctx.restore();
+      }
+
+      /* ---------- Render Canvas 2: Bloch Sphere & Spinor Phase ---------- */
+      function drawBlochScene() {
+        const { ctx, w, h } = resizeCanvas(blochCanvas);
+        const pal = palette();
+        drawBackground(ctx, w, h, pal);
+
+        const cam = makeCamera(state.cams.bloch, w, h, 0.90);
+        const axis = getAxisVec();
+        const alphaRad = state.angleDeg * DEG;
+        const q = qFromAxisAngle(axis, alphaRad);
+        const U = quaternionToSU2(q);
+        const psi0 = INIT_STATES[state.initStateKey];
+        const psi = applySU2(U, psi0);
+        const r0 = spinorToBloch(psi0);
+        const r = spinorToBloch(psi);
+        const isNeg = q[0] < -0.02;
+
+        // Wireframe meridians & latitude rings
+        const segs = 56;
+        const drawGreatCircle = (fn, color, lw, dash) => {
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = lw;
+          if (dash) ctx.setLineDash(dash);
+          ctx.beginPath();
+          for (let i = 0; i <= segs; i++) {
+            const a = (i / segs) * Math.PI * 2;
+            const p = cam.project(fn(a));
+            if (i === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          }
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // Latitudes
+        [-0.5, 0.5].forEach(z => {
+          const rad = Math.sqrt(1 - z * z);
+          drawGreatCircle(a => [rad * Math.cos(a), rad * Math.sin(a), z], pal.sphereWire, 1);
+        });
+        // Meridians
+        drawGreatCircle(a => [Math.cos(a), 0, Math.sin(a)], pal.sphereWire, 1);
+        drawGreatCircle(a => [0, Math.cos(a), Math.sin(a)], pal.sphereWire, 1);
+        // Equator
+        drawGreatCircle(a => [Math.cos(a), Math.sin(a), 0], pal.sphereEquator, 1.5);
+
+        // Outer silhouette ring
+        const originP = cam.project([0, 0, 0]);
+        const edgeP = cam.project([0, 0, 1]);
+        const approxR = Math.hypot(edgeP.x - originP.x, edgeP.y - originP.y);
+        // Better: measure screen distance using camera right
+        const scaleR = Math.min(w, h) * 0.90 / state.cams.bloch.dist;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(originP.x, originP.y, Math.max(approxR, scaleR), 0, Math.PI * 2);
+        ctx.strokeStyle = pal.sphereRim;
+        ctx.lineWidth = 1.25;
+        ctx.fillStyle = isLightTheme() ? 'rgba(0, 122, 138, 0.035)' : 'rgba(0, 255, 255, 0.03)';
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // Pauli Axes
+        drawLine3D(ctx, cam, [-1.25, 0, 0], [1.25, 0, 0], pal.gridStrong, 1);
+        drawLine3D(ctx, cam, [0, -1.25, 0], [0, 1.25, 0], pal.gridStrong, 1);
+        drawLine3D(ctx, cam, [0, 0, -1.25], [0, 0, 1.25], pal.gridStrong, 1);
+
+        drawLabel3D(ctx, cam, [0, 0, 1.42], '|0⟩ (+Z)', pal.cyan, '700 11px "JetBrains Mono", monospace');
+        drawLabel3D(ctx, cam, [0, 0, -1.42], '|1⟩ (−Z)', pal.magenta, '700 11px "JetBrains Mono", monospace');
+        drawLabel3D(ctx, cam, [1.44, 0, 0], '|+⟩ (+X)', pal.textMuted, '600 10px "JetBrains Mono", monospace');
+        drawLabel3D(ctx, cam, [-1.44, 0, 0], '|−⟩', pal.textMuted, '600 10px "JetBrains Mono", monospace');
+        drawLabel3D(ctx, cam, [0, 1.44, 0], '|+i⟩ (+Y)', pal.textMuted, '600 10px "JetBrains Mono", monospace');
+        drawLabel3D(ctx, cam, [0, -1.44, 0], '|−i⟩', pal.textMuted, '600 10px "JetBrains Mono", monospace');
+
+        // Rotation Axis n̂
+        drawLine3D(ctx, cam, vScale(axis, -1.2), vScale(axis, 0), 'rgba(255,255,0,0.28)', 1.2, [4, 4]);
+        drawArrow3D(ctx, cam, [0, 0, 0], vScale(axis, 1.32), pal.yellow, 1.8, 8);
+        drawLabel3D(ctx, cam, vScale(axis, 1.46), 'n̂', pal.yellow, '700 11px "JetBrains Mono", monospace');
+
+        // Geodesic trace arc from r0 under R(n, t*alpha)
+        if (state.angleDeg > 0.5) {
+          const arcSteps = Math.max(16, Math.floor(state.angleDeg / 4));
+          ctx.save();
+          ctx.lineWidth = 2.2;
+          for (let i = 0; i < arcSteps; i++) {
+            const a0 = (i / arcSteps) * alphaRad;
+            const a1 = ((i + 1) / arcSteps) * alphaRad;
+            const p0 = cam.project(qRotateVec(r0, qFromAxisAngle(axis, a0)));
+            const p1 = cam.project(qRotateVec(r0, qFromAxisAngle(axis, a1)));
+            ctx.strokeStyle = i * 4 >= 360 ? pal.magenta : pal.cyan;
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Initial state marker
+        const pInit = cam.project(r0);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(pInit.x, pInit.y, 4, 0, Math.PI * 2);
+        ctx.strokeStyle = pal.textMuted;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+
+        // Equatorial projection & drop line
+        const rEq = [r[0], r[1], 0];
+        drawLine3D(ctx, cam, r, rEq, pal.gridStrong, 1, [3, 3]);
+        drawLine3D(ctx, cam, [0, 0, 0], rEq, pal.cyanSoft, 1.2);
+
+        // Live state vector |ψ⟩
+        drawArrow3D(ctx, cam, [0, 0, 0], r, isNeg ? pal.magenta : pal.cyan, 3.0, 10);
+
+        // Live spinor half-angle phase ring around the Bloch vector tip!
+        const { u: rU, v: rV } = orthoBasis(r);
+        const phaseR = 0.24;
+        const phaseAng = alphaRad * 0.5;
+        ctx.save();
+        ctx.strokeStyle = pal.textMuted;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        for (let i = 0; i <= 32; i++) {
+          const a = (i / 32) * Math.PI * 2;
+          const pt = vAdd(r, vAdd(vScale(rU, Math.cos(a) * phaseR), vScale(rV, Math.sin(a) * phaseR)));
+          const sp = cam.project(pt);
+          if (i === 0) ctx.moveTo(sp.x, sp.y);
+          else ctx.lineTo(sp.x, sp.y);
+        }
+        ctx.stroke();
+        // Phase needle spinning at alpha/2 (180° at full 360° turn -> -1!)
+        const needleEnd = vAdd(r, vAdd(
+          vScale(rU, Math.cos(phaseAng) * phaseR),
+          vScale(rV, Math.sin(phaseAng) * phaseR)
+        ));
+        drawArrow3D(ctx, cam, r, needleEnd, isNeg ? pal.magenta : pal.yellow, 2.0, 6);
+        ctx.restore();
+
+        // Glowing tip dot
+        const tipP = cam.project(r);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(tipP.x, tipP.y, 5, 0, Math.PI * 2);
+        ctx.fillStyle = isNeg ? pal.magenta : pal.cyan;
+        ctx.fill();
+        ctx.restore();
+        drawLabel3D(ctx, cam, vScale(r, 1.18), '|ψ⟩', isNeg ? pal.magenta : pal.cyan, '700 12px "JetBrains Mono", monospace');
+      }
+
+      /* ---------- UI Readout Sync (safe textContent only) ---------- */
+      const el = {
+        shell: document.getElementById('app-shell'),
+        stageGrid: document.getElementById('stage-grid'),
+        btnToggleSidebar: document.getElementById('btn-toggle-sidebar'),
+        btnResetView: document.getElementById('btn-reset-view'),
+        btnPlay: document.getElementById('btn-play'),
+        btnZero: document.getElementById('btn-zero'),
+        sliderAngle: document.getElementById('slider-angle'),
+        sliderSpeed: document.getElementById('slider-speed'),
+        sliderTheta: document.getElementById('slider-theta'),
+        sliderPhi: document.getElementById('slider-phi'),
+        angleReadout: document.getElementById('angle-readout'),
+        halfAngleReadout: document.getElementById('half-angle-readout'),
+        speedReadout: document.getElementById('speed-readout'),
+        thetaReadout: document.getElementById('theta-readout'),
+        phiReadout: document.getElementById('phi-readout'),
+        axisVecReadout: document.getElementById('axis-vec-readout'),
+        activeGateLabel: document.getElementById('active-gate-label'),
+        gateDesc: document.getElementById('gate-desc'),
+        initStateMeta: document.getElementById('init-state-meta'),
+        signMeter: document.getElementById('sign-meter'),
+        signMeterVal: document.getElementById('sign-meter-val'),
+        qwCell: document.getElementById('qw-cell'),
+        qW: document.getElementById('q-w'),
+        qX: document.getElementById('q-x'),
+        qY: document.getElementById('q-y'),
+        qZ: document.getElementById('q-z'),
+        quatNorm: document.getElementById('quat-norm'),
+        su2Matrix: document.getElementById('su2-matrix'),
+        m00: document.getElementById('m00'),
+        m01: document.getElementById('m01'),
+        m10: document.getElementById('m10'),
+        m11: document.getElementById('m11'),
+        detReadout: document.getElementById('det-readout'),
+        ampAlpha: document.getElementById('amp-alpha'),
+        ampBeta: document.getElementById('amp-beta'),
+        probReadout: document.getElementById('prob-readout'),
+        probBarFill: document.getElementById('prob-bar-fill'),
+        blochVecReadout: document.getElementById('bloch-vec-readout'),
+        relPhaseReadout: document.getElementById('rel-phase-readout'),
+        beltPill: document.getElementById('belt-pill'),
+        beltFooter: document.getElementById('belt-footer'),
+        blochPill: document.getElementById('bloch-pill'),
+        blochFooter: document.getElementById('bloch-footer')
+      };
+
+      function syncReadouts() {
+        const axis = getAxisVec();
+        const alphaRad = state.angleDeg * DEG;
+        const q = qFromAxisAngle(axis, alphaRad);
+        const U = quaternionToSU2(q);
+        const psi0 = INIT_STATES[state.initStateKey];
+        const psi = applySU2(U, psi0);
+        const r = spinorToBloch(psi);
+
+        const isNeg = q[0] < -0.02;
+        const p0 = clamp(cNorm2(psi.a), 0, 1);
+        const p1 = clamp(cNorm2(psi.b), 0, 1);
+        const det = cMul(U.m00, U.m11)[0] - cMul(U.m01, U.m10)[0];
+
+        el.angleReadout.textContent = state.angleDeg.toFixed(1) + '°';
+        el.halfAngleReadout.textContent = 'α/2 = ' + (state.angleDeg * 0.5).toFixed(1) + '°';
+        el.speedReadout.textContent = state.speed.toFixed(1) + '×';
+        el.thetaReadout.textContent = state.thetaDeg.toFixed(0) + '°';
+        el.phiReadout.textContent = state.phiDeg.toFixed(0) + '°';
+        el.axisVecReadout.textContent = '(' + axis[0].toFixed(2) + ', ' + axis[1].toFixed(2) + ', ' + axis[2].toFixed(2) + ')';
+        el.sliderAngle.value = String(state.angleDeg);
+        el.sliderTheta.value = String(state.thetaDeg);
+        el.sliderPhi.value = String(state.phiDeg);
+
+        // SU(2) sheet & double-cover status
+        let sheetText = '+1 · POSITIVE SHEET';
+        if (state.angleDeg < 2 || state.angleDeg > 718) {
+          sheetText = state.angleDeg > 360 ? '+1 · UNTANGLED (720°)' : '+1 · IDENTITY (0°)';
+        } else if (state.angleDeg > 350 && state.angleDeg < 370) {
+          sheetText = '−1 · ENTANGLED (360°)';
+        } else if (isNeg) {
+          sheetText = '−1 · NEGATIVE SHEET';
+        }
+        el.signMeterVal.textContent = sheetText;
+        el.signMeter.classList.toggle('is-negative', isNeg);
+        el.qwCell.classList.toggle('is-neg', isNeg);
+        el.su2Matrix.classList.toggle('is-negative', isNeg);
+
+        // Quaternion
+        el.qW.textContent = signedFmt(q[0], 3);
+        el.qX.textContent = signedFmt(q[1], 3);
+        el.qY.textContent = signedFmt(q[2], 3);
+        el.qZ.textContent = signedFmt(q[3], 3);
+        el.quatNorm.textContent = '‖q‖ = ' + Math.hypot(q[0], q[1], q[2], q[3]).toFixed(3);
+
+        // SU(2) Matrix
+        el.m00.textContent = cFmt(U.m00, 2);
+        el.m01.textContent = cFmt(U.m01, 2);
+        el.m10.textContent = cFmt(U.m10, 2);
+        el.m11.textContent = cFmt(U.m11, 2);
+        el.detReadout.textContent = 'det = ' + det.toFixed(2);
+
+        // Spinor State
+        el.ampAlpha.textContent = cFmtFull(psi.a);
+        el.ampBeta.textContent = cFmtFull(psi.b);
+        el.probReadout.textContent = (p0 * 100).toFixed(1) + '% / ' + (p1 * 100).toFixed(1) + '%';
+        el.probBarFill.style.width = (p0 * 100).toFixed(1) + '%';
+        el.blochVecReadout.textContent = '(' + r[0].toFixed(2) + ', ' + r[1].toFixed(2) + ', ' + r[2].toFixed(2) + ')';
+
+        let relPhaseStr = 'undef';
+        if (p0 > 1e-4 && p1 > 1e-4) {
+          const dPhi = (Math.atan2(psi.b[1], psi.b[0]) - Math.atan2(psi.a[1], psi.a[0])) * RAD;
+          const normDeg = ((dPhi % 360) + 360) % 360;
+          relPhaseStr = normDeg.toFixed(1) + '°';
+        }
+        el.relPhaseReadout.textContent = 'δ = ' + relPhaseStr;
+
+        // Canvas pills
+        el.beltPill.textContent = state.angleDeg.toFixed(1) + '° · q ' + (isNeg ? '−' : '+');
+        el.beltPill.classList.toggle('is-negative', isNeg);
+        el.beltFooter.classList.toggle('is-negative', isNeg);
+
+        el.blochPill.textContent = 'α/2 = ' + (state.angleDeg * 0.5).toFixed(1) + '° · ' + psi0.label;
+        el.blochPill.classList.toggle('is-negative', isNeg);
+        el.blochFooter.classList.toggle('is-negative', isNeg);
+
+        // Gate buttons
+        document.querySelectorAll('.gate-btn').forEach(btn => {
+          btn.classList.toggle('is-active', btn.dataset.gate === state.activeGate);
+        });
+        el.activeGateLabel.textContent = state.activeGate || 'CUSTOM';
+      }
+
+      /* ---------- Render Loop ---------- */
+      let rafId = null;
+      let lastTime = 0;
+
+      function renderOnce() {
+        if (state.viewMode !== 'bloch') drawDiracBeltScene();
+        if (state.viewMode !== 'belt') drawBlochScene();
+      }
+
+      function tick(now) {
+        if (!state.playing) {
+          rafId = null;
+          return;
+        }
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        state.angleDeg = (state.angleDeg + dt * 60 * state.speed) % 720;
+        if (state.activeGate) {
+          state.activeGate = null;
+        }
+        syncReadouts();
+        renderOnce();
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function setPlaying(play) {
+        state.playing = Boolean(play);
+        el.btnPlay.textContent = state.playing ? '❚❚ Pause' : '▶ Animate';
+        el.btnPlay.classList.toggle('is-active', state.playing);
+        if (state.playing && rafId === null) {
+          lastTime = performance.now();
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      /* ---------- Orbit Drag / Touch / Wheel ---------- */
+      function bindOrbitCanvas(canvas, camKey) {
+        let dragging = false;
+        let lastX = 0;
+        let lastY = 0;
+
+        canvas.addEventListener('pointerdown', function (e) {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          dragging = true;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          canvas.setPointerCapture(e.pointerId);
+        });
+
+        canvas.addEventListener('pointermove', function (e) {
+          if (!dragging) return;
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          const cam = state.cams[camKey];
+          cam.yaw -= dx * 0.008;
+          cam.pitch = clamp(cam.pitch + dy * 0.008, -1.42, 1.42);
+          renderOnce();
+        });
+
+        const endDrag = function () { dragging = false; };
+        canvas.addEventListener('pointerup', endDrag);
+        canvas.addEventListener('pointercancel', endDrag);
+
+        canvas.addEventListener('wheel', function (e) {
+          e.preventDefault();
+          const cam = state.cams[camKey];
+          cam.dist = clamp(cam.dist * (e.deltaY > 0 ? 1.09 : 0.92), 2.4, 14);
+          renderOnce();
+        }, { passive: false });
+      }
+
+      bindOrbitCanvas(beltCanvas, 'belt');
+      bindOrbitCanvas(blochCanvas, 'bloch');
+
+      /* ---------- Controls & Events ---------- */
+      function setViewMode(mode) {
+        state.viewMode = mode;
+        el.stageGrid.classList.remove('mode-belt', 'mode-bloch');
+        if (mode === 'belt') el.stageGrid.classList.add('mode-belt');
+        if (mode === 'bloch') el.stageGrid.classList.add('mode-bloch');
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.setAttribute('aria-selected', btn.dataset.mode === mode ? 'true' : 'false');
+        });
+        renderOnce();
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => setViewMode(btn.dataset.mode));
+      });
+
+      el.btnToggleSidebar.addEventListener('click', function () {
+        const collapsed = el.shell.classList.toggle('sidebar-collapsed');
+        el.btnToggleSidebar.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        renderOnce();
+      });
+
+      el.btnResetView.addEventListener('click', function () {
+        state.cams.belt = { yaw: -0.62, pitch: 0.42, dist: 7.4 };
+        state.cams.bloch = { yaw: 0.68, pitch: 0.36, dist: 4.15 };
+        renderOnce();
+      });
+
+      el.btnPlay.addEventListener('click', () => setPlaying(!state.playing));
+
+      el.btnZero.addEventListener('click', function () {
+        setPlaying(false);
+        state.angleDeg = 0;
+        state.activeGate = null;
+        syncReadouts();
+        renderOnce();
+      });
+
+      el.sliderAngle.addEventListener('input', function () {
+        setPlaying(false);
+        state.angleDeg = parseFloat(el.sliderAngle.value) || 0;
+        state.activeGate = null;
+        syncReadouts();
+        renderOnce();
+      });
+
+      el.sliderSpeed.addEventListener('input', function () {
+        state.speed = parseFloat(el.sliderSpeed.value) || 1;
+        syncReadouts();
+      });
+
+      el.sliderTheta.addEventListener('input', function () {
+        state.thetaDeg = parseFloat(el.sliderTheta.value) || 0;
+        state.activeGate = null;
+        syncReadouts();
+        renderOnce();
+      });
+
+      el.sliderPhi.addEventListener('input', function () {
+        state.phiDeg = parseFloat(el.sliderPhi.value) || 0;
+        state.activeGate = null;
+        syncReadouts();
+        renderOnce();
+      });
+
+      document.querySelectorAll('.quick-angle').forEach(btn => {
+        btn.addEventListener('click', function () {
+          setPlaying(false);
+          state.angleDeg = parseFloat(btn.dataset.angle) || 0;
+          state.activeGate = null;
+          syncReadouts();
+          renderOnce();
+        });
+      });
+
+      document.querySelectorAll('.gate-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+          const gKey = btn.dataset.gate;
+          const gate = GATES[gKey];
+          if (!gate) return;
+          setPlaying(false);
+          state.thetaDeg = gate.theta;
+          state.phiDeg = gate.phi;
+          state.angleDeg = gate.angle;
+          state.activeGate = gKey;
+          el.gateDesc.textContent = gate.desc;
+          syncReadouts();
+          renderOnce();
+        });
+      });
+
+      document.querySelectorAll('.init-state-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+          const key = btn.dataset.state;
+          if (!INIT_STATES[key]) return;
+          state.initStateKey = key;
+          el.initStateMeta.textContent = INIT_STATES[key].label;
+          document.querySelectorAll('.init-state-btn').forEach(b => {
+            b.classList.toggle('is-active', b.dataset.state === key);
+          });
+          syncReadouts();
+          renderOnce();
+        });
+      });
+
+      function bindToggle(btnId, stateKey) {
+        const btn = document.getElementById(btnId);
+        btn.addEventListener('click', function () {
+          state[stateKey] = !state[stateKey];
+          btn.classList.toggle('is-on', state[stateKey]);
+          btn.setAttribute('aria-pressed', state[stateKey] ? 'true' : 'false');
+          renderOnce();
+        });
+      }
+      bindToggle('toggle-belt', 'showBelt');
+      bindToggle('toggle-flag', 'showFlag');
+      bindToggle('toggle-trace', 'showTrace');
+
+      window.addEventListener('keydown', function (e) {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          setPlaying(!state.playing);
+        } else if (e.key === 'r' || e.key === 'R') {
+          el.btnResetView.click();
+        } else if (e.key === '0') {
+          el.btnZero.click();
+        } else if (e.key === '1') {
+          setViewMode('split');
+        } else if (e.key === '2') {
+          setViewMode('belt');
+        } else if (e.key === '3') {
+          setViewMode('bloch');
+        } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          setPlaying(false);
+          const step = e.shiftKey ? 1 : 5;
+          const delta = e.key === 'ArrowRight' ? step : -step;
+          state.angleDeg = clamp(state.angleDeg + delta, 0, 720);
+          state.activeGate = null;
+          syncReadouts();
+          renderOnce();
+        }
+      });
+
+      window.addEventListener('resize', renderOnce);
+
+      // Start collapsed on narrow mobile screens for immediate dual-stage visibility
+      if (window.innerWidth <= 960) {
+        el.shell.classList.add('sidebar-collapsed');
+        el.btnToggleSidebar.setAttribute('aria-expanded', 'false');
+      }
+
+      syncReadouts();
+      renderOnce();
+    })();
+  </script>
+  <script src="../../../assets/js/standalone-nav.js" defer></script>
+</body>
+</html>

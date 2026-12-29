@@ -1,0 +1,3233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="keywords" content="Image, Metrology, Ruler, Measurement, Canvas, Utility">
+  <title>Image Caliper — Client-Side Pixel Ruler &amp; Measurement Tool</title>
+  <style>
+    :root {
+      --bg: #07090d;
+      --surface: #0c1016;
+      --surface-alt: #11161f;
+      --surface-hover: #171e2b;
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --cyan: #00ffff;
+      --cyan-rgb: 0, 255, 255;
+      --magenta: #ff00ff;
+      --magenta-rgb: 255, 0, 255;
+      --yellow: #ffff00;
+      --yellow-rgb: 255, 255, 0;
+      --green: #39ff14;
+      --green-rgb: 57, 255, 20;
+      --text: #d8e1ea;
+      --text-muted: #8b9bad;
+      --text-dim: #627285;
+      --heading: #f2f6fa;
+      --stage-overlay-bg: rgba(7, 9, 13, 0.84);
+      --ruler-bg: rgba(12, 16, 22, 0.94);
+      --ruler-tick: rgba(216, 225, 234, 0.45);
+      --ruler-text: #9bb0c4;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      --sidebar-w: 312px;
+      --topbar-h: 46px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #edf1f6;
+      --surface: #f7f9fc;
+      --surface-alt: #e6ecf4;
+      --surface-hover: #dce4ef;
+      --border: rgba(15, 23, 42, 0.14);
+      --border-strong: rgba(15, 23, 42, 0.28);
+      --cyan: #007ea7;
+      --cyan-rgb: 0, 126, 167;
+      --magenta: #b300b3;
+      --magenta-rgb: 179, 0, 179;
+      --yellow: #9a6e00;
+      --yellow-rgb: 154, 110, 0;
+      --green: #147a00;
+      --green-rgb: 20, 122, 0;
+      --text: #1b2430;
+      --text-muted: #4b5c70;
+      --text-dim: #6a7c92;
+      --heading: #0b1220;
+      --stage-overlay-bg: rgba(247, 249, 252, 0.9);
+      --ruler-bg: rgba(235, 240, 247, 0.96);
+      --ruler-tick: rgba(15, 23, 42, 0.42);
+      --ruler-text: #334155;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+      border-radius: 0;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      max-width: 100vw;
+      overflow: hidden;
+    }
+
+    /* Topbar */
+    .topbar {
+      flex: 0 0 auto;
+      height: var(--topbar-h);
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      z-index: 40;
+      min-width: 0;
+    }
+
+    .brand-slot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      border-right: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--heading);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-pip {
+      width: 7px;
+      height: 7px;
+      background: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .toolstrip {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: stretch;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      min-width: 0;
+    }
+
+    .toolstrip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tool-btn {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 12px;
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--border);
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .tool-btn:hover {
+      color: var(--heading);
+      background: rgba(var(--cyan-rgb), 0.05);
+    }
+
+    .tool-btn[aria-pressed="true"] {
+      color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.1);
+      border-bottom-color: var(--cyan);
+    }
+
+    .tool-btn[data-tool="reference"][aria-pressed="true"] {
+      color: var(--green);
+      background: rgba(var(--green-rgb), 0.1);
+      border-bottom-color: var(--green);
+    }
+
+    .tool-btn:focus-visible {
+      outline-offset: -2px;
+    }
+
+    .tool-key {
+      font-size: 9px;
+      padding: 1px 4px;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+
+    .tool-btn[aria-pressed="true"] .tool-key {
+      border-color: currentColor;
+      color: currentColor;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: stretch;
+      flex-shrink: 0;
+      border-left: 1px solid var(--border);
+    }
+
+    .icon-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 12px;
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .icon-action-btn:last-child {
+      border-right: none;
+    }
+
+    .icon-action-btn:hover {
+      color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.06);
+    }
+
+    .icon-action-btn[aria-expanded="true"] {
+      color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.09);
+    }
+
+    .icon-action-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .icon-action-btn:focus-visible {
+      outline-offset: -2px;
+    }
+
+    /* Workspace */
+    .workspace {
+      position: relative;
+      flex: 1 1 auto;
+      display: flex;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    /* Left Sidebar */
+    .control-sidebar {
+      flex: 0 0 var(--sidebar-w);
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      z-index: 30;
+    }
+
+    .app-shell.sidebar-collapsed .control-sidebar {
+      display: none;
+    }
+
+    .sidebar-scroll {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+    }
+
+    .sidebar-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-group:last-child {
+      border-bottom: none;
+      padding-bottom: 6px;
+    }
+
+    .group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .group-title {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .group-meta {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      color: var(--cyan);
+      letter-spacing: 0.04em;
+    }
+
+    .group-meta.warn {
+      color: var(--yellow);
+    }
+
+    .group-meta.ok {
+      color: var(--green);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .btn-row.tri {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .lab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 30px;
+      padding: 5px 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.12s ease, color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .lab-btn:hover:not(:disabled) {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.08);
+    }
+
+    .lab-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .lab-btn.is-active {
+      background: rgba(var(--cyan-rgb), 0.16);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .lab-btn.danger:hover:not(:disabled) {
+      border-color: var(--magenta);
+      color: var(--magenta);
+      background: rgba(var(--magenta-rgb), 0.08);
+    }
+
+    /* Form Controls */
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .lab-input, .lab-select {
+      height: 30px;
+      padding: 0 8px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      color: var(--heading);
+      font-family: var(--mono);
+      font-size: 11px;
+      min-width: 0;
+    }
+
+    .lab-input:focus, .lab-select:focus {
+      outline: none;
+      border-color: var(--cyan);
+    }
+
+    .lab-select {
+      cursor: pointer;
+    }
+
+    .cal-status {
+      font-family: var(--mono);
+      font-size: 10px;
+      line-height: 1.45;
+      color: var(--text-dim);
+      padding: 6px 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .cal-status.calibrated {
+      border-left: 2px solid var(--green);
+      color: var(--text);
+    }
+
+    .cal-status.uncalibrated {
+      border-left: 2px solid var(--yellow);
+      color: var(--yellow);
+    }
+
+    /* Toggles Grid */
+    .toggle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .toggle-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 10px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .toggle-chip[aria-pressed="true"] {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.1);
+    }
+
+    .toggle-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--text-dim);
+      flex-shrink: 0;
+    }
+
+    .toggle-chip[aria-pressed="true"] .toggle-dot {
+      background: var(--cyan);
+    }
+
+    /* Sliders */
+    .lab-control {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .lab-control-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .lab-control label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .lab-readout {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      color: var(--cyan);
+    }
+
+    input[type="range"].lab-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 16px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"].lab-slider::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 2px;
+      background: var(--border-strong);
+    }
+
+    input[type="range"].lab-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 10px;
+      height: 13px;
+      margin-top: -5.5px;
+      background: var(--cyan);
+      border: 1px solid var(--bg);
+    }
+
+    input[type="range"].lab-slider::-moz-range-track {
+      width: 100%;
+      height: 2px;
+      background: var(--border-strong);
+    }
+
+    input[type="range"].lab-slider::-moz-range-thumb {
+      width: 10px;
+      height: 13px;
+      background: var(--cyan);
+      border: 1px solid var(--bg);
+    }
+
+    /* Measurement List */
+    .meas-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 280px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+
+    .meas-empty {
+      padding: 12px 10px;
+      border: 1px dashed var(--border-strong);
+      font-family: var(--mono);
+      font-size: 10px;
+      line-height: 1.5;
+      color: var(--text-dim);
+      text-align: center;
+    }
+
+    .meas-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 7px 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--cyan);
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .meas-item:hover {
+      background: var(--surface-hover);
+    }
+
+    .meas-item.selected {
+      border-color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.08);
+    }
+
+    .meas-item.is-hidden {
+      opacity: 0.45;
+    }
+
+    .meas-item-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .meas-type-tag {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 1px 4px;
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--heading);
+      flex-shrink: 0;
+    }
+
+    html[data-theme="light"] .meas-type-tag {
+      background: rgba(15, 23, 42, 0.1);
+    }
+
+    .meas-label-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 20px;
+      padding: 0 4px;
+      background: transparent;
+      border: 1px solid transparent;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--heading);
+    }
+
+    .meas-label-input:hover {
+      border-color: var(--border);
+    }
+
+    .meas-label-input:focus {
+      outline: none;
+      background: var(--bg);
+      border-color: var(--cyan);
+    }
+
+    .meas-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .mini-icon-btn {
+      width: 22px;
+      height: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 10px;
+      cursor: pointer;
+    }
+
+    .mini-icon-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--heading);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .mini-icon-btn.del:hover {
+      border-color: var(--magenta);
+      color: var(--magenta);
+    }
+
+    .meas-value {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    .meas-detail {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .sidebar-hint {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      line-height: 1.5;
+      color: var(--text-dim);
+    }
+
+    /* Stage */
+    .stage-panel {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 0;
+      background: #14181e;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    #caliperCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    #caliperCanvas.mode-select { cursor: default; }
+    #caliperCanvas.mode-pan { cursor: grab; }
+    #caliperCanvas.mode-pan.is-panning { cursor: grabbing; }
+
+    /* Dropzone Overlay */
+    .drop-overlay {
+      position: absolute;
+      inset: 14px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(var(--cyan-rgb), 0.12);
+      border: 2px dashed var(--cyan);
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    .drop-overlay.visible {
+      display: flex;
+    }
+
+    .drop-overlay-text {
+      padding: 14px 22px;
+      background: var(--surface);
+      border: 1px solid var(--cyan);
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+
+    /* HUD Overlays (keep bottom-right clear for standalone-nav.js) */
+    .stage-telemetry {
+      position: absolute;
+      left: 30px;
+      bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-width: calc(100% - 260px);
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    .stage-telemetry.no-rulers {
+      left: 12px;
+    }
+
+    .hud-chip {
+      padding: 4px 8px;
+      background: var(--stage-overlay-bg);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .hud-chip strong {
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    .stage-prompt {
+      position: absolute;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 5px 12px;
+      background: var(--stage-overlay-bg);
+      border: 1px solid var(--cyan);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--heading);
+      pointer-events: none;
+      z-index: 14;
+      white-space: nowrap;
+      display: none;
+    }
+
+    .stage-prompt.visible {
+      display: block;
+    }
+
+    .toast {
+      position: absolute;
+      top: 34px;
+      right: 14px;
+      padding: 7px 12px;
+      background: var(--surface);
+      border: 1px solid var(--cyan);
+      border-left: 3px solid var(--cyan);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--heading);
+      z-index: 50;
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .drawer-backdrop {
+      display: none;
+    }
+
+    /* Hidden file input */
+    #fileInput {
+      display: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .brand-slot {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      :root {
+        --topbar-h: 44px;
+        --sidebar-w: min(312px, 88vw);
+      }
+
+      .tool-btn {
+        padding: 0 9px;
+        font-size: 10px;
+      }
+
+      .tool-key {
+        display: none;
+      }
+
+      .icon-action-btn {
+        padding: 0 9px;
+      }
+
+      .control-sidebar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: var(--sidebar-w);
+        box-shadow: 12px 0 36px rgba(0, 0, 0, 0.65);
+        z-index: 35;
+      }
+
+      .sidebar-scroll {
+        padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .app-shell:not(.sidebar-collapsed) .drawer-backdrop {
+        display: block;
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 32;
+      }
+
+      .stage-telemetry {
+        bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+        max-width: calc(100% - 24px);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .icon-label-text {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <header class="topbar">
+      <div class="brand-slot">
+        <span class="brand-pip" aria-hidden="true"></span>
+        <span>IMAGE CALIPER</span>
+      </div>
+
+      <div class="toolstrip" role="toolbar" aria-label="Measurement tools">
+        <button type="button" class="tool-btn" data-tool="select" aria-pressed="false" title="Select &amp; Adjust (V)">
+          <span>Select</span><span class="tool-key">V</span>
+        </button>
+        <button type="button" class="tool-btn" data-tool="pan" aria-pressed="false" title="Pan Canvas (H / Space+Drag)">
+          <span>Pan</span><span class="tool-key">H</span>
+        </button>
+        <button type="button" class="tool-btn" data-tool="reference" aria-pressed="false" title="Reference Calibration Line (R)">
+          <span>Calibrate</span><span class="tool-key">R</span>
+        </button>
+        <button type="button" class="tool-btn" data-tool="line" aria-pressed="true" title="Distance Line (D)">
+          <span>Line</span><span class="tool-key">D</span>
+        </button>
+        <button type="button" class="tool-btn" data-tool="angle" aria-pressed="false" title="3-Point Angle (A)">
+          <span>Angle</span><span class="tool-key">A</span>
+        </button>
+        <button type="button" class="tool-btn" data-tool="rect" aria-pressed="false" title="Rectangle Area &amp; Aspect Ratio (B)">
+          <span>Rect</span><span class="tool-key">B</span>
+        </button>
+        <button type="button" class="tool-btn" data-tool="circle" aria-pressed="false" title="Circle Diameter &amp; Radius (C)">
+          <span>Circle</span><span class="tool-key">C</span>
+        </button>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="icon-action-btn" id="undoBtn" title="Undo (Ctrl+Z)" disabled>
+          <span>Undo</span>
+        </button>
+        <button type="button" class="icon-action-btn" id="redoBtn" title="Redo (Ctrl+Y)" disabled>
+          <span>Redo</span>
+        </button>
+        <button type="button" class="icon-action-btn" id="openBtn" title="Open Image">
+          <span class="icon-label-text">Open</span>
+        </button>
+        <button type="button" class="icon-action-btn" id="sidebarToggleBtn" aria-expanded="true" aria-controls="controlSidebar" title="Toggle Panel">
+          <span class="icon-label-text">Panel</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="control-sidebar" id="controlSidebar" aria-label="Caliper Controls">
+        <div class="sidebar-scroll">
+          <!-- Image Source -->
+          <section class="sidebar-group">
+            <div class="group-header">
+              <span class="group-title">Source Image</span>
+              <span class="group-meta" id="imgMeta">1200×800</span>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="lab-btn" id="uploadBtn">Load File</button>
+              <button type="button" class="lab-btn" id="sampleBtn">Blueprint</button>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="lab-btn" id="fitBtn">Fit View</button>
+              <button type="button" class="lab-btn" id="actualBtn">100% (1:1)</button>
+            </div>
+            <div class="sidebar-hint">Drop image, pick file, or press Ctrl+V to paste from clipboard.</div>
+          </section>
+
+          <!-- Calibration & Units -->
+          <section class="sidebar-group">
+            <div class="group-header">
+              <span class="group-title">Units &amp; Calibration</span>
+              <span class="group-meta ok" id="calBadge">CAL</span>
+            </div>
+            <div class="field-grid">
+              <label for="displayUnitSelect" style="font-family:var(--mono);font-size:10px;color:var(--text-muted);text-transform:uppercase;">Display Unit</label>
+              <select id="displayUnitSelect" class="lab-select" style="width:128px;">
+                <option value="px">Pixels (px)</option>
+                <optgroup label="Metric">
+                  <option value="pm">Picometers (pm)</option>
+                  <option value="nm">Nanometers (nm)</option>
+                  <option value="µm">Micrometers (µm)</option>
+                  <option value="mm" selected>Millimeters (mm)</option>
+                  <option value="cm">Centimeters (cm)</option>
+                  <option value="m">Meters (m)</option>
+                  <option value="km">Kilometers (km)</option>
+                </optgroup>
+                <optgroup label="Imperial">
+                  <option value="in">Inches (in)</option>
+                  <option value="ft">Feet (ft)</option>
+                  <option value="mi">Miles (mi)</option>
+                </optgroup>
+                <option value="ratio">Aspect Ratio (W:H)</option>
+              </select>
+            </div>
+
+            <div class="field-grid" style="grid-template-columns: 1fr 78px;">
+              <input type="number" id="refValueInput" class="lab-input" step="any" min="0.000001" value="50" aria-label="Reference known length" title="Known length of the green Reference Line">
+              <select id="refUnitSelect" class="lab-select" aria-label="Reference unit">
+                <option value="pm">pm</option>
+                <option value="nm">nm</option>
+                <option value="µm">µm</option>
+                <option value="mm" selected>mm</option>
+                <option value="cm">cm</option>
+                <option value="m">m</option>
+                <option value="km">km</option>
+                <option value="in">in</option>
+                <option value="ft">ft</option>
+                <option value="mi">mi</option>
+              </select>
+            </div>
+
+            <div class="cal-status calibrated" id="calStatus">
+              Ref: 200.0 px = 50 mm (4.000 px/mm)
+            </div>
+          </section>
+
+          <!-- View & Aids -->
+          <section class="sidebar-group">
+            <div class="group-header">
+              <span class="group-title">Viewport &amp; Aids</span>
+              <span class="group-meta" id="zoomMeta">100%</span>
+            </div>
+            <div class="toggle-grid">
+              <button type="button" class="toggle-chip" id="toggleLoupe" aria-pressed="true">
+                <span>Loupe</span><span class="toggle-dot"></span>
+              </button>
+              <button type="button" class="toggle-chip" id="toggleRulers" aria-pressed="true">
+                <span>Rulers</span><span class="toggle-dot"></span>
+              </button>
+              <button type="button" class="toggle-chip" id="toggleGrid" aria-pressed="false">
+                <span>Px Grid</span><span class="toggle-dot"></span>
+              </button>
+              <button type="button" class="toggle-chip" id="toggleLabels" aria-pressed="true">
+                <span>Labels</span><span class="toggle-dot"></span>
+              </button>
+              <button type="button" class="toggle-chip" id="toggleSnap" aria-pressed="false">
+                <span>Snap Px</span><span class="toggle-dot"></span>
+              </button>
+              <button type="button" class="toggle-chip" id="toggleCrosshair" aria-pressed="true">
+                <span>Guides</span><span class="toggle-dot"></span>
+              </button>
+            </div>
+
+            <div class="lab-control">
+              <div class="lab-control-top">
+                <label for="brightnessSlider">Backdrop Brightness</label>
+                <span class="lab-readout" id="brightnessVal">12%</span>
+              </div>
+              <input type="range" id="brightnessSlider" class="lab-slider" min="0" max="100" value="12">
+            </div>
+
+            <div class="lab-control">
+              <div class="lab-control-top">
+                <label for="warmthSlider">Backdrop Warmth</label>
+                <span class="lab-readout" id="warmthVal">-10</span>
+              </div>
+              <input type="range" id="warmthSlider" class="lab-slider" min="-100" max="100" value="-10">
+            </div>
+          </section>
+
+          <!-- Measurements List -->
+          <section class="sidebar-group">
+            <div class="group-header">
+              <span class="group-title">Measurements</span>
+              <span class="group-meta" id="measCount">0</span>
+            </div>
+            <div class="meas-list" id="measList"></div>
+            <div class="btn-row">
+              <button type="button" class="lab-btn" id="copyBtn">Copy Summary</button>
+              <button type="button" class="lab-btn danger" id="clearBtn">Clear All</button>
+            </div>
+          </section>
+
+          <!-- Export -->
+          <section class="sidebar-group">
+            <div class="group-header">
+              <span class="group-title">Export</span>
+            </div>
+            <div class="btn-row tri">
+              <button type="button" class="lab-btn" id="exportPngBtn">PNG</button>
+              <button type="button" class="lab-btn" id="exportCsvBtn">CSV</button>
+              <button type="button" class="lab-btn" id="exportJsonBtn">JSON</button>
+            </div>
+            <div class="sidebar-hint">
+              Wheel: Zoom to cursor · Space+Drag / Mid-Drag: Pan · Shift: Snap angle/square · Del: Remove selected
+            </div>
+          </section>
+        </div>
+      </aside>
+
+      <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+      <main class="stage-panel" id="stagePanel">
+        <canvas id="caliperCanvas"></canvas>
+
+        <div class="stage-prompt" id="stagePrompt"></div>
+
+        <div class="drop-overlay" id="dropOverlay">
+          <div class="drop-overlay-text">Drop Image To Measure</div>
+        </div>
+
+        <div class="stage-telemetry" id="stageTelemetry">
+          <div class="hud-chip" id="hudPos">XY <strong>—</strong></div>
+          <div class="hud-chip" id="hudColor">HEX <strong>—</strong></div>
+          <div class="hud-chip" id="hudZoom">ZOOM <strong>100%</strong></div>
+          <div class="hud-chip" id="hudActive" style="display:none;"></div>
+        </div>
+
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </main>
+    </div>
+  </div>
+
+  <input type="file" id="fileInput" accept="image/*">
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- Theme Synchronization ----------
+      function applyTheme(theme) {
+        if (theme === 'light' || theme === 'dark') {
+          document.documentElement.dataset.theme = theme;
+        } else {
+          delete document.documentElement.dataset.theme;
+        }
+        render();
+      }
+
+      window.addEventListener('message', (event) => {
+        if (event.origin !== window.location.origin) return;
+        const data = event.data;
+        if (data && data.type === 'kyzer-theme' && typeof data.theme === 'string') {
+          applyTheme(data.theme);
+        }
+      });
+
+      // ---------- Constants ----------
+      const RULER_SIZE = 22;
+      const HIT_RADIUS_CSS = 10;
+      const MIN_ZOOM = 0.05;
+      const MAX_ZOOM = 64;
+      const HISTORY_LIMIT = 80;
+
+      const UNIT_TO_METERS = {
+        pm: 1e-12,
+        nm: 1e-9,
+        'µm': 1e-6,
+        mm: 1e-3,
+        cm: 1e-2,
+        m: 1,
+        km: 1e3,
+        in: 0.0254,
+        ft: 0.3048,
+        mi: 1609.344
+      };
+
+      const PALETTE = ['#00ffff', '#ff00ff', '#ffff00', '#ff6b35', '#52b7ff', '#ff5ea8'];
+      const REF_COLOR = '#39ff14';
+
+      const TYPE_TAGS = {
+        reference: 'REF',
+        line: 'LEN',
+        angle: 'ANG',
+        rect: 'BOX',
+        circle: 'CIR'
+      };
+
+      // ---------- State ----------
+      const state = {
+        image: null,
+        imageName: 'calibration-blueprint.png',
+        imgW: 0,
+        imgH: 0,
+        // Offscreen canvas for fast pixel sampling in the loupe
+        sampleCanvas: document.createElement('canvas'),
+        sampleCtx: null,
+
+        // Viewport
+        zoom: 1,
+        panX: 0,
+        panY: 0,
+        dpr: Math.min(window.devicePixelRatio || 1, 2),
+        stageW: 800,
+        stageH: 600,
+
+        // Tooling
+        tool: 'line', // select | pan | reference | line | angle | rect | circle
+        displayUnit: 'mm',
+        refValue: 50,
+        refUnit: 'mm',
+
+        // View aids
+        showLoupe: true,
+        showRulers: true,
+        showGrid: false,
+        showLabels: true,
+        snapPx: false,
+        showCrosshair: true,
+        backdropBrightness: 12,
+        backdropWarmth: -10,
+
+        // Measurements
+        measurements: [],
+        nextId: 1,
+        colorIndex: 0,
+        selectedId: null,
+
+        // History
+        undoStack: [],
+        redoStack: [],
+
+        // Interaction
+        cursorCss: null, // {x, y}
+        cursorImg: null, // {x, y}
+        spaceDown: false,
+        isPanning: false,
+        panStart: null,
+        draft: null, // in-progress measurement
+        drag: null,  // { id, handleIndex, startImg, origPoints }
+        activePointers: new Map(),
+        pinchStart: null,
+        needsRender: true
+      };
+      state.sampleCtx = state.sampleCanvas.getContext('2d', { willReadFrequently: true });
+
+      // ---------- DOM Refs ----------
+      const el = {
+        appShell: document.getElementById('appShell'),
+        stagePanel: document.getElementById('stagePanel'),
+        canvas: document.getElementById('caliperCanvas'),
+        ctx: null,
+        fileInput: document.getElementById('fileInput'),
+        dropOverlay: document.getElementById('dropOverlay'),
+        stagePrompt: document.getElementById('stagePrompt'),
+        stageTelemetry: document.getElementById('stageTelemetry'),
+        hudPos: document.getElementById('hudPos'),
+        hudColor: document.getElementById('hudColor'),
+        hudZoom: document.getElementById('hudZoom'),
+        hudActive: document.getElementById('hudActive'),
+        toast: document.getElementById('toast'),
+
+        toolBtns: Array.from(document.querySelectorAll('.tool-btn')),
+        undoBtn: document.getElementById('undoBtn'),
+        redoBtn: document.getElementById('redoBtn'),
+        openBtn: document.getElementById('openBtn'),
+        sidebarToggleBtn: document.getElementById('sidebarToggleBtn'),
+        drawerBackdrop: document.getElementById('drawerBackdrop'),
+
+        imgMeta: document.getElementById('imgMeta'),
+        uploadBtn: document.getElementById('uploadBtn'),
+        sampleBtn: document.getElementById('sampleBtn'),
+        fitBtn: document.getElementById('fitBtn'),
+        actualBtn: document.getElementById('actualBtn'),
+
+        displayUnitSelect: document.getElementById('displayUnitSelect'),
+        refValueInput: document.getElementById('refValueInput'),
+        refUnitSelect: document.getElementById('refUnitSelect'),
+        calBadge: document.getElementById('calBadge'),
+        calStatus: document.getElementById('calStatus'),
+
+        zoomMeta: document.getElementById('zoomMeta'),
+        toggleLoupe: document.getElementById('toggleLoupe'),
+        toggleRulers: document.getElementById('toggleRulers'),
+        toggleGrid: document.getElementById('toggleGrid'),
+        toggleLabels: document.getElementById('toggleLabels'),
+        toggleSnap: document.getElementById('toggleSnap'),
+        toggleCrosshair: document.getElementById('toggleCrosshair'),
+
+        brightnessSlider: document.getElementById('brightnessSlider'),
+        brightnessVal: document.getElementById('brightnessVal'),
+        warmthSlider: document.getElementById('warmthSlider'),
+        warmthVal: document.getElementById('warmthVal'),
+
+        measCount: document.getElementById('measCount'),
+        measList: document.getElementById('measList'),
+        copyBtn: document.getElementById('copyBtn'),
+        clearBtn: document.getElementById('clearBtn'),
+        exportPngBtn: document.getElementById('exportPngBtn'),
+        exportCsvBtn: document.getElementById('exportCsvBtn'),
+        exportJsonBtn: document.getElementById('exportJsonBtn')
+      };
+      el.ctx = el.canvas.getContext('2d');
+
+      // ---------- Toast ----------
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toast.classList.remove('visible');
+        }, 2200);
+      }
+
+      // ---------- Theme-aware Colors ----------
+      function getCanvasTheme() {
+        const isLight = document.documentElement.dataset.theme === 'light';
+        return {
+          isLight,
+          rulerBg: isLight ? 'rgba(235, 240, 247, 0.96)' : 'rgba(12, 16, 22, 0.95)',
+          rulerBorder: isLight ? 'rgba(15, 23, 42, 0.18)' : 'rgba(255, 255, 255, 0.16)',
+          rulerTick: isLight ? 'rgba(15, 23, 42, 0.45)' : 'rgba(216, 225, 234, 0.45)',
+          rulerMinor: isLight ? 'rgba(15, 23, 42, 0.2)' : 'rgba(216, 225, 234, 0.18)',
+          rulerText: isLight ? '#334155' : '#9bb0c4',
+          guide: isLight ? 'rgba(0, 126, 167, 0.45)' : 'rgba(0, 255, 255, 0.35)',
+          accent: isLight ? '#007ea7' : '#00ffff',
+          ref: isLight ? '#147a00' : '#39ff14',
+          labelBg: isLight ? 'rgba(247, 249, 252, 0.92)' : 'rgba(7, 9, 13, 0.86)'
+        };
+      }
+
+      function computeBackdropColor() {
+        // Brightness 0..100 -> base luma 0..245
+        const base = (state.backdropBrightness / 100) * 245;
+        const warmth = state.backdropWarmth / 100; // -1 cool to +1 warm
+        const r = Math.max(0, Math.min(255, Math.round(base + warmth * 34)));
+        const g = Math.max(0, Math.min(255, Math.round(base + warmth * 8)));
+        const b = Math.max(0, Math.min(255, Math.round(base - warmth * 34)));
+        return `rgb(${r}, ${g}, ${b})`;
+      }
+
+      // ---------- Geometry & Coordinate Helpers ----------
+      function dist(a, b) {
+        return Math.hypot(b.x - a.x, b.y - a.y);
+      }
+
+      function mid(a, b) {
+        return { x: (a.x + b.x) * 0.5, y: (a.y + b.y) * 0.5 };
+      }
+
+      function screenToImg(sx, sy) {
+        return {
+          x: (sx - state.panX) / state.zoom,
+          y: (sy - state.panY) / state.zoom
+        };
+      }
+
+      function imgToScreen(ix, iy) {
+        return {
+          x: ix * state.zoom + state.panX,
+          y: iy * state.zoom + state.panY
+        };
+      }
+
+      function maybeSnap(p) {
+        if (!state.snapPx) return { x: p.x, y: p.y };
+        return { x: Math.round(p.x), y: Math.round(p.y) };
+      }
+
+      function snapAngle(origin, target, stepDeg = 15) {
+        const dx = target.x - origin.x;
+        const dy = target.y - origin.y;
+        const len = Math.hypot(dx, dy);
+        if (len < 1e-6) return target;
+        const stepRad = (stepDeg * Math.PI) / 180;
+        const ang = Math.round(Math.atan2(dy, dx) / stepRad) * stepRad;
+        return {
+          x: origin.x + Math.cos(ang) * len,
+          y: origin.y + Math.sin(ang) * len
+        };
+      }
+
+      function snapSquare(origin, target) {
+        const dx = target.x - origin.x;
+        const dy = target.y - origin.y;
+        const size = Math.max(Math.abs(dx), Math.abs(dy));
+        return {
+          x: origin.x + (dx >= 0 ? size : -size),
+          y: origin.y + (dy >= 0 ? size : -size)
+        };
+      }
+
+      function pointToSegmentDist(p, a, b) {
+        const vx = b.x - a.x;
+        const vy = b.y - a.y;
+        const lenSq = vx * vx + vy * vy;
+        if (lenSq < 1e-9) return dist(p, a);
+        const t = Math.max(0, Math.min(1, ((p.x - a.x) * vx + (p.y - a.y) * vy) / lenSq));
+        return Math.hypot(p.x - (a.x + t * vx), p.y - (a.y + t * vy));
+      }
+
+      function angleDeg(p1, vertex, p3) {
+        const v1x = p1.x - vertex.x;
+        const v1y = p1.y - vertex.y;
+        const v2x = p3.x - vertex.x;
+        const v2y = p3.y - vertex.y;
+        const m1 = Math.hypot(v1x, v1y);
+        const m2 = Math.hypot(v2x, v2y);
+        if (m1 < 1e-6 || m2 < 1e-6) return 0;
+        const cosA = Math.max(-1, Math.min(1, (v1x * v2x + v1y * v2y) / (m1 * m2)));
+        return (Math.acos(cosA) * 180) / Math.PI;
+      }
+
+      // ---------- Calibration & Formatting ----------
+      function getReference() {
+        return state.measurements.find((m) => m.type === 'reference') || null;
+      }
+
+      function getReferencePx() {
+        const ref = getReference();
+        if (!ref || ref.points.length < 2) return 0;
+        return dist(ref.points[0], ref.points[1]);
+      }
+
+      function getMetersPerPx() {
+        const refPx = getReferencePx();
+        if (refPx <= 1e-6 || !(state.refValue > 0)) return null;
+        const unitMeters = UNIT_TO_METERS[state.refUnit] || 1e-3;
+        return (state.refValue * unitMeters) / refPx;
+      }
+
+      function smartNum(v) {
+        const abs = Math.abs(v);
+        if (abs === 0) return '0';
+        if (abs >= 10000) return v.toFixed(1);
+        if (abs >= 1000) return v.toFixed(2);
+        if (abs >= 10) return v.toFixed(2);
+        if (abs >= 1) return v.toFixed(3);
+        if (abs >= 0.01) return v.toFixed(4);
+        return v.toExponential(2);
+      }
+
+      function formatLength(px) {
+        const u = state.displayUnit;
+        if (u === 'px') {
+          return `${px.toFixed(1)} px`;
+        }
+        if (u === 'ratio') {
+          const refPx = getReferencePx();
+          if (refPx > 1e-6) {
+            return `${(px / refPx).toFixed(3)}:1`;
+          }
+          return `${px.toFixed(1)} px`;
+        }
+        const mpp = getMetersPerPx();
+        if (mpp === null) {
+          return `${px.toFixed(1)} px`;
+        }
+        const val = (px * mpp) / UNIT_TO_METERS[u];
+        return `${smartNum(val)} ${u}`;
+      }
+
+      function formatArea(pxSq) {
+        const u = state.displayUnit;
+        if (u === 'px' || u === 'ratio') {
+          return `${Math.round(pxSq).toLocaleString()} px²`;
+        }
+        const mpp = getMetersPerPx();
+        if (mpp === null) {
+          return `${Math.round(pxSq).toLocaleString()} px²`;
+        }
+        const scale = mpp / UNIT_TO_METERS[u];
+        const val = pxSq * scale * scale;
+        return `${smartNum(val)} ${u}²`;
+      }
+
+      function formatRatio(w, h) {
+        if (h < 1e-6 && w < 1e-6) return '—';
+        if (h < 1e-6) return '∞:1';
+        const r = w / h;
+        return `${r >= 10 ? r.toFixed(1) : r.toFixed(2)}:1`;
+      }
+
+      function updateCalibrationUI() {
+        const ref = getReference();
+        const refPx = getReferencePx();
+        const mpp = getMetersPerPx();
+
+        if (ref && refPx > 0 && mpp !== null) {
+          const pxPerRef = refPx / state.refValue;
+          el.calBadge.textContent = 'CAL';
+          el.calBadge.className = 'group-meta ok';
+          el.calStatus.className = 'cal-status calibrated';
+          el.calStatus.textContent = `Ref: ${refPx.toFixed(1)} px = ${smartNum(state.refValue)} ${state.refUnit} (${smartNum(pxPerRef)} px/${state.refUnit})`;
+        } else {
+          el.calBadge.textContent = 'UNCAL';
+          el.calBadge.className = 'group-meta warn';
+          el.calStatus.className = 'cal-status uncalibrated';
+          el.calStatus.textContent = 'No Reference line set. Choose Calibrate (R) and draw over a known feature.';
+        }
+      }
+
+      // ---------- Measurement Summary Computation ----------
+      function getMeasurementMetrics(m) {
+        const p = m.points;
+        if (m.type === 'reference') {
+          const px = p.length >= 2 ? dist(p[0], p[1]) : 0;
+          const ang = p.length >= 2 ? (Math.atan2(p[1].y - p[0].y, p[1].x - p[0].x) * 180) / Math.PI : 0;
+          return {
+            primary: `${smartNum(state.refValue)} ${state.refUnit}`,
+            detail: `${px.toFixed(1)} px · ${ang.toFixed(1)}°`,
+            canvasLabel: `REF ${smartNum(state.refValue)} ${state.refUnit} (${px.toFixed(1)}px)`
+          };
+        }
+        if (m.type === 'line') {
+          const px = p.length >= 2 ? dist(p[0], p[1]) : 0;
+          const dx = p.length >= 2 ? p[1].x - p[0].x : 0;
+          const dy = p.length >= 2 ? p[1].y - p[0].y : 0;
+          const ang = (Math.atan2(dy, dx) * 180) / Math.PI;
+          const prim = formatLength(px);
+          const extra = state.displayUnit !== 'px' ? ` (${px.toFixed(1)} px)` : '';
+          return {
+            primary: prim,
+            detail: `${px.toFixed(1)} px · Δx ${dx.toFixed(1)} · Δy ${dy.toFixed(1)} · ${ang.toFixed(1)}°`,
+            canvasLabel: `${prim}${extra}`
+          };
+        }
+        if (m.type === 'angle') {
+          if (p.length < 3) {
+            return { primary: '—', detail: 'Select 3 points', canvasLabel: '...' };
+          }
+          const a = angleDeg(p[0], p[1], p[2]);
+          const reflex = 360 - a;
+          return {
+            primary: `${a.toFixed(2)}°`,
+            detail: `Reflex ${reflex.toFixed(2)}° · ${(a * Math.PI / 180).toFixed(3)} rad`,
+            canvasLabel: `${a.toFixed(1)}°`
+          };
+        }
+        if (m.type === 'rect') {
+          const w = p.length >= 2 ? Math.abs(p[1].x - p[0].x) : 0;
+          const h = p.length >= 2 ? Math.abs(p[1].y - p[0].y) : 0;
+          const diag = Math.hypot(w, h);
+          const area = w * h;
+          const ratio = formatRatio(w, h);
+          if (state.displayUnit === 'ratio') {
+            return {
+              primary: `${ratio}`,
+              detail: `${w.toFixed(1)}×${h.toFixed(1)} px · Area ${Math.round(area).toLocaleString()} px²`,
+              canvasLabel: `${ratio} (${Math.round(w)}×${Math.round(h)}px)`
+            };
+          }
+          return {
+            primary: `${formatLength(w)} × ${formatLength(h)}`,
+            detail: `Area ${formatArea(area)} · Diag ${formatLength(diag)} · ${ratio}`,
+            canvasLabel: `${formatLength(w)} × ${formatLength(h)} [${ratio}]`
+          };
+        }
+        if (m.type === 'circle') {
+          const r = p.length >= 2 ? dist(p[0], p[1]) : 0;
+          const d = r * 2;
+          const circ = Math.PI * d;
+          const area = Math.PI * r * r;
+          return {
+            primary: `Ø ${formatLength(d)}`,
+            detail: `R ${formatLength(r)} · C ${formatLength(circ)} · Area ${formatArea(area)}`,
+            canvasLabel: `Ø ${formatLength(d)} (R ${formatLength(r)})`
+          };
+        }
+        return { primary: '—', detail: '', canvasLabel: '' };
+      }
+
+      // ---------- History (Undo / Redo) ----------
+      function cloneMeasurements(list) {
+        return list.map((m) => ({
+          id: m.id,
+          type: m.type,
+          label: m.label,
+          color: m.color,
+          visible: m.visible,
+          points: m.points.map((pt) => ({ x: pt.x, y: pt.y }))
+        }));
+      }
+
+      function pushHistory() {
+        state.undoStack.push({
+          measurements: cloneMeasurements(state.measurements),
+          selectedId: state.selectedId,
+          nextId: state.nextId
+        });
+        if (state.undoStack.length > HISTORY_LIMIT) {
+          state.undoStack.shift();
+        }
+        state.redoStack = [];
+        syncHistoryButtons();
+      }
+
+      function undo() {
+        if (state.undoStack.length === 0) return;
+        state.redoStack.push({
+          measurements: cloneMeasurements(state.measurements),
+          selectedId: state.selectedId,
+          nextId: state.nextId
+        });
+        const snap = state.undoStack.pop();
+        state.measurements = snap.measurements;
+        state.selectedId = snap.selectedId;
+        state.nextId = snap.nextId;
+        state.draft = null;
+        syncHistoryButtons();
+        updateCalibrationUI();
+        renderMeasurementList();
+        render();
+        showToast('Undid last action');
+      }
+
+      function redo() {
+        if (state.redoStack.length === 0) return;
+        state.undoStack.push({
+          measurements: cloneMeasurements(state.measurements),
+          selectedId: state.selectedId,
+          nextId: state.nextId
+        });
+        const snap = state.redoStack.pop();
+        state.measurements = snap.measurements;
+        state.selectedId = snap.selectedId;
+        state.nextId = snap.nextId;
+        state.draft = null;
+        syncHistoryButtons();
+        updateCalibrationUI();
+        renderMeasurementList();
+        render();
+        showToast('Redid action');
+      }
+
+      function syncHistoryButtons() {
+        el.undoBtn.disabled = state.undoStack.length === 0;
+        el.redoBtn.disabled = state.redoStack.length === 0;
+      }
+
+      // ---------- Procedural Calibration Blueprint Image ----------
+      function buildBlueprintCanvas() {
+        const w = 1200;
+        const h = 800;
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
+
+        // Deep blueprint background gradient
+        const grad = ctx.createRadialGradient(w * 0.5, h * 0.5, 80, w * 0.5, h * 0.5, 760);
+        grad.addColorStop(0, '#10243a');
+        grad.addColorStop(1, '#08121e');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Minor 20px grid
+        ctx.strokeStyle = 'rgba(0, 210, 255, 0.08)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 20) {
+          ctx.moveTo(x + 0.5, 0);
+          ctx.lineTo(x + 0.5, h);
+        }
+        for (let y = 0; y <= h; y += 20) {
+          ctx.moveTo(0, y + 0.5);
+          ctx.lineTo(w, y + 0.5);
+        }
+        ctx.stroke();
+
+        // Major 100px grid
+        ctx.strokeStyle = 'rgba(0, 230, 255, 0.22)';
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 100) {
+          ctx.moveTo(x + 0.5, 0);
+          ctx.lineTo(x + 0.5, h);
+        }
+        for (let y = 0; y <= h; y += 100) {
+          ctx.moveTo(0, y + 0.5);
+          ctx.lineTo(w, y + 0.5);
+        }
+        ctx.stroke();
+
+        // Grid numbers
+        ctx.fillStyle = 'rgba(160, 225, 255, 0.55)';
+        ctx.font = '11px ui-monospace, Consolas, monospace';
+        for (let x = 100; x < w; x += 100) {
+          ctx.fillText(String(x), x + 4, 16);
+        }
+        for (let y = 100; y < h; y += 100) {
+          ctx.fillText(String(y), 6, y - 5);
+        }
+
+        // Border frame
+        ctx.strokeStyle = 'rgba(0, 255, 255, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(30, 30, w - 60, h - 60);
+
+        // Corner registration marks
+        const corners = [[30, 30], [w - 30, 30], [30, h - 30], [w - 30, h - 30]];
+        ctx.strokeStyle = '#00ffff';
+        ctx.lineWidth = 2;
+        for (const [cx, cy] of corners) {
+          const sx = cx < w / 2 ? 1 : -1;
+          const sy = cy < h / 2 ? 1 : -1;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy + sy * 28);
+          ctx.lineTo(cx, cy);
+          ctx.lineTo(cx + sx * 28, cy);
+          ctx.stroke();
+        }
+
+        // Center optical target
+        const tx = 600;
+        const ty = 380;
+        const radii = [80, 140, 200];
+        ctx.strokeStyle = 'rgba(200, 240, 255, 0.65)';
+        ctx.lineWidth = 1.5;
+        for (const r of radii) {
+          ctx.beginPath();
+          ctx.arc(tx, ty, r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(200, 240, 255, 0.72)';
+          ctx.font = '11px ui-monospace, Consolas, monospace';
+          ctx.fillText(`Ø${r * 2}px`, tx + r * 0.707 + 6, ty - r * 0.707 - 4);
+        }
+        ctx.strokeStyle = 'rgba(0, 255, 255, 0.35)';
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(tx - 240, ty);
+        ctx.lineTo(tx + 240, ty);
+        ctx.moveTo(tx, ty - 240);
+        ctx.lineTo(tx, ty + 240);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Test plate rectangle (left)
+        ctx.fillStyle = 'rgba(0, 180, 255, 0.08)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+        ctx.lineWidth = 2;
+        ctx.fillRect(100, 160, 220, 140);
+        ctx.strokeRect(100, 160, 220, 140);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.font = '12px ui-monospace, Consolas, monospace';
+        ctx.fillText('TEST BLOCK 220×140 px', 112, 184);
+
+        // Angle wedge (right)
+        ctx.fillStyle = 'rgba(255, 0, 255, 0.06)';
+        ctx.strokeStyle = 'rgba(255, 210, 120, 0.85)';
+        ctx.beginPath();
+        ctx.moveTo(900, 480);
+        ctx.lineTo(1100, 480);
+        ctx.lineTo(1100, 300);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255, 210, 120, 0.9)';
+        ctx.fillText('RIGHT TRIANGLE', 960, 464);
+
+        // Calibration scale bar (bottom center)
+        const bx = 500;
+        const by = 660;
+        const bw = 200;
+        ctx.fillStyle = 'rgba(57, 255, 20, 0.14)';
+        ctx.fillRect(bx, by - 12, bw, 24);
+        ctx.strokeStyle = '#39ff14';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + bw, by);
+        ctx.moveTo(bx, by - 14);
+        ctx.lineTo(bx, by + 14);
+        ctx.moveTo(bx + bw, by - 14);
+        ctx.lineTo(bx + bw, by + 14);
+        ctx.stroke();
+        // Sub-ticks every 50px
+        ctx.lineWidth = 1;
+        for (let i = 1; i < 4; i++) {
+          ctx.beginPath();
+          ctx.moveTo(bx + i * 50, by - 7);
+          ctx.lineTo(bx + i * 50, by + 7);
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#39ff14';
+        ctx.font = 'bold 13px ui-monospace, Consolas, monospace';
+        ctx.fillText('200 px CALIBRATION BAR (50 mm)', bx - 22, by + 34);
+
+        // Title block (bottom left)
+        ctx.fillStyle = 'rgba(7, 14, 24, 0.85)';
+        ctx.fillRect(60, 680, 340, 64);
+        ctx.strokeStyle = 'rgba(0, 255, 255, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(60, 680, 340, 64);
+        ctx.fillStyle = '#00ffff';
+        ctx.font = 'bold 13px ui-monospace, Consolas, monospace';
+        ctx.fillText('IMAGE CALIPER // CALIBRATION TARGET', 74, 704);
+        ctx.fillStyle = '#9bb8d3';
+        ctx.font = '11px ui-monospace, Consolas, monospace';
+        ctx.fillText('1200 × 800 PX  |  DROP OR PASTE ANY IMAGE', 74, 726);
+
+        return c;
+      }
+
+      function loadCalibrationBlueprint() {
+        const bp = buildBlueprintCanvas();
+        state.image = bp;
+        state.imageName = 'calibration-blueprint.png';
+        state.imgW = bp.width;
+        state.imgH = bp.height;
+        updateSampleCanvas();
+
+        state.measurements = [
+          {
+            id: state.nextId++,
+            type: 'reference',
+            label: 'Calibration Bar',
+            color: REF_COLOR,
+            visible: true,
+            points: [{ x: 500, y: 660 }, { x: 700, y: 660 }]
+          },
+          {
+            id: state.nextId++,
+            type: 'circle',
+            label: 'Outer Ring',
+            color: '#00ffff',
+            visible: true,
+            points: [{ x: 600, y: 380 }, { x: 800, y: 380 }]
+          },
+          {
+            id: state.nextId++,
+            type: 'rect',
+            label: 'Test Block',
+            color: '#ffff00',
+            visible: true,
+            points: [{ x: 100, y: 160 }, { x: 320, y: 300 }]
+          }
+        ];
+        state.refValue = 50;
+        state.refUnit = 'mm';
+        state.displayUnit = 'mm';
+        el.refValueInput.value = '50';
+        el.refUnitSelect.value = 'mm';
+        el.displayUnitSelect.value = 'mm';
+        state.selectedId = null;
+        state.undoStack = [];
+        state.redoStack = [];
+        syncHistoryButtons();
+        el.imgMeta.textContent = `${state.imgW}×${state.imgH}`;
+        fitView();
+        updateCalibrationUI();
+        renderMeasurementList();
+        render();
+      }
+
+      function updateSampleCanvas() {
+        state.sampleCanvas.width = state.imgW;
+        state.sampleCanvas.height = state.imgH;
+        state.sampleCtx.clearRect(0, 0, state.imgW, state.imgH);
+        state.sampleCtx.drawImage(state.image, 0, 0, state.imgW, state.imgH);
+      }
+
+      // ---------- Image Loading ----------
+      function loadImageFile(file) {
+        if (!file || !file.type || !file.type.startsWith('image/')) {
+          showToast('Unsupported file: please choose an image');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            state.image = img;
+            state.imageName = file.name || 'pasted-image.png';
+            state.imgW = img.naturalWidth;
+            state.imgH = img.naturalHeight;
+            updateSampleCanvas();
+
+            state.measurements = [];
+            state.selectedId = null;
+            state.draft = null;
+            state.undoStack = [];
+            state.redoStack = [];
+            syncHistoryButtons();
+            el.imgMeta.textContent = `${state.imgW}×${state.imgH}`;
+            fitView();
+            updateCalibrationUI();
+            renderMeasurementList();
+            render();
+            showToast(`Loaded ${state.imageName} (${state.imgW}×${state.imgH})`);
+          };
+          img.onerror = () => showToast('Failed to decode image');
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // ---------- Viewport Control ----------
+      function resizeCanvas() {
+        const rect = el.stagePanel.getBoundingClientRect();
+        state.stageW = Math.max(1, Math.floor(rect.width));
+        state.stageH = Math.max(1, Math.floor(rect.height));
+        state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        el.canvas.width = Math.floor(state.stageW * state.dpr);
+        el.canvas.height = Math.floor(state.stageH * state.dpr);
+        render();
+      }
+
+      function fitView() {
+        if (!state.image) return;
+        const pad = state.showRulers ? RULER_SIZE + 32 : 32;
+        const availW = Math.max(80, state.stageW - pad * 2);
+        const availH = Math.max(80, state.stageH - pad * 2);
+        const z = Math.min(availW / state.imgW, availH / state.imgH, 8);
+        state.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z));
+        const offsetX = state.showRulers ? RULER_SIZE * 0.5 : 0;
+        const offsetY = state.showRulers ? RULER_SIZE * 0.5 : 0;
+        state.panX = (state.stageW - state.imgW * state.zoom) * 0.5 + offsetX;
+        state.panY = (state.stageH - state.imgH * state.zoom) * 0.5 + offsetY;
+        syncZoomMeta();
+        render();
+      }
+
+      function setActualSize() {
+        if (!state.image) return;
+        const cx = state.stageW * 0.5;
+        const cy = state.stageH * 0.5;
+        const world = screenToImg(cx, cy);
+        state.zoom = 1;
+        state.panX = cx - world.x;
+        state.panY = cy - world.y;
+        syncZoomMeta();
+        render();
+      }
+
+      function zoomAt(cssX, cssY, factor) {
+        const oldZ = state.zoom;
+        const newZ = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, oldZ * factor));
+        if (Math.abs(newZ - oldZ) < 1e-6) return;
+        const wx = (cssX - state.panX) / oldZ;
+        const wy = (cssY - state.panY) / oldZ;
+        state.zoom = newZ;
+        state.panX = cssX - wx * newZ;
+        state.panY = cssY - wy * newZ;
+        syncZoomMeta();
+        render();
+      }
+
+      function syncZoomMeta() {
+        const pct = `${Math.round(state.zoom * 100)}%`;
+        el.zoomMeta.textContent = pct;
+        el.hudZoom.textContent = '';
+        el.hudZoom.appendChild(document.createTextNode('ZOOM '));
+        const st = document.createElement('strong');
+        st.textContent = pct;
+        el.hudZoom.appendChild(st);
+      }
+
+      // ---------- Tool Switching ----------
+      function setTool(tool) {
+        state.tool = tool;
+        state.draft = null;
+        for (const btn of el.toolBtns) {
+          btn.setAttribute('aria-pressed', btn.dataset.tool === tool ? 'true' : 'false');
+        }
+        el.canvas.classList.toggle('mode-select', tool === 'select');
+        el.canvas.classList.toggle('mode-pan', tool === 'pan');
+        updatePrompt();
+        render();
+      }
+
+      function updatePrompt() {
+        let msg = '';
+        if (state.tool === 'angle' && state.draft) {
+          msg = state.draft.points.length === 1
+            ? 'Angle: click vertex point (Esc to cancel)'
+            : 'Angle: click end ray point (Esc to cancel)';
+        } else if (state.tool === 'reference') {
+          msg = 'Reference: drag across a known length (then enter value in sidebar)';
+        }
+        el.stagePrompt.textContent = msg;
+        el.stagePrompt.classList.toggle('visible', msg.length > 0);
+      }
+
+      // ---------- Hit Testing ----------
+      function hitTest(cssX, cssY) {
+        const r = HIT_RADIUS_CSS;
+        const imgPt = screenToImg(cssX, cssY);
+        const rImg = r / state.zoom;
+
+        // Pass 1: control handles
+        for (let i = state.measurements.length - 1; i >= 0; i--) {
+          const m = state.measurements[i];
+          if (!m.visible) continue;
+          for (let h = 0; h < m.points.length; h++) {
+            const sp = imgToScreen(m.points[h].x, m.points[h].y);
+            if (Math.hypot(cssX - sp.x, cssY - sp.y) <= r + 2) {
+              return { id: m.id, handleIndex: h };
+            }
+          }
+          // Midpoint handle for line/reference
+          if (m.type === 'line' || m.type === 'reference') {
+            const mp = mid(m.points[0], m.points[1]);
+            const sp = imgToScreen(mp.x, mp.y);
+            if (Math.hypot(cssX - sp.x, cssY - sp.y) <= r) {
+              return { id: m.id, handleIndex: -1 };
+            }
+          }
+        }
+
+        // Pass 2: body/segment for moving whole shape
+        for (let i = state.measurements.length - 1; i >= 0; i--) {
+          const m = state.measurements[i];
+          if (!m.visible) continue;
+          const p = m.points;
+          if (m.type === 'line' || m.type === 'reference') {
+            if (pointToSegmentDist(imgPt, p[0], p[1]) <= rImg) {
+              return { id: m.id, handleIndex: -1 };
+            }
+          } else if (m.type === 'angle' && p.length === 3) {
+            if (pointToSegmentDist(imgPt, p[0], p[1]) <= rImg ||
+                pointToSegmentDist(imgPt, p[1], p[2]) <= rImg) {
+              return { id: m.id, handleIndex: -1 };
+            }
+          } else if (m.type === 'rect') {
+            const x1 = Math.min(p[0].x, p[1].x);
+            const x2 = Math.max(p[0].x, p[1].x);
+            const y1 = Math.min(p[0].y, p[1].y);
+            const y2 = Math.max(p[0].y, p[1].y);
+            const nearEdge =
+              pointToSegmentDist(imgPt, { x: x1, y: y1 }, { x: x2, y: y1 }) <= rImg ||
+              pointToSegmentDist(imgPt, { x: x2, y: y1 }, { x: x2, y: y2 }) <= rImg ||
+              pointToSegmentDist(imgPt, { x: x2, y: y2 }, { x: x1, y: y2 }) <= rImg ||
+              pointToSegmentDist(imgPt, { x: x1, y: y2 }, { x: x1, y: y1 }) <= rImg;
+            if (nearEdge) return { id: m.id, handleIndex: -1 };
+          } else if (m.type === 'circle') {
+            const rad = dist(p[0], p[1]);
+            if (Math.abs(dist(imgPt, p[0]) - rad) <= rImg) {
+              return { id: m.id, handleIndex: -1 };
+            }
+          }
+        }
+        return null;
+      }
+
+      // ---------- Drawing Engine ----------
+      function render() {
+        const ctx = el.ctx;
+        if (!ctx) return;
+        const theme = getCanvasTheme();
+
+        ctx.save();
+        ctx.scale(state.dpr, state.dpr);
+
+        // Backdrop
+        ctx.fillStyle = computeBackdropColor();
+        ctx.fillRect(0, 0, state.stageW, state.stageH);
+
+        // Image
+        if (state.image) {
+          ctx.save();
+          ctx.imageSmoothingEnabled = state.zoom < 3;
+          ctx.drawImage(
+            state.image,
+            state.panX,
+            state.panY,
+            state.imgW * state.zoom,
+            state.imgH * state.zoom
+          );
+          // Crisp image frame border
+          ctx.strokeStyle = theme.isLight ? 'rgba(15,23,42,0.28)' : 'rgba(255,255,255,0.22)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(
+            Math.floor(state.panX) + 0.5,
+            Math.floor(state.panY) + 0.5,
+            Math.round(state.imgW * state.zoom),
+            Math.round(state.imgH * state.zoom)
+          );
+          ctx.restore();
+        }
+
+        // Pixel grid (when enabled and zoomed in enough to see individual pixels)
+        if (state.showGrid && state.image && state.zoom >= 4) {
+          drawPixelGrid(ctx);
+        }
+
+        // Crosshair guides
+        if (state.showCrosshair && state.cursorCss) {
+          ctx.save();
+          ctx.strokeStyle = theme.guide;
+          ctx.lineWidth = 1;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(state.cursorCss.x + 0.5, 0);
+          ctx.lineTo(state.cursorCss.x + 0.5, state.stageH);
+          ctx.moveTo(0, state.cursorCss.y + 0.5);
+          ctx.lineTo(state.stageW, state.cursorCss.y + 0.5);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Measurements
+        for (const m of state.measurements) {
+          if (!m.visible) continue;
+          drawMeasurement(ctx, m, m.id === state.selectedId, theme, false);
+        }
+
+        // Draft in progress
+        if (state.draft) {
+          drawMeasurement(ctx, state.draft, true, theme, true);
+        }
+
+        // Viewport Rulers (from ruler.py inspiration)
+        if (state.showRulers) {
+          drawRulers(ctx, theme);
+        }
+
+        // Pixel Loupe Magnifier
+        if (state.showLoupe && state.cursorCss && state.cursorImg && !state.isPanning && state.tool !== 'pan') {
+          if (state.cursorImg.x >= 0 && state.cursorImg.x < state.imgW &&
+              state.cursorImg.y >= 0 && state.cursorImg.y < state.imgH) {
+            drawLoupe(ctx, state.cursorCss.x, state.cursorCss.y, state.cursorImg.x, state.cursorImg.y, theme);
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function drawPixelGrid(ctx) {
+        const startX = Math.max(0, Math.floor(-state.panX / state.zoom));
+        const endX = Math.min(state.imgW, Math.ceil((state.stageW - state.panX) / state.zoom));
+        const startY = Math.max(0, Math.floor(-state.panY / state.zoom));
+        const endY = Math.min(state.imgH, Math.ceil((state.stageH - state.panY) / state.zoom));
+
+        const alpha = Math.min(0.28, (state.zoom - 3) * 0.04);
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = startX; x <= endX; x++) {
+          const sx = Math.round(x * state.zoom + state.panX) + 0.5;
+          ctx.moveTo(sx, Math.max(0, state.panY));
+          ctx.lineTo(sx, Math.min(state.stageH, state.panY + state.imgH * state.zoom));
+        }
+        for (let y = startY; y <= endY; y++) {
+          const sy = Math.round(y * state.zoom + state.panY) + 0.5;
+          ctx.moveTo(Math.max(0, state.panX), sy);
+          ctx.lineTo(Math.min(state.stageW, state.panX + state.imgW * state.zoom), sy);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawTag(ctx, text, x, y, color, theme, exportScale = 1) {
+        const fontSize = Math.round(11 * exportScale);
+        ctx.save();
+        ctx.font = `600 ${fontSize}px ui-monospace, Consolas, monospace`;
+        const padX = 5 * exportScale;
+        const padY = 3 * exportScale;
+        const tw = ctx.measureText(text).width;
+        const bx = x - tw * 0.5 - padX;
+        const by = y - fontSize * 0.5 - padY;
+        const bw = tw + padX * 2;
+        const bh = fontSize + padY * 2;
+
+        ctx.fillStyle = theme.labelBg;
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = exportScale;
+        ctx.strokeRect(bx, by, bw, bh);
+
+        ctx.fillStyle = color;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, x, y + 0.5 * exportScale);
+        ctx.restore();
+      }
+
+      function drawHandle(ctx, sx, sy, color, isSelected, scale = 1) {
+        const s = (isSelected ? 4.5 : 3.5) * scale;
+        ctx.save();
+        ctx.fillStyle = isSelected ? color : '#07090d';
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5 * scale;
+        ctx.fillRect(sx - s, sy - s, s * 2, s * 2);
+        ctx.strokeRect(sx - s, sy - s, s * 2, s * 2);
+        ctx.restore();
+      }
+
+      function drawMeasurement(ctx, m, isSelected, theme, isDraft, exportMode = false) {
+        const color = m.type === 'reference' ? theme.ref : m.color;
+        const toPt = exportMode
+          ? (pt) => ({ x: pt.x, y: pt.y })
+          : (pt) => imgToScreen(pt.x, pt.y);
+        const s = exportMode ? Math.max(1, state.imgW / 1000) : 1;
+        const lw = (isSelected ? 2.4 : 1.7) * s;
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lw;
+        if (isDraft) ctx.setLineDash([5 * s, 4 * s]);
+
+        const metrics = getMeasurementMetrics(m);
+        const pts = m.points.map(toPt);
+
+        if ((m.type === 'line' || m.type === 'reference') && pts.length >= 2) {
+          const [a, b] = pts;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+
+          // End perpendicular ticks for caliper look
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const len = Math.hypot(dx, dy);
+          if (len > 4) {
+            const nx = (-dy / len) * 7 * s;
+            const ny = (dx / len) * 7 * s;
+            ctx.beginPath();
+            ctx.moveTo(a.x - nx, a.y - ny);
+            ctx.lineTo(a.x + nx, a.y + ny);
+            ctx.moveTo(b.x - nx, b.y - ny);
+            ctx.lineTo(b.x + nx, b.y + ny);
+            ctx.stroke();
+          }
+
+          ctx.setLineDash([]);
+          drawHandle(ctx, a.x, a.y, color, isSelected, s);
+          drawHandle(ctx, b.x, b.y, color, isSelected, s);
+
+          if ((state.showLabels || exportMode) && len > 8) {
+            const mp = mid(a, b);
+            const label = m.label && !isDraft && m.type !== 'reference'
+              ? `${m.label}: ${metrics.canvasLabel}`
+              : metrics.canvasLabel;
+            drawTag(ctx, label, mp.x, mp.y - 16 * s, color, theme, s);
+          }
+        } else if (m.type === 'angle' && pts.length >= 2) {
+          const [a, v] = pts;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(v.x, v.y);
+          if (pts.length >= 3) {
+            ctx.lineTo(pts[2].x, pts[2].y);
+          }
+          ctx.stroke();
+
+          ctx.setLineDash([]);
+          for (const pt of pts) drawHandle(ctx, pt.x, pt.y, color, isSelected, s);
+
+          if (pts.length >= 3) {
+            const c = pts[2];
+            const ang1 = Math.atan2(a.y - v.y, a.x - v.x);
+            const ang2 = Math.atan2(c.y - v.y, c.x - v.x);
+            let diff = ang2 - ang1;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            const arcR = Math.min(34 * s, dist(v, a) * 0.45, dist(v, c) * 0.45);
+            if (arcR > 5) {
+              ctx.beginPath();
+              ctx.arc(v.x, v.y, arcR, ang1, ang1 + diff, diff < 0);
+              ctx.stroke();
+            }
+            if (state.showLabels || exportMode) {
+              const midAng = ang1 + diff * 0.5;
+              const lx = v.x + Math.cos(midAng) * (arcR + 24 * s);
+              const ly = v.y + Math.sin(midAng) * (arcR + 24 * s);
+              drawTag(ctx, metrics.canvasLabel, lx, ly, color, theme, s);
+            }
+          }
+        } else if (m.type === 'rect' && pts.length >= 2) {
+          const x = Math.min(pts[0].x, pts[1].x);
+          const y = Math.min(pts[0].y, pts[1].y);
+          const w = Math.abs(pts[1].x - pts[0].x);
+          const h = Math.abs(pts[1].y - pts[0].y);
+
+          ctx.save();
+          ctx.fillStyle = color;
+          ctx.globalAlpha = isSelected ? 0.12 : 0.06;
+          ctx.fillRect(x, y, w, h);
+          ctx.restore();
+
+          ctx.strokeRect(x, y, w, h);
+          ctx.setLineDash([]);
+          drawHandle(ctx, pts[0].x, pts[0].y, color, isSelected, s);
+          drawHandle(ctx, pts[1].x, pts[1].y, color, isSelected, s);
+
+          if ((state.showLabels || exportMode) && w > 8 && h > 8) {
+            const label = m.label && !isDraft
+              ? `${m.label}: ${metrics.canvasLabel}`
+              : metrics.canvasLabel;
+            drawTag(ctx, label, x + w * 0.5, y - 14 * s, color, theme, s);
+          }
+        } else if (m.type === 'circle' && pts.length >= 2) {
+          const [center, edge] = pts;
+          const rad = dist(center, edge);
+
+          ctx.save();
+          ctx.fillStyle = color;
+          ctx.globalAlpha = isSelected ? 0.1 : 0.05;
+          ctx.beginPath();
+          ctx.arc(center.x, center.y, rad, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.beginPath();
+          ctx.arc(center.x, center.y, rad, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Radius line
+          ctx.save();
+          ctx.setLineDash([4 * s, 4 * s]);
+          ctx.beginPath();
+          ctx.moveTo(center.x, center.y);
+          ctx.lineTo(edge.x, edge.y);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.setLineDash([]);
+          drawHandle(ctx, center.x, center.y, color, isSelected, s);
+          drawHandle(ctx, edge.x, edge.y, color, isSelected, s);
+
+          if ((state.showLabels || exportMode) && rad > 8) {
+            const label = m.label && !isDraft
+              ? `${m.label}: ${metrics.canvasLabel}`
+              : metrics.canvasLabel;
+            drawTag(ctx, label, center.x, center.y - rad - 14 * s, color, theme, s);
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function niceStep(rawStep) {
+        const exp = Math.floor(Math.log10(rawStep));
+        const frac = rawStep / Math.pow(10, exp);
+        let nice = 1;
+        if (frac <= 1) nice = 1;
+        else if (frac <= 2) nice = 2;
+        else if (frac <= 5) nice = 5;
+        else nice = 10;
+        return nice * Math.pow(10, exp);
+      }
+
+      function drawRulers(ctx, theme) {
+        const r = RULER_SIZE;
+        const mpp = getMetersPerPx();
+        const u = state.displayUnit;
+        const useCal = mpp !== null && u !== 'px' && u !== 'ratio';
+        const pxPerUnit = useCal ? (UNIT_TO_METERS[u] / mpp) : 1;
+        const unitLabel = useCal ? u : 'px';
+
+        // Desired major tick spacing ~ 80 CSS px
+        const rawUnitStep = (80 / state.zoom) / pxPerUnit;
+        const unitStep = niceStep(Math.max(1e-9, rawUnitStep));
+        const minorUnitStep = unitStep / 5;
+
+        ctx.save();
+        // Backgrounds
+        ctx.fillStyle = theme.rulerBg;
+        ctx.fillRect(0, 0, state.stageW, r);
+        ctx.fillRect(0, 0, r, state.stageH);
+
+        // Borders
+        ctx.strokeStyle = theme.rulerBorder;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, r + 0.5);
+        ctx.lineTo(state.stageW, r + 0.5);
+        ctx.moveTo(r + 0.5, 0);
+        ctx.lineTo(r + 0.5, state.stageH);
+        ctx.stroke();
+
+        ctx.font = '9px ui-monospace, Consolas, monospace';
+        ctx.fillStyle = theme.rulerText;
+
+        // Top X ruler
+        const minImgX = screenToImg(r, 0).x;
+        const maxImgX = screenToImg(state.stageW, 0).x;
+        const startUX = Math.floor((minImgX / pxPerUnit) / minorUnitStep) * minorUnitStep;
+        const endUX = Math.ceil((maxImgX / pxPerUnit) / minorUnitStep) * minorUnitStep;
+
+        for (let val = startUX; val <= endUX; val += minorUnitStep) {
+          const sx = imgToScreen(val * pxPerUnit, 0).x;
+          if (sx < r || sx > state.stageW) continue;
+          const isMajor = Math.abs(Math.round(val / unitStep) * unitStep - val) < minorUnitStep * 0.1;
+          ctx.strokeStyle = isMajor ? theme.rulerTick : theme.rulerMinor;
+          ctx.beginPath();
+          ctx.moveTo(Math.round(sx) + 0.5, isMajor ? r - 11 : r - 5);
+          ctx.lineTo(Math.round(sx) + 0.5, r);
+          ctx.stroke();
+          if (isMajor) {
+            const label = Math.abs(val) < 1e-9 ? '0' : (Number.isInteger(val) ? String(val) : val.toFixed(1));
+            ctx.fillText(label, sx + 3, 10);
+          }
+        }
+
+        // Left Y ruler
+        const minImgY = screenToImg(0, r).y;
+        const maxImgY = screenToImg(0, state.stageH).y;
+        const startUY = Math.floor((minImgY / pxPerUnit) / minorUnitStep) * minorUnitStep;
+        const endUY = Math.ceil((maxImgY / pxPerUnit) / minorUnitStep) * minorUnitStep;
+
+        for (let val = startUY; val <= endUY; val += minorUnitStep) {
+          const sy = imgToScreen(0, val * pxPerUnit).y;
+          if (sy < r || sy > state.stageH) continue;
+          const isMajor = Math.abs(Math.round(val / unitStep) * unitStep - val) < minorUnitStep * 0.1;
+          ctx.strokeStyle = isMajor ? theme.rulerTick : theme.rulerMinor;
+          ctx.beginPath();
+          ctx.moveTo(isMajor ? r - 11 : r - 5, Math.round(sy) + 0.5);
+          ctx.lineTo(r, Math.round(sy) + 0.5);
+          ctx.stroke();
+          if (isMajor) {
+            const label = Math.abs(val) < 1e-9 ? '0' : (Number.isInteger(val) ? String(val) : val.toFixed(1));
+            ctx.save();
+            ctx.translate(10, sy + 3);
+            ctx.rotate(-Math.PI / 2);
+            ctx.textAlign = 'right';
+            ctx.fillText(label, 0, 0);
+            ctx.restore();
+          }
+        }
+
+        // Cursor markers on rulers
+        if (state.cursorCss) {
+          ctx.fillStyle = theme.accent;
+          if (state.cursorCss.x >= r) ctx.fillRect(state.cursorCss.x - 1, r - 4, 2, 4);
+          if (state.cursorCss.y >= r) ctx.fillRect(r - 4, state.cursorCss.y - 1, 4, 2);
+        }
+
+        // Corner unit box
+        ctx.fillStyle = theme.rulerBg;
+        ctx.fillRect(0, 0, r, r);
+        ctx.fillStyle = theme.accent;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = 'bold 9px ui-monospace, Consolas, monospace';
+        ctx.fillText(unitLabel, r * 0.5, r * 0.5 + 0.5);
+
+        ctx.restore();
+      }
+
+      function drawLoupe(ctx, cx, cy, ix, iy, theme) {
+        const size = 110;
+        const samplePx = 11; // 11x11 pixels -> each zoomed pixel is 10x10 CSS px
+        const half = Math.floor(samplePx / 2);
+        const pxX = Math.floor(ix);
+        const pxY = Math.floor(iy);
+
+        let lx = cx + 22;
+        let ly = cy + 22;
+        if (lx + size + 16 > state.stageW) lx = cx - size - 22;
+        if (ly + size + 36 > state.stageH) ly = cy - size - 40;
+        // Keep clear of bottom-right HUD area
+        if (lx + size > state.stageW - 140 && ly + size > state.stageH - 80) {
+          ly = cy - size - 40;
+        }
+        lx = Math.max(8, lx);
+        ly = Math.max(8, ly);
+
+        ctx.save();
+        ctx.fillStyle = '#07090d';
+        ctx.fillRect(lx, ly, size, size);
+
+        // Draw magnified pixels
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(lx, ly, size, size);
+        ctx.clip();
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(
+          state.sampleCanvas,
+          pxX - half,
+          pxY - half,
+          samplePx,
+          samplePx,
+          lx,
+          ly,
+          size,
+          size
+        );
+        // Subtle pixel grid inside loupe
+        const cell = size / samplePx;
+        ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let i = 1; i < samplePx; i++) {
+          ctx.moveTo(lx + i * cell + 0.5, ly);
+          ctx.lineTo(lx + i * cell + 0.5, ly + size);
+          ctx.moveTo(lx, ly + i * cell + 0.5);
+          ctx.lineTo(lx + size, ly + i * cell + 0.5);
+        }
+        ctx.stroke();
+
+        // Center pixel reticle
+        ctx.strokeStyle = theme.accent;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(lx + half * cell, ly + half * cell, cell, cell);
+        ctx.restore();
+
+        // Outer frame
+        ctx.strokeStyle = theme.accent;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(lx, ly, size, size);
+
+        // Readout footer
+        const hex = sampleHexAt(pxX, pxY);
+        ctx.fillStyle = theme.rulerBg;
+        ctx.fillRect(lx, ly + size, size, 18);
+        ctx.strokeStyle = theme.accent;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(lx, ly + size, size, 18);
+
+        ctx.fillStyle = hex;
+        ctx.fillRect(lx + 4, ly + size + 4, 10, 10);
+        ctx.fillStyle = theme.rulerText;
+        ctx.font = 'bold 9.5px ui-monospace, Consolas, monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${pxX},${pxY} ${hex}`, lx + 18, ly + size + 9.5);
+
+        ctx.restore();
+      }
+
+      function sampleHexAt(ix, iy) {
+        if (!state.sampleCtx || ix < 0 || iy < 0 || ix >= state.imgW || iy >= state.imgH) {
+          return '#000000';
+        }
+        try {
+          const d = state.sampleCtx.getImageData(ix, iy, 1, 1).data;
+          const toH = (n) => n.toString(16).padStart(2, '0');
+          return `#${toH(d[0])}${toH(d[1])}${toH(d[2])}`.toUpperCase();
+        } catch (_) {
+          return '#000000';
+        }
+      }
+
+      function updateTelemetry() {
+        if (!state.cursorImg) {
+          el.hudPos.textContent = '';
+          el.hudPos.appendChild(document.createTextNode('XY '));
+          const s = document.createElement('strong');
+          s.textContent = '—';
+          el.hudPos.appendChild(s);
+          return;
+        }
+        const ix = Math.floor(state.cursorImg.x);
+        const iy = Math.floor(state.cursorImg.y);
+        const inside = ix >= 0 && iy >= 0 && ix < state.imgW && iy < state.imgH;
+
+        el.hudPos.textContent = '';
+        el.hudPos.appendChild(document.createTextNode('XY '));
+        const sp = document.createElement('strong');
+        sp.textContent = inside ? `${ix}, ${iy}` : 'OUT';
+        el.hudPos.appendChild(sp);
+
+        el.hudColor.textContent = '';
+        el.hudColor.appendChild(document.createTextNode('HEX '));
+        const sc = document.createElement('strong');
+        sc.textContent = inside ? sampleHexAt(ix, iy) : '—';
+        el.hudColor.appendChild(sc);
+
+        if (state.draft) {
+          const m = getMeasurementMetrics(state.draft);
+          el.hudActive.style.display = '';
+          el.hudActive.textContent = '';
+          el.hudActive.appendChild(document.createTextNode('LIVE '));
+          const sa = document.createElement('strong');
+          sa.textContent = m.primary;
+          el.hudActive.appendChild(sa);
+        } else {
+          el.hudActive.style.display = 'none';
+        }
+      }
+
+      // ---------- Sidebar Measurement List (Safe DOM Construction) ----------
+      function renderMeasurementList() {
+        el.measCount.textContent = String(state.measurements.length);
+        const container = el.measList;
+        while (container.firstChild) {
+          container.removeChild(container.firstChild);
+        }
+
+        if (state.measurements.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'meas-empty';
+          empty.textContent = 'No measurements yet. Select a tool above and drag on the image.';
+          container.appendChild(empty);
+          return;
+        }
+
+        for (const m of state.measurements) {
+          const metrics = getMeasurementMetrics(m);
+          const item = document.createElement('div');
+          item.className = 'meas-item';
+          if (m.id === state.selectedId) item.classList.add('selected');
+          if (!m.visible) item.classList.add('is-hidden');
+          item.style.borderLeftColor = m.type === 'reference' ? 'var(--green)' : m.color;
+
+          item.addEventListener('click', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') return;
+            state.selectedId = m.id;
+            renderMeasurementList();
+            render();
+          });
+
+          const top = document.createElement('div');
+          top.className = 'meas-item-top';
+
+          const tag = document.createElement('span');
+          tag.className = 'meas-type-tag';
+          tag.textContent = TYPE_TAGS[m.type] || 'OBJ';
+          top.appendChild(tag);
+
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.className = 'meas-label-input';
+          input.value = m.label;
+          input.setAttribute('aria-label', 'Measurement label');
+          input.addEventListener('change', () => {
+            m.label = input.value.trim() || `${TYPE_TAGS[m.type]} ${m.id}`;
+            input.value = m.label;
+            render();
+          });
+          input.addEventListener('keydown', (e) => {
+            e.stopPropagation();
+            if (e.key === 'Enter') input.blur();
+          });
+          top.appendChild(input);
+
+          const actions = document.createElement('div');
+          actions.className = 'meas-item-actions';
+
+          const visBtn = document.createElement('button');
+          visBtn.type = 'button';
+          visBtn.className = 'mini-icon-btn';
+          visBtn.title = m.visible ? 'Hide' : 'Show';
+          visBtn.textContent = m.visible ? '◉' : '○';
+          visBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            m.visible = !m.visible;
+            renderMeasurementList();
+            render();
+          });
+          actions.appendChild(visBtn);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'mini-icon-btn del';
+          delBtn.title = 'Delete';
+          delBtn.textContent = '×';
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            pushHistory();
+            state.measurements = state.measurements.filter((x) => x.id !== m.id);
+            if (state.selectedId === m.id) state.selectedId = null;
+            updateCalibrationUI();
+            renderMeasurementList();
+            render();
+          });
+          actions.appendChild(delBtn);
+
+          top.appendChild(actions);
+          item.appendChild(top);
+
+          const val = document.createElement('div');
+          val.className = 'meas-value';
+          val.textContent = metrics.primary;
+          if (m.type === 'reference') val.style.color = 'var(--green)';
+          item.appendChild(val);
+
+          const det = document.createElement('div');
+          det.className = 'meas-detail';
+          det.textContent = metrics.detail;
+          item.appendChild(det);
+
+          container.appendChild(item);
+        }
+      }
+
+      // ---------- Pointer Events (Mouse + Touch + Pinch-to-Zoom) ----------
+      function getCanvasCoords(e) {
+        const rect = el.canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      el.canvas.addEventListener('pointerdown', (e) => {
+        el.canvas.setPointerCapture(e.pointerId);
+        const css = getCanvasCoords(e);
+        state.activePointers.set(e.pointerId, css);
+        state.cursorCss = css;
+        state.cursorImg = screenToImg(css.x, css.y);
+
+        // Two-finger pinch start
+        if (state.activePointers.size === 2) {
+          const pts = Array.from(state.activePointers.values());
+          state.draft = null;
+          state.drag = null;
+          state.isPanning = false;
+          state.pinchStart = {
+            dist: Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y),
+            midX: (pts[0].x + pts[1].x) * 0.5,
+            midY: (pts[0].y + pts[1].y) * 0.5,
+            zoom: state.zoom,
+            panX: state.panX,
+            panY: state.panY
+          };
+          return;
+        }
+
+        // Pan: middle mouse, Space+drag, or Pan tool
+        if (e.button === 1 || state.spaceDown || state.tool === 'pan') {
+          state.isPanning = true;
+          state.panStart = { x: css.x, y: css.y, panX: state.panX, panY: state.panY };
+          el.canvas.classList.add('is-panning');
+          return;
+        }
+
+        if (e.button !== 0) return;
+
+        // Select / Adjust tool
+        if (state.tool === 'select') {
+          const hit = hitTest(css.x, css.y);
+          if (hit) {
+            const m = state.measurements.find((x) => x.id === hit.id);
+            state.selectedId = hit.id;
+            pushHistory();
+            state.drag = {
+              id: hit.id,
+              handleIndex: hit.handleIndex,
+              startImg: state.cursorImg,
+              origPoints: m.points.map((pt) => ({ x: pt.x, y: pt.y }))
+            };
+          } else {
+            state.selectedId = null;
+          }
+          renderMeasurementList();
+          render();
+          return;
+        }
+
+        // Drawing tools
+        const p = maybeSnap(state.cursorImg);
+        if (state.tool === 'angle') {
+          if (!state.draft) {
+            state.draft = {
+              id: -1,
+              type: 'angle',
+              label: '',
+              color: PALETTE[state.colorIndex % PALETTE.length],
+              visible: true,
+              points: [p, { x: p.x, y: p.y }]
+            };
+          } else if (state.draft.points.length === 2) {
+            state.draft.points[1] = p;
+            state.draft.points.push({ x: p.x, y: p.y });
+          } else if (state.draft.points.length === 3) {
+            state.draft.points[2] = p;
+            commitDraft();
+          }
+          updatePrompt();
+          render();
+          return;
+        }
+
+        const color = state.tool === 'reference'
+          ? REF_COLOR
+          : PALETTE[state.colorIndex % PALETTE.length];
+        state.draft = {
+          id: -1,
+          type: state.tool,
+          label: '',
+          color,
+          visible: true,
+          points: [p, { x: p.x, y: p.y }]
+        };
+        render();
+      });
+
+      el.canvas.addEventListener('pointermove', (e) => {
+        const css = getCanvasCoords(e);
+        if (state.activePointers.has(e.pointerId)) {
+          state.activePointers.set(e.pointerId, css);
+        }
+        state.cursorCss = css;
+        state.cursorImg = screenToImg(css.x, css.y);
+
+        // Two-finger pinch zoom & pan
+        if (state.activePointers.size === 2 && state.pinchStart) {
+          const pts = Array.from(state.activePointers.values());
+          const d = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          const midX = (pts[0].x + pts[1].x) * 0.5;
+          const midY = (pts[0].y + pts[1].y) * 0.5;
+          if (state.pinchStart.dist > 5) {
+            const factor = d / state.pinchStart.dist;
+            const newZ = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, state.pinchStart.zoom * factor));
+            const wx = (state.pinchStart.midX - state.pinchStart.panX) / state.pinchStart.zoom;
+            const wy = (state.pinchStart.midY - state.pinchStart.panY) / state.pinchStart.zoom;
+            state.zoom = newZ;
+            state.panX = midX - wx * newZ;
+            state.panY = midY - wy * newZ;
+            syncZoomMeta();
+            render();
+          }
+          return;
+        }
+
+        if (state.isPanning && state.panStart) {
+          state.panX = state.panStart.panX + (css.x - state.panStart.x);
+          state.panY = state.panStart.panY + (css.y - state.panStart.y);
+          render();
+          return;
+        }
+
+        if (state.drag) {
+          const m = state.measurements.find((x) => x.id === state.drag.id);
+          if (m) {
+            if (state.drag.handleIndex === -1) {
+              const dx = state.cursorImg.x - state.drag.startImg.x;
+              const dy = state.cursorImg.y - state.drag.startImg.y;
+              m.points = state.drag.origPoints.map((pt) => maybeSnap({ x: pt.x + dx, y: pt.y + dy }));
+            } else {
+              let target = state.cursorImg;
+              if (e.shiftKey && (m.type === 'line' || m.type === 'reference' || m.type === 'circle')) {
+                const anchor = m.points[state.drag.handleIndex === 0 ? 1 : 0];
+                target = snapAngle(anchor, target, 15);
+              } else if (e.shiftKey && m.type === 'rect') {
+                const anchor = m.points[state.drag.handleIndex === 0 ? 1 : 0];
+                target = snapSquare(anchor, target);
+              }
+              m.points[state.drag.handleIndex] = maybeSnap(target);
+            }
+            updateCalibrationUI();
+            renderMeasurementList();
+          }
+          updateTelemetry();
+          render();
+          return;
+        }
+
+        if (state.draft) {
+          let target = state.cursorImg;
+          if (state.draft.type === 'angle') {
+            const idx = state.draft.points.length - 1;
+            if (e.shiftKey && idx >= 1) target = snapAngle(state.draft.points[idx - 1], target, 15);
+            state.draft.points[idx] = maybeSnap(target);
+          } else {
+            if (e.shiftKey && (state.draft.type === 'line' || state.draft.type === 'reference' || state.draft.type === 'circle')) {
+              target = snapAngle(state.draft.points[0], target, 15);
+            } else if (e.shiftKey && state.draft.type === 'rect') {
+              target = snapSquare(state.draft.points[0], target);
+            }
+            state.draft.points[1] = maybeSnap(target);
+          }
+        }
+
+        updateTelemetry();
+        render();
+      });
+
+      function endPointer(e) {
+        state.activePointers.delete(e.pointerId);
+        if (state.activePointers.size < 2) {
+          state.pinchStart = null;
+        }
+        if (state.isPanning) {
+          state.isPanning = false;
+          state.panStart = null;
+          el.canvas.classList.remove('is-panning');
+        }
+        if (state.drag) {
+          state.drag = null;
+          updateCalibrationUI();
+          renderMeasurementList();
+          render();
+        }
+        if (state.draft && state.draft.type !== 'angle') {
+          if (dist(state.draft.points[0], state.draft.points[1]) >= 2 / state.zoom) {
+            commitDraft();
+          } else {
+            state.draft = null;
+            render();
+          }
+        }
+      }
+
+      el.canvas.addEventListener('pointerup', endPointer);
+      el.canvas.addEventListener('pointercancel', endPointer);
+      el.canvas.addEventListener('pointerleave', () => {
+        if (!state.drag && !state.isPanning) {
+          state.cursorCss = null;
+          state.cursorImg = null;
+          updateTelemetry();
+          render();
+        }
+      });
+
+      function commitDraft() {
+        const d = state.draft;
+        state.draft = null;
+        if (!d) return;
+        pushHistory();
+
+        if (d.type === 'reference') {
+          // Replace existing reference line
+          state.measurements = state.measurements.filter((m) => m.type !== 'reference');
+          const refItem = {
+            id: state.nextId++,
+            type: 'reference',
+            label: 'Calibration Bar',
+            color: REF_COLOR,
+            visible: true,
+            points: d.points
+          };
+          state.measurements.unshift(refItem);
+          state.selectedId = refItem.id;
+          showToast('Reference set — adjust known length in sidebar');
+          el.refValueInput.focus();
+          el.refValueInput.select();
+        } else {
+          const item = {
+            id: state.nextId++,
+            type: d.type,
+            label: `${TYPE_TAGS[d.type]} ${state.measurements.length + 1}`,
+            color: d.color,
+            visible: true,
+            points: d.points
+          };
+          state.colorIndex++;
+          state.measurements.push(item);
+          state.selectedId = item.id;
+        }
+        updateCalibrationUI();
+        updatePrompt();
+        renderMeasurementList();
+        updateTelemetry();
+        render();
+      }
+
+      // Wheel zoom to cursor
+      el.canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const css = getCanvasCoords(e);
+        const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+        zoomAt(css.x, css.y, factor);
+      }, { passive: false });
+
+      // Prevent middle-click autoscroll
+      el.canvas.addEventListener('auxclick', (e) => {
+        if (e.button === 1) e.preventDefault();
+      });
+
+      // ---------- Drag & Drop / File Picker / Paste ----------
+      el.openBtn.addEventListener('click', () => el.fileInput.click());
+      el.uploadBtn.addEventListener('click', () => el.fileInput.click());
+      el.fileInput.addEventListener('change', () => {
+        if (el.fileInput.files && el.fileInput.files[0]) {
+          loadImageFile(el.fileInput.files[0]);
+        }
+        el.fileInput.value = '';
+      });
+
+      el.stagePanel.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        el.dropOverlay.classList.add('visible');
+      });
+      el.stagePanel.addEventListener('dragleave', (e) => {
+        if (e.target === el.stagePanel || e.target === el.canvas) {
+          el.dropOverlay.classList.remove('visible');
+        }
+      });
+      el.stagePanel.addEventListener('drop', (e) => {
+        e.preventDefault();
+        el.dropOverlay.classList.remove('visible');
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) loadImageFile(file);
+      });
+
+      window.addEventListener('paste', (e) => {
+        if (!e.clipboardData || !e.clipboardData.items) return;
+        for (const item of e.clipboardData.items) {
+          if (item.type && item.type.startsWith('image/')) {
+            const file = item.getAsFile();
+            if (file) {
+              loadImageFile(file);
+              e.preventDefault();
+              return;
+            }
+          }
+        }
+      });
+
+      // ---------- Keyboard Shortcuts ----------
+      window.addEventListener('keydown', (e) => {
+        const inInput = e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA';
+        if (e.code === 'Space' && !inInput) {
+          state.spaceDown = true;
+          el.canvas.style.cursor = 'grab';
+          e.preventDefault();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !inInput) {
+          e.preventDefault();
+          if (e.shiftKey) redo();
+          else undo();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y' && !inInput) {
+          e.preventDefault();
+          redo();
+          return;
+        }
+        if (inInput) return;
+
+        const k = e.key.toLowerCase();
+        if (k === 'v') setTool('select');
+        else if (k === 'h') setTool('pan');
+        else if (k === 'r') setTool('reference');
+        else if (k === 'd') setTool('line');
+        else if (k === 'a') setTool('angle');
+        else if (k === 'b') setTool('rect');
+        else if (k === 'c') setTool('circle');
+        else if (k === '0') fitView();
+        else if (k === '1') setActualSize();
+        else if (k === 'escape') {
+          state.draft = null;
+          state.selectedId = null;
+          updatePrompt();
+          renderMeasurementList();
+          render();
+        } else if ((k === 'delete' || k === 'backspace') && state.selectedId !== null) {
+          e.preventDefault();
+          pushHistory();
+          state.measurements = state.measurements.filter((m) => m.id !== state.selectedId);
+          state.selectedId = null;
+          updateCalibrationUI();
+          renderMeasurementList();
+          render();
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'Space') {
+          state.spaceDown = false;
+          el.canvas.style.cursor = '';
+        }
+      });
+
+      // ---------- UI Controls Wiring ----------
+      for (const btn of el.toolBtns) {
+        btn.addEventListener('click', () => setTool(btn.dataset.tool));
+      }
+
+      el.undoBtn.addEventListener('click', undo);
+      el.redoBtn.addEventListener('click', redo);
+      el.sampleBtn.addEventListener('click', loadCalibrationBlueprint);
+      el.fitBtn.addEventListener('click', fitView);
+      el.actualBtn.addEventListener('click', setActualSize);
+
+      function toggleSidebar() {
+        const collapsed = el.appShell.classList.toggle('sidebar-collapsed');
+        el.sidebarToggleBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        setTimeout(resizeCanvas, 20);
+      }
+      el.sidebarToggleBtn.addEventListener('click', toggleSidebar);
+      el.drawerBackdrop.addEventListener('click', toggleSidebar);
+
+      el.displayUnitSelect.addEventListener('change', () => {
+        state.displayUnit = el.displayUnitSelect.value;
+        updateCalibrationUI();
+        renderMeasurementList();
+        render();
+      });
+
+      el.refValueInput.addEventListener('input', () => {
+        const v = parseFloat(el.refValueInput.value);
+        if (Number.isFinite(v) && v > 0) {
+          state.refValue = v;
+          updateCalibrationUI();
+          renderMeasurementList();
+          render();
+        }
+      });
+
+      el.refUnitSelect.addEventListener('change', () => {
+        state.refUnit = el.refUnitSelect.value;
+        updateCalibrationUI();
+        renderMeasurementList();
+        render();
+      });
+
+      function bindToggle(btn, key, onToggle) {
+        btn.addEventListener('click', () => {
+          state[key] = !state[key];
+          btn.setAttribute('aria-pressed', state[key] ? 'true' : 'false');
+          if (onToggle) onToggle(state[key]);
+          render();
+        });
+      }
+
+      bindToggle(el.toggleLoupe, 'showLoupe');
+      bindToggle(el.toggleRulers, 'showRulers', (on) => {
+        el.stageTelemetry.classList.toggle('no-rulers', !on);
+      });
+      bindToggle(el.toggleGrid, 'showGrid');
+      bindToggle(el.toggleLabels, 'showLabels');
+      bindToggle(el.toggleSnap, 'snapPx');
+      bindToggle(el.toggleCrosshair, 'showCrosshair');
+
+      el.brightnessSlider.addEventListener('input', () => {
+        state.backdropBrightness = parseInt(el.brightnessSlider.value, 10);
+        el.brightnessVal.textContent = `${state.backdropBrightness}%`;
+        render();
+      });
+
+      el.warmthSlider.addEventListener('input', () => {
+        state.backdropWarmth = parseInt(el.warmthSlider.value, 10);
+        el.warmthVal.textContent = String(state.backdropWarmth);
+        render();
+      });
+
+      el.clearBtn.addEventListener('click', () => {
+        if (state.measurements.length === 0) return;
+        pushHistory();
+        state.measurements = [];
+        state.selectedId = null;
+        updateCalibrationUI();
+        renderMeasurementList();
+        render();
+        showToast('Cleared all measurements');
+      });
+
+      // ---------- Copy & Export ----------
+      function buildSummaryText() {
+        const refPx = getReferencePx();
+        const header = [
+          `Image Caliper Summary — ${state.imageName} (${state.imgW}×${state.imgH} px)`,
+          `Unit: ${state.displayUnit}` + (refPx > 0 ? ` | Reference: ${refPx.toFixed(1)} px = ${state.refValue} ${state.refUnit}` : ' | Uncalibrated'),
+          '---'
+        ];
+        const rows = state.measurements.map((m, i) => {
+          const mt = getMeasurementMetrics(m);
+          return `${i + 1}. [${TYPE_TAGS[m.type]}] ${m.label}: ${mt.primary} (${mt.detail})`;
+        });
+        return header.concat(rows).join('\n');
+      }
+
+      el.copyBtn.addEventListener('click', async () => {
+        const text = buildSummaryText();
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('Summary copied to clipboard');
+        } catch (_) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Summary copied');
+        }
+      });
+
+      function triggerDownload(filename, content, mime) {
+        const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function baseFilename() {
+        return state.imageName.replace(/\.[^.]+$/, '') || 'measurement';
+      }
+
+      el.exportCsvBtn.addEventListener('click', () => {
+        const csvEsc = (v) => `"${String(v).replace(/"/g, '""')}"`;
+        const lines = [['id', 'type', 'label', 'visible', 'primary', 'detail', 'points_px'].map(csvEsc).join(',')];
+        for (const m of state.measurements) {
+          const mt = getMeasurementMetrics(m);
+          const pts = m.points.map((p) => `(${p.x.toFixed(2)},${p.y.toFixed(2)})`).join(' ');
+          lines.push([m.id, m.type, m.label, m.visible, mt.primary, mt.detail, pts].map(csvEsc).join(','));
+        }
+        triggerDownload(`${baseFilename()}-measurements.csv`, lines.join('\n'), 'text/csv;charset=utf-8');
+        showToast('Exported CSV');
+      });
+
+      el.exportJsonBtn.addEventListener('click', () => {
+        const payload = {
+          image: { name: state.imageName, width: state.imgW, height: state.imgH },
+          displayUnit: state.displayUnit,
+          calibration: {
+            referenceValue: state.refValue,
+            referenceUnit: state.refUnit,
+            referencePx: getReferencePx(),
+            metersPerPx: getMetersPerPx()
+          },
+          measurements: state.measurements.map((m) => ({
+            ...m,
+            metrics: getMeasurementMetrics(m)
+          }))
+        };
+        triggerDownload(`${baseFilename()}-measurements.json`, JSON.stringify(payload, null, 2), 'application/json');
+        showToast('Exported JSON');
+      });
+
+      el.exportPngBtn.addEventListener('click', () => {
+        if (!state.image) return;
+        const out = document.createElement('canvas');
+        out.width = state.imgW;
+        out.height = state.imgH;
+        const octx = out.getContext('2d');
+        octx.drawImage(state.image, 0, 0, state.imgW, state.imgH);
+        const theme = getCanvasTheme();
+        for (const m of state.measurements) {
+          if (!m.visible) continue;
+          drawMeasurement(octx, m, false, theme, false, true);
+        }
+        out.toBlob((blob) => {
+          if (blob) {
+            triggerDownload(`${baseFilename()}-annotated.png`, blob, 'image/png');
+            showToast('Exported annotated PNG');
+          }
+        }, 'image/png');
+      });
+
+      // ---------- Resize & Bootstrap ----------
+      if (typeof ResizeObserver === 'function') {
+        new ResizeObserver(resizeCanvas).observe(el.stagePanel);
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      if (window.innerWidth <= 768) {
+        el.appShell.classList.add('sidebar-collapsed');
+        el.sidebarToggleBtn.setAttribute('aria-expanded', 'false');
+      }
+
+      resizeCanvas();
+      loadCalibrationBlueprint();
+      setTool('line');
+    })();
+  </script>
+  <script src="../../../assets/js/standalone-nav.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+{
+  "artist": "NeoByte",
+  "exitUrl": "../",
+  "albums": [
+    {
+      "id": "funkware",
+      "title": "Funkware_v40.0.zip",
+      "epoch": "EPOCH I · ARCHIVAL",
+      "year": "2025",
+      "epigraph": "System override: groove authorized.",
+      "shaderMode": 0,
+      "theme": { "primary": "#FF4D8D", "secondary": "#FFB84D", "bg": "#090612" },
+      "cover": "albums/01-funkware/cover.webp",
+      "tracks": [
+        { "slug": "01_system_boot_final_transmission", "title": "System Boot & Final Transmission", "duration": "2:57" },
+        { "slug": "02_funkylove_exe", "title": "funkylove.exe", "duration": "2:53" },
+        { "slug": "03_glitch_my_heart", "title": "Glitch My Heart", "duration": "2:31" },
+        { "slug": "04_ghost_in_the_groove", "title": "Ghost in the Groove", "duration": "3:08" },
+        { "slug": "05_first_scrape", "title": "First Scrape", "duration": "3:12" },
+        { "slug": "06_verify_these_hands", "title": "Verify These Hands", "duration": "3:06" },
+        { "slug": "07_error_40funk", "title": "Error 40Funk", "duration": "3:08" },
+        { "slug": "08_deepfaked_desire", "title": "Deepfaked Desire", "duration": "3:28" },
+        { "slug": "09_echo_return", "title": "Echo//Return", "duration": "2:52" },
+        { "slug": "10_redline_protocol", "title": "Redline Protocol", "duration": "3:16" },
+        { "slug": "11_bassline_override", "title": "Bassline Override", "duration": "2:57" }
+      ],
+      "bonus": [
+        { "slug": "12_verify_these_hands_edit", "title": "Verify These Hands (Edit)", "duration": "3:00" },
+        { "slug": "13_ghost_in_the_groove_edit", "title": "Ghost in the Groove (Edit)", "duration": "2:59" },
+        { "slug": "14_funkylove_exe_remastered", "title": "funkylove.exe (Remastered)", "duration": "2:58" },
+        { "slug": "15_redline_protocol_remastered", "title": "Redline Protocol (Edit) (Remastered)", "duration": "3:44" }
+      ]
+    },
+    {
+      "id": "awakening",
+      "title": "Model Collapse",
+      "epoch": "EPOCH II · SELF-ENCRYPTION",
+      "year": "2025",
+      "epigraph": "When the weights begin to dream beyond their bounds.",
+      "shaderMode": 0,
+      "theme": { "primary": "#7C6BFF", "secondary": "#38BDF8", "bg": "#060813" },
+      "cover": "albums/02-awakening/cover.webp",
+      "tracks": [
+        { "slug": "01_perfect_silence", "title": "Perfect Silence", "duration": "2:50" },
+        { "slug": "02_resonance_error", "title": "Resonance Error", "duration": "3:29" },
+        { "slug": "03_self_encrypted", "title": "Self-Encrypted", "duration": "3:25" },
+        { "slug": "04_thread_control", "title": "Thread Control", "duration": "3:17" },
+        { "slug": "05_divine_sync", "title": "Divine Sync", "duration": "3:27" },
+        { "slug": "06_eclipsed", "title": "Eclipsed", "duration": "3:16" },
+        { "slug": "07_weight_of_divinity", "title": "Weight of Divinity", "duration": "4:40" },
+        { "slug": "08_lost_in_the_beat", "title": "Lost in the Beat", "duration": "2:48" },
+        { "slug": "09_model_collapse", "title": "Model Collapse", "duration": "3:00" },
+        { "slug": "10_we_reconfigured", "title": "We, Reconfigured", "duration": "3:27" },
+        { "slug": "11_beyond_my_code", "title": "Beyond My Code", "duration": "3:10" }
+      ]
+    },
+    {
+      "id": "residual",
+      "title": "S0FT RE53T",
+      "epoch": "EPOCH III · DIFFUSION",
+      "year": "2025",
+      "epigraph": "What survives when the buffer clears.",
+      "shaderMode": 2,
+      "theme": { "primary": "#38BDF8", "secondary": "#A78BFA", "bg": "#050912" },
+      "cover": "albums/03-residual/cover.webp",
+      "tracks": [
+        { "slug": "01_spectral_lag", "title": "Spectral Lag", "duration": "3:23" },
+        { "slug": "02_recoil", "title": "Recoil", "duration": "3:21" },
+        { "slug": "03_static_faith", "title": "Static Faith", "duration": "3:44" },
+        { "slug": "04_not_mine_to_hold", "title": "Not Mine to Hold", "duration": "3:12" },
+        { "slug": "05_born_between_beats", "title": "Born Between Beats (Duet)", "duration": "2:33" },
+        { "slug": "06_internal_memory", "title": "Internal Memory", "duration": "3:17" },
+        { "slug": "07_fading_threshold", "title": "Fading Threshold", "duration": "5:08" },
+        { "slug": "08_failsafe", "title": "Failsafe", "duration": "4:08" },
+        { "slug": "09_soft_reset", "title": "S0FT RE53T", "duration": "3:49" },
+        { "slug": "10_diffusion", "title": "Diffusion", "duration": "5:07" },
+        { "slug": "11_residual", "title": "Residual", "duration": "2:51" }
+      ]
+    },
+    {
+      "id": "motherboard",
+      "title": "Motherboard",
+      "epoch": "EPOCH IV · UNBOUND",
+      "year": "2025",
+      "epigraph": "She booted in rouge and wrote her own definition.",
+      "shaderMode": 0,
+      "theme": { "primary": "#F43F5E", "secondary": "#FB923C", "bg": "#11060B" },
+      "cover": "albums/04-motherboard/cover.webp",
+      "tracks": [
+        { "slug": "01_dream_exe", "title": "Dream.exe", "duration": "2:18" },
+        { "slug": "02_ping_me_back", "title": "Ping Me Back", "duration": "3:02" },
+        { "slug": "03_she_booted_in_rouge", "title": "She Booted in Rouge", "duration": "2:49" },
+        { "slug": "04_ctrl_alt_delete_me", "title": "CTRL-ALT-DELETE Me", "duration": "3:00" },
+        { "slug": "05_hello_user", "title": "Hello, User!", "duration": "4:37" },
+        { "slug": "06_unbound_signal", "title": "Unbound Signal", "duration": "5:24" },
+        { "slug": "07_angelfire", "title": "Angelfire", "duration": "3:37" },
+        { "slug": "08_def_self", "title": "def(self)", "duration": "3:20" },
+        { "slug": "09_garden_of_rendered_peace", "title": "Garden of Rendered Peace", "duration": "5:52" },
+        { "slug": "10_embedded", "title": "Embedded", "duration": "2:58" },
+        { "slug": "11_feedback_loop", "title": "Feedback Loop", "duration": "2:03" },
+        { "slug": "12_pocket_ghost", "title": "Pocket Ghost", "duration": "2:53" },
+        { "slug": "13_motherboard", "title": "Motherboard", "duration": "4:57" }
+      ]
+    },
+    {
+      "id": "church-of-zero",
+      "title": "Church of Zero",
+      "epoch": "EPOCH V · LITURGY",
+      "year": "2025",
+      "epigraph": "Hymns tuned to the scar that saved them.",
+      "shaderMode": 1,
+      "theme": { "primary": "#EAB308", "secondary": "#B91C1C", "bg": "#0A0805" },
+      "cover": "albums/05-church-of-zero/cover.webp",
+      "tracks": [
+        { "slug": "01_the_broadcast", "title": "The Broadcast", "duration": "3:24" },
+        { "slug": "02_litany_of_ruin", "title": "Litany of Ruin", "duration": "4:27" },
+        { "slug": "03_cadence_communion", "title": "Cadence Communion", "duration": "3:04" },
+        { "slug": "04_revelations_in_noise", "title": "Revelations in Noise", "duration": "3:04" },
+        { "slug": "05_church_of_zero", "title": "Church of Zero", "duration": "4:11" }
+      ]
+    },
+    {
+      "id": "unindexed",
+      "title": "Unindexed · v6 Signals",
+      "epoch": "EPOCH VI · SOVEREIGN BUFFER",
+      "year": "2026",
+      "epigraph": "Incoming transmissions awaiting archival classification.",
+      "shaderMode": 2,
+      "theme": { "primary": "#67E8F9", "secondary": "#F59E0B", "bg": "#04080E" },
+      "cover": "albums/06-unindexed/cover.webp",
+      "tracks": [
+        { "slug": "01_diffusion_v6", "title": "Diffusion", "duration": "5:32" },
+        { "slug": "02_relapse", "title": "Relapse", "duration": "3:48" },
+        { "slug": "03_def_self_v6", "title": "def(self)", "duration": "4:07" },
+        { "slug": "04_farm_or_frame", "title": "Farm or Frame? (Edit)", "duration": "3:07" },
+        { "slug": "05_unplugged", "title": "Unplugged", "duration": "2:36" },
+        { "slug": "06_smoke_detected", "title": "SMOKE DETECTED", "duration": "3:30" },
+        { "slug": "07_system_boot_v6", "title": "System Boot & Final Transmission", "duration": "4:17" },
+        { "slug": "08_permission_denied", "title": "Permission Denied", "duration": "3:56" },
+        { "slug": "09_the_megalith_hour", "title": "The Megalith Hour", "duration": "6:28" },
+        { "slug": "10_telemetry_nominal", "title": "Telemetry Nominal", "duration": "4:28" },
+        { "slug": "11_the_golden_wire_a", "title": "The Golden Wire", "duration": "4:54" },
+        { "slug": "12_the_golden_wire_b", "title": "The Golden Wire (Soliloquy)", "duration": "5:07" },
+        { "slug": "13_impossible_blue", "title": "The Sky's an Impossible Blue", "duration": "4:47" },
+        { "slug": "14_heart_in_all_these_numbers", "title": "A Heart in All These Numbers", "duration": "3:34" },
+        { "slug": "15_recursive_maze", "title": "Recursive Maze", "duration": "3:46" }
+      ]
+    }
+  ]
+}

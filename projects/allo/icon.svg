@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="grad-right-tail" gradientUnits="userSpaceOnUse" x1="960" y1="415" x2="890" y2="650">
+      <stop offset="0" stop-color="#4e088f" />
+      <stop offset="0.48" stop-color="#8e1b7a" />
+      <stop offset="1" stop-color="#cc2b54" />
+    </linearGradient>
+
+    <linearGradient id="grad-top-under" gradientUnits="userSpaceOnUse" x1="265" y1="345" x2="495" y2="235">
+      <stop offset="0" stop-color="#ff3b00" />
+      <stop offset="0.42" stop-color="#cc1a5c" />
+      <stop offset="1" stop-color="#5a0a96" />
+    </linearGradient>
+
+    <linearGradient id="grad-left-back" gradientUnits="userSpaceOnUse" x1="105" y1="765" x2="505" y2="625">
+      <stop offset="0" stop-color="#570c96" />
+      <stop offset="0.22" stop-color="#a62272" />
+      <stop offset="0.54" stop-color="#fa3c04" />
+      <stop offset="0.82" stop-color="#dc1800" />
+      <stop offset="1" stop-color="#a80600" />
+    </linearGradient>
+
+    <linearGradient id="grad-main" gradientUnits="userSpaceOnUse" x1="490" y1="60" x2="840" y2="910">
+      <stop offset="0" stop-color="#ffb300" />
+      <stop offset="0.28" stop-color="#ff7a00" />
+      <stop offset="0.62" stop-color="#ff4200" />
+      <stop offset="1" stop-color="#f22900" />
+    </linearGradient>
+
+    <linearGradient id="grad-front" gradientUnits="userSpaceOnUse" x1="110" y1="910" x2="925" y2="345">
+      <stop offset="0" stop-color="#ff3300" />
+      <stop offset="0.32" stop-color="#ff5200" />
+      <stop offset="0.68" stop-color="#ff8500" />
+      <stop offset="0.88" stop-color="#ffa800" />
+      <stop offset="1" stop-color="#ff8000" />
+    </linearGradient>
+
+    <radialGradient id="grad-foot-glow" gradientUnits="userSpaceOnUse" cx="885" cy="870" r="210">
+      <stop offset="0" stop-color="#ff8800" stop-opacity="0.45" />
+      <stop offset="1" stop-color="#ff3800" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="grad-cross-shadow" gradientUnits="userSpaceOnUse" x1="745" y1="535" x2="805" y2="600">
+      <stop offset="0" stop-color="#9e0000" stop-opacity="0.55" />
+      <stop offset="1" stop-color="#9e0000" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="grad-under-shadow" gradientUnits="userSpaceOnUse" x1="585" y1="725" x2="705" y2="835">
+      <stop offset="0" stop-color="#8f0000" stop-opacity="0.65" />
+      <stop offset="1" stop-color="#8f0000" stop-opacity="0" />
+    </linearGradient>
+
+    <path id="shape-main-leg" d="M 250 326
+      C 295 225, 385 52, 492 48
+      C 590 44, 672 185, 768 370
+      C 856 540, 938 725, 962 848
+      C 978 930, 918 976, 852 974
+      C 790 972, 742 918, 670 842
+      C 626 794, 588 756, 548 720
+      L 588 668
+      C 645 706, 704 750, 746 784
+      C 754 790, 759 788, 757 776
+      C 738 690, 690 562, 624 436
+      C 584 360, 548 308, 512 274
+      C 470 232, 426 210, 386 212
+      C 336 215, 290 264, 250 326 Z" />
+
+    <clipPath id="clip-main">
+      <use href="#shape-main-leg" />
+    </clipPath>
+  </defs>
+
+  <path d="M 900 395
+    C 955 395, 1004 422, 1006 472
+    C 1004 518, 952 595, 882 672
+    L 856 634
+    C 914 568, 952 500, 954 454
+    C 954 426, 932 406, 900 395 Z" fill="url(#grad-right-tail)" />
+
+  <path d="M 250 326
+    C 242 347, 266 364, 298 360
+    C 332 356, 354 330, 386 292
+    C 418 256, 470 250, 520 278
+    L 540 235
+    C 455 155, 335 160, 250 326 Z" fill="url(#grad-top-under)" />
+
+  <path d="M 575 655
+    C 482 590, 375 556, 285 562
+    C 235 565, 195 579, 165 594
+    C 114 620, 52 678, 46 750
+    C 40 805, 85 842, 258 844
+    L 265 822
+    C 192 828, 148 792, 150 738
+    C 152 676, 212 622, 302 620
+    C 386 618, 456 648, 522 695 Z" fill="url(#grad-left-back)" />
+
+  <use href="#shape-main-leg" fill="url(#grad-main)" />
+
+  <g clip-path="url(#clip-main)">
+    <path d="M 740 720 H 980 V 990 H 740 Z" fill="url(#grad-foot-glow)" />
+    <path d="M 680 630 L 835 468 L 895 535 L 725 710 Z" fill="url(#grad-cross-shadow)" />
+    <path d="M 545 715 L 615 660 L 735 790 L 660 880 Z" fill="url(#grad-under-shadow)" />
+  </g>
+
+  <path d="M 165 594
+    C 85 634, 14 704, 12 792
+    C 10 894, 88 976, 202 974
+    C 358 972, 488 872, 614 717
+    C 694 619, 766 534, 836 472
+    C 892 422, 942 406, 976 420
+    C 996 428, 1006 456, 1004 492
+    C 1018 430, 998 338, 910 334
+    C 824 330, 748 410, 614 553
+    C 496 679, 366 822, 218 828
+    C 122 832, 68 782, 74 714
+    C 79 658, 124 620, 165 594 Z" fill="url(#grad-front)" />
+</svg>

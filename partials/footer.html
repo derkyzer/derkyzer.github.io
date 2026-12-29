@@ -1,0 +1,40 @@
+<footer class="triple-footer">
+  <div class="footer-col footer-col-location">
+    <h3>
+      <span class="footer-pip" style="background: var(--cyan);"></span>
+      <span>LOCATION</span>
+    </h3>
+    <div class="footer-meta">
+      <p><strong>BASE</strong> <span>{{LOCATION_CITY}}</span></p>
+      <p><strong>REGION</strong> <span>{{LOCATION_REGION}}</span></p>
+      <p><strong>ZONE</strong> <span>US Central (CT)</span></p>
+      {{FOOTER_COORDS_ROW}}
+    </div>
+  </div>
+
+  <div class="footer-col footer-col-nav">
+    <h3>
+      <span class="footer-pip" style="background: var(--magenta);"></span>
+      <span>NAVIGATION</span>
+    </h3>
+    <nav class="footer-nav" aria-label="Footer navigation">
+      {{FOOTER_NAV}}
+    </nav>
+  </div>
+
+  <div class="footer-col footer-col-links">
+    <h3>
+      <span class="footer-pip" style="background: var(--yellow);"></span>
+      <span>LINKS</span>
+    </h3>
+    <nav class="footer-nav" aria-label="Links">
+      {{FOOTER_LINKS}}
+    </nav>
+  </div>
+
+  <p class="footer-tagline">{{TAGLINE}}</p>
+</footer>
+
+<div class="footer-bottom-text">
+  {{OWNER}} © {{YEAR}} · {{LOCATION_LABEL}}
+</div>

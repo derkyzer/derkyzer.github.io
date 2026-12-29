@@ -1,0 +1,2026 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="keywords" content="EDA, Logic, FSM, Verilog, Hardware" />
+  <title>LogicForge EDA — Logic Gate, FSM &amp; Verilog Planner</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            eda: {
+              bg: '#0b1120',
+              panel: '#0f172a',
+              card: '#1e293b',
+              border: '#334155',
+              accent: '#38bdf8',
+              high: '#10b981',
+              highGlow: '#34d399',
+              select: '#f59e0b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Custom scrollbar and SVG EDA interactions */
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b1120;
+      color: #e2e8f0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    /* SVG Canvas styling */
+    #canvas-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .node-group { cursor: move; }
+    .node-group.selected .node-outline {
+      stroke: #f59e0b !important;
+      stroke-width: 2.5px !important;
+      filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.45));
+    }
+
+    .pin-hit { cursor: crosshair; }
+    .pin-dot { transition: r 0.12s ease, fill 0.12s ease; }
+    .pin-hit:hover .pin-dot { r: 6.5; fill: #38bdf8; }
+
+    .anchor-dot {
+      opacity: 0;
+      transition: opacity 0.15s ease, r 0.12s ease;
+      cursor: crosshair;
+    }
+    .node-group:hover .anchor-dot,
+    .wire-mode .anchor-dot,
+    .node-group.selected .anchor-dot {
+      opacity: 0.9;
+    }
+    .anchor-dot:hover {
+      opacity: 1 !important;
+      r: 6.5;
+      fill: #38bdf8;
+    }
+
+    .wire-path {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.15s ease;
+    }
+    .wire-hit {
+      fill: none;
+      stroke: transparent;
+      stroke-width: 14px;
+      cursor: pointer;
+    }
+    .wire-high {
+      stroke: #10b981 !important;
+      filter: drop-shadow(0 0 5px rgba(16, 185, 129, 0.7));
+    }
+    .edge-selected .wire-path {
+      stroke: #f59e0b !important;
+      stroke-width: 3px !important;
+      filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.6));
+    }
+
+    /* Interactive Switch & LED glow */
+    .led-high {
+      fill: #10b981 !important;
+      filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.9));
+    }
+    .switch-high {
+      fill: #064e3b !important;
+      stroke: #10b981 !important;
+    }
+
+    /* Canvas Table embedded inside SVG foreignObject */
+    .canvas-table-wrapper {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .canvas-table-input {
+      background: transparent;
+      color: #e2e8f0;
+      width: 100%;
+      border: none;
+      outline: none;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      padding: 4px 6px;
+    }
+    .canvas-table-input:focus {
+      background: rgba(56, 189, 248, 0.15);
+      border-radius: 4px;
+    }
+    .canvas-table-header {
+      font-weight: 600;
+      color: #38bdf8;
+    }
+
+    /* Transparency checkerboard for PNG Export preview */
+    .checkerboard-bg {
+      background-color: #1e293b;
+      background-image:
+        linear-gradient(45deg, #334155 25%, transparent 25%),
+        linear-gradient(-45deg, #334155 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #334155 75%),
+        linear-gradient(-45deg, transparent 75%, #334155 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen bg-eda-bg text-slate-200 font-sans">
+
+  <!-- ==================== TOP TOOLBAR ==================== -->
+  <header class="h-12 bg-eda-panel border-b border-eda-border px-2 sm:px-3 flex items-center justify-between gap-2 z-30 shrink-0">
+    <!-- Left: Brand + Sidebar Toggle -->
+    <div class="flex items-center gap-2 min-w-0">
+      <button id="btn-toggle-left" title="Toggle Component Palette" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center shadow-md shadow-sky-500/20 shrink-0">
+          <svg class="w-4 h-4 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M4 7h6a5 5 0 0 1 0 10H4V7z"/><path d="M15 12h5"/><path d="M2 10h2"/><path d="M2 14h2"/>
+          </svg>
+        </div>
+        <div class="leading-tight hidden sm:block">
+          <div class="font-bold text-sm tracking-tight text-white">LogicForge <span class="text-sky-400 font-mono text-xs">EDA</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center: Mode Tools, Undo/Redo, Grid, Clock -->
+    <div class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto py-1">
+      <!-- Tool Switcher -->
+      <div class="flex items-center bg-slate-900/90 border border-slate-700/80 rounded-lg p-0.5">
+        <button data-tool="select" title="Select &amp; Move (V)" class="tool-btn px-2 py-1 rounded-md text-xs font-medium flex items-center gap-1 bg-sky-600 text-white">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/></svg>
+          <span class="hidden md:inline">Select</span>
+        </button>
+        <button data-tool="pan" title="Pan Canvas (H or Space+Drag)" class="tool-btn px-2 py-1 rounded-md text-xs font-medium flex items-center gap-1 text-slate-300 hover:text-white">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+          <span class="hidden md:inline">Pan</span>
+        </button>
+        <button data-tool="wire" title="Wire / Directed Arrow (W)" class="tool-btn px-2 py-1 rounded-md text-xs font-medium flex items-center gap-1 text-slate-300 hover:text-white">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          <span class="hidden md:inline">Wire</span>
+        </button>
+      </div>
+
+      <div class="h-5 w-px bg-slate-700/80 mx-0.5 hidden sm:block"></div>
+
+      <!-- Undo / Redo -->
+      <button id="btn-undo" title="Undo (Ctrl+Z)" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 disabled:opacity-35 transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+      </button>
+      <button id="btn-redo" title="Redo (Ctrl+Y)" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 disabled:opacity-35 transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+      </button>
+
+      <!-- Snap to Grid -->
+      <button id="btn-snap" title="Toggle Snap-to-Grid (20px)" class="px-2 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 bg-slate-800 border border-sky-500/50 text-sky-300 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span class="hidden lg:inline">Snap</span>
+      </button>
+
+      <!-- Snap All Utility -->
+      <button id="btn-snap-all" title="Snap All Nodes to 20px Grid" class="px-2 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 transition">
+        <svg class="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h4v4H4zM16 4h4v4h-4zM4 16h4v4H4zM16 16h4v4h-4z"/><path d="M12 2v20M2 12h20" stroke-dasharray="2 2"/></svg>
+        <span class="hidden xl:inline">Snap All</span>
+      </button>
+
+      <!-- Clock Run/Pause -->
+      <button id="btn-clock" title="Start/Stop Auto Clock Pulse (1 Hz)" class="px-2 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 transition">
+        <svg id="clock-icon" class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <span class="hidden lg:inline">CLK</span>
+      </button>
+    </div>
+
+    <!-- Right: Examples, Save/Load JSON, Export PNG, Clear, Right Drawer Toggle -->
+    <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+      <!-- Examples Dropdown -->
+      <div class="relative">
+        <select id="select-template" title="Load Example Template" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs rounded-lg px-2 py-1.5 outline-none focus:border-sky-500 cursor-pointer max-w-[120px] sm:max-w-[170px]">
+          <option value="">Examples...</option>
+          <option value="half_adder">Half Adder + Table</option>
+          <option value="traffic_fsm">Traffic Light FSM + Table</option>
+          <option value="dff_toggle">D Flip-Flop Divider</option>
+        </select>
+      </div>
+
+      <button id="btn-save-json" title="Save Canvas as JSON" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1 transition">
+        <svg class="w-3.5 h-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span class="hidden md:inline">Save</span>
+      </button>
+
+      <button id="btn-load-json" title="Load Canvas from JSON" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1 transition">
+        <svg class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span class="hidden md:inline">Load</span>
+      </button>
+      <input type="file" id="file-load-json" accept=".json,application/json" class="hidden" />
+
+      <button id="btn-export-png" title="Export Transparent PNG" class="px-2 py-1.5 rounded-lg bg-sky-600/90 hover:bg-sky-500 border border-sky-400/40 text-white text-xs font-medium flex items-center gap-1 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <span class="hidden md:inline">PNG</span>
+      </button>
+
+      <button id="btn-clear" title="Clear Canvas" class="p-1.5 rounded-lg hover:bg-rose-950/60 text-slate-400 hover:text-rose-400 transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/></svg>
+      </button>
+
+      <button id="btn-toggle-right" title="Toggle Inspector &amp; Verilog" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <div class="flex-1 flex min-h-0 relative overflow-hidden">
+
+    <!-- LEFT SIDEBAR: Component Palette -->
+    <aside id="left-sidebar" class="w-56 bg-eda-panel border-r border-eda-border flex flex-col shrink-0 z-20 transition-all duration-200 overflow-y-auto">
+      <div class="p-3 space-y-4">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Logic I/O</div>
+        <div class="grid grid-cols-2 gap-1.5" id="palette-io"></div>
+
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 pt-1">Logic Gates</div>
+        <div class="grid grid-cols-2 gap-1.5" id="palette-gates"></div>
+
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 pt-1">Flowchart / FSM</div>
+        <div class="grid grid-cols-2 gap-1.5" id="palette-fsm"></div>
+
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 pt-1">Data &amp; Notes</div>
+        <div class="grid grid-cols-2 gap-1.5" id="palette-data"></div>
+      </div>
+      <div class="mt-auto p-3 border-t border-slate-800 text-[11px] text-slate-400 space-y-1">
+        <div><span class="text-slate-200 font-mono">Click / Drag</span> to place</div>
+        <div><span class="text-slate-200 font-mono">Space+Drag</span> pan &bull; <span class="text-slate-200 font-mono">Wheel</span> zoom</div>
+        <div><span class="text-slate-200 font-mono">Del</span> delete &bull; <span class="text-slate-200 font-mono">Ctrl+D</span> clone</div>
+      </div>
+    </aside>
+
+    <!-- CENTER: Infinite Pan/Zoom SVG Canvas -->
+    <main id="canvas-container" class="flex-1 relative bg-eda-bg overflow-hidden min-w-0">
+      <svg id="canvas-svg" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- 20px minor & 100px major grid anchored strictly at (0, 0) -->
+          <pattern id="grid-minor" width="20" height="20" patternUnits="userSpaceOnUse">
+            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e293b" stroke-width="1" />
+          </pattern>
+          <pattern id="grid-major" width="100" height="100" patternUnits="userSpaceOnUse">
+            <rect width="100" height="100" fill="url(#grid-minor)" />
+            <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#334155" stroke-width="1.2" />
+          </pattern>
+          <marker id="arrow-default" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#94a3b8" />
+          </marker>
+          <marker id="arrow-selected" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#f59e0b" />
+          </marker>
+          <marker id="arrow-high" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#10b981" />
+          </marker>
+        </defs>
+        <g id="viewport">
+          <rect id="grid-bg" x="-10000" y="-10000" width="20000" height="20000" fill="url(#grid-major)" />
+          <g id="layer-edges"></g>
+          <g id="layer-nodes"></g>
+          <g id="layer-temp"></g>
+        </g>
+      </svg>
+
+      <!-- Floating Zoom Controls -->
+      <div class="absolute bottom-3 left-3 flex items-center gap-1 bg-eda-panel/90 backdrop-blur border border-eda-border rounded-xl p-1 shadow-lg">
+        <button id="btn-zoom-out" title="Zoom Out" class="w-7 h-7 rounded-lg hover:bg-slate-800 flex items-center justify-center text-slate-300 font-mono text-sm">-</button>
+        <span id="zoom-label" class="px-2 text-xs font-mono text-slate-300 min-w-[48px] text-center">100%</span>
+        <button id="btn-zoom-in" title="Zoom In" class="w-7 h-7 rounded-lg hover:bg-slate-800 flex items-center justify-center text-slate-300 font-mono text-sm">+</button>
+        <div class="w-px h-4 bg-slate-700 mx-0.5"></div>
+        <button id="btn-zoom-fit" title="Fit Content to View" class="px-2 h-7 rounded-lg hover:bg-slate-800 text-xs text-sky-400 font-medium">Fit</button>
+      </div>
+
+      <!-- Floating Coordinates & Mode Pill -->
+      <div id="status-pill" class="absolute bottom-3 right-3 hidden sm:flex items-center gap-2 bg-eda-panel/90 backdrop-blur border border-eda-border rounded-xl px-3 py-1.5 text-xs font-mono text-slate-400 shadow-lg">
+        <span id="status-mode" class="text-sky-400">SELECT</span>
+        <span>&bull;</span>
+        <span id="status-coords">0, 0</span>
+      </div>
+    </main>
+
+    <!-- RIGHT SIDEBAR: Properties, Truth Table, Verilog -->
+    <aside id="right-sidebar" class="w-80 bg-eda-panel border-l border-eda-border flex flex-col shrink-0 z-20 transition-all duration-200">
+      <div class="flex border-b border-eda-border bg-slate-900/50">
+        <button data-tab="props" class="right-tab flex-1 py-2.5 text-xs font-semibold text-sky-400 border-b-2 border-sky-400">Properties</button>
+        <button data-tab="truth" class="right-tab flex-1 py-2.5 text-xs font-semibold text-slate-400 hover:text-slate-200 border-b-2 border-transparent">Truth Table</button>
+        <button data-tab="verilog" class="right-tab flex-1 py-2.5 text-xs font-semibold text-slate-400 hover:text-slate-200 border-b-2 border-transparent">Verilog</button>
+      </div>
+
+      <!-- Properties Tab -->
+      <div id="tab-props" class="tab-panel flex-1 overflow-y-auto p-3 space-y-3 text-xs">
+        <div id="props-empty" class="text-slate-400 text-center py-8">
+          Select a gate, FSM shape, table, or wire to inspect and edit its properties.
+        </div>
+        <div id="props-content" class="hidden space-y-3"></div>
+      </div>
+
+      <!-- Truth Table Tab -->
+      <div id="tab-truth" class="tab-panel hidden flex-1 overflow-y-auto p-3 space-y-3 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-slate-300 font-medium">Combinational Truth Table</span>
+          <button id="btn-spawn-tt" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium transition">Place on Canvas</button>
+        </div>
+        <div id="tt-container" class="overflow-x-auto border border-slate-700/80 rounded-lg bg-slate-900/60 p-2 text-slate-400">
+          Add INPUT and OUTPUT nodes to compute a truth table.
+        </div>
+      </div>
+
+      <!-- Verilog Tab -->
+      <div id="tab-verilog" class="tab-panel hidden flex-1 flex flex-col min-h-0 p-3 space-y-2.5 text-xs">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-slate-400 mb-1">Module Name</label>
+            <input id="verilog-module" type="text" value="logicforge_top" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 font-mono outline-none focus:border-sky-500" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Mode</label>
+            <select id="verilog-mode" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none focus:border-sky-500">
+              <option value="auto">Auto Detect</option>
+              <option value="logic">Logic Circuit</option>
+              <option value="fsm">FSM / State Diagram</option>
+            </select>
+          </div>
+        </div>
+        <textarea id="verilog-output" readonly spellcheck="false" class="flex-1 w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 font-mono text-[11px] leading-relaxed text-emerald-300 resize-none outline-none"></textarea>
+        <div class="flex gap-2">
+          <button id="btn-copy-verilog" class="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium transition">Copy Verilog</button>
+          <button id="btn-dl-verilog" class="flex-1 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium transition">Download .v</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== TRANSPARENT PNG EXPORT MODAL ==================== -->
+  <div id="export-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="bg-eda-panel border border-eda-border rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-3.5 border-b border-eda-border flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-bold text-white">Export Transparent PNG</h2>
+          <p class="text-xs text-slate-400">Customize fill opacity, Logic-1 highlights, labels, and tables.</p>
+        </div>
+        <button id="btn-close-export" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">&times;</button>
+      </div>
+
+      <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-4 overflow-y-auto">
+        <!-- Options -->
+        <div class="space-y-3.5 text-xs">
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1.5">Shape Fill Mode</label>
+            <select id="exp-fill-mode" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-slate-200 outline-none focus:border-sky-500">
+              <option value="solid">Solid Fill (Opaque Shapes)</option>
+              <option value="semi" selected>Semi-Transparent Pass-Through</option>
+              <option value="outline">Outline Only (Fully Transparent Fill)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1.5">Color Scheme</label>
+            <select id="exp-theme" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-slate-200 outline-none focus:border-sky-500">
+              <option value="dark">Dark UI Colors (For Dark Slides/Docs)</option>
+              <option value="light">Light Print Ink (For White Paper/Docs)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1.5">Resolution Scale</label>
+            <select id="exp-scale" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-slate-200 outline-none focus:border-sky-500">
+              <option value="1">1x (Standard)</option>
+              <option value="2" selected>2x (Retina / Crisp)</option>
+              <option value="3">3x (Print / Ultra HD)</option>
+            </select>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input id="exp-highlight-high" type="checkbox" checked class="rounded border-slate-600 bg-slate-900 text-sky-500 focus:ring-0" />
+              <span class="text-slate-200">Highlight Logical 1 Paths (Green Glow)</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input id="exp-include-labels" type="checkbox" checked class="rounded border-slate-600 bg-slate-900 text-sky-500 focus:ring-0" />
+              <span class="text-slate-200">Include Component &amp; Wire Labels</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input id="exp-include-tables" type="checkbox" checked class="rounded border-slate-600 bg-slate-900 text-sky-500 focus:ring-0" />
+              <span class="text-slate-200">Include Canvas Tables</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Live Checkerboard Preview -->
+        <div class="flex flex-col">
+          <div class="text-xs font-semibold text-slate-300 mb-1.5 flex justify-between">
+            <span>Live Transparency Preview</span>
+            <span id="exp-dims" class="font-mono text-slate-400">0 &times; 0 px</span>
+          </div>
+          <div class="flex-1 min-h-[200px] rounded-xl border border-slate-700 checkerboard-bg flex items-center justify-center p-2 overflow-hidden">
+            <canvas id="export-preview-canvas" class="max-w-full max-h-[240px] object-contain"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 border-t border-eda-border flex justify-end gap-2 bg-slate-900/50">
+        <button id="btn-cancel-export" class="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300">Cancel</button>
+        <button id="btn-do-export" class="px-4 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white shadow-md shadow-sky-500/20">Download PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRM MODAL & TOAST ==================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="bg-eda-panel border border-eda-border rounded-2xl p-5 max-w-sm w-full shadow-2xl space-y-4">
+      <div class="text-sm font-bold text-white" id="confirm-title">Confirm Action</div>
+      <div class="text-xs text-slate-300" id="confirm-msg">Are you sure?</div>
+      <div class="flex justify-end gap-2">
+        <button id="confirm-cancel" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">Cancel</button>
+        <button id="confirm-ok" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-14 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-800 border border-sky-500/40 text-xs font-medium text-white shadow-xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+  (() => {
+    'use strict';
+
+    // ==================== CONSTANTS & SYMBOL SPECS ====================
+    // Every symbol width, height, and pin/anchor offset is an exact multiple of 20px!
+    const GRID = 20;
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const snap = v => Math.round(v / GRID) * GRID;
+    const uid = (p = 'n') => p + '_' + Math.random().toString(36).slice(2, 8);
+    const escapeHtml = s => String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+    const SPECS = {
+      // Logic I/O
+      INPUT:  { cat: 'io', name: 'Switch', w: 60, h: 40, logic: true, pins: [{ id: 'out', dir: 'out', x: 60, y: 20 }] },
+      CLOCK:  { cat: 'io', name: 'Clock',  w: 60, h: 40, logic: true, pins: [{ id: 'out', dir: 'out', x: 60, y: 20 }] },
+      OUTPUT: { cat: 'io', name: 'LED',    w: 60, h: 40, logic: true, pins: [{ id: 'in',  dir: 'in',  x: 0,  y: 20 }] },
+
+      // Logic Gates
+      AND:  { cat: 'gates', name: 'AND',  w: 80, h: 80, logic: true, pins: [{ id: 'a', dir: 'in', x: 0, y: 20 }, { id: 'b', dir: 'in', x: 0, y: 60 }, { id: 'y', dir: 'out', x: 80, y: 40 }] },
+      OR:   { cat: 'gates', name: 'OR',   w: 80, h: 80, logic: true, pins: [{ id: 'a', dir: 'in', x: 0, y: 20 }, { id: 'b', dir: 'in', x: 0, y: 60 }, { id: 'y', dir: 'out', x: 80, y: 40 }] },
+      NOT:  { cat: 'gates', name: 'NOT',  w: 80, h: 40, logic: true, pins: [{ id: 'a', dir: 'in', x: 0, y: 20 }, { id: 'y', dir: 'out', x: 80, y: 20 }] },
+      NAND: { cat: 'gates', name: 'NAND', w: 80, h: 80, logic: true, pins: [{ id: 'a', dir: 'in', x: 0, y: 20 }, { id: 'b', dir: 'in', x: 0, y: 60 }, { id: 'y', dir: 'out', x: 80, y: 40 }] },
+      NOR:  { cat: 'gates', name: 'NOR',  w: 80, h: 80, logic: true, pins: [{ id: 'a', dir: 'in', x: 0, y: 20 }, { id: 'b', dir: 'in', x: 0, y: 60 }, { id: 'y', dir: 'out', x: 80, y: 40 }] },
+      XOR:  { cat: 'gates', name: 'XOR',  w: 80, h: 80, logic: true, pins: [{ id: 'a', dir: 'in', x: 0, y: 20 }, { id: 'b', dir: 'in', x: 0, y: 60 }, { id: 'y', dir: 'out', x: 80, y: 40 }] },
+      XNOR: { cat: 'gates', name: 'XNOR', w: 80, h: 80, logic: true, pins: [{ id: 'a', dir: 'in', x: 0, y: 20 }, { id: 'b', dir: 'in', x: 0, y: 60 }, { id: 'y', dir: 'out', x: 80, y: 40 }] },
+      BUF:  { cat: 'gates', name: 'BUF',  w: 80, h: 40, logic: true, pins: [{ id: 'a', dir: 'in', x: 0, y: 20 }, { id: 'y', dir: 'out', x: 80, y: 20 }] },
+      DFF:  { cat: 'gates', name: 'D-FF', w: 80, h: 80, logic: true, pins: [{ id: 'd', dir: 'in', x: 0, y: 20, lbl: 'D' }, { id: 'clk', dir: 'in', x: 0, y: 60, lbl: 'CLK' }, { id: 'q', dir: 'out', x: 80, y: 20, lbl: 'Q' }, { id: 'qn', dir: 'out', x: 80, y: 60, lbl: 'Q̄' }] },
+
+      // Flowchart & FSM Shapes (cardinal anchors on exact 20px intersections)
+      STATE:      { cat: 'fsm', name: 'State',      w: 80,  h: 80, fsm: true, anchors: [{ id: 'n', x: 40, y: 0 }, { id: 'e', x: 80, y: 40 }, { id: 's', x: 40, y: 80 }, { id: 'w', x: 0, y: 40 }] },
+      PROCESS:    { cat: 'fsm', name: 'Process',    w: 120, h: 80, fsm: true, anchors: [{ id: 'n', x: 60, y: 0 }, { id: 'e', x: 120, y: 40 }, { id: 's', x: 60, y: 80 }, { id: 'w', x: 0, y: 40 }] },
+      DECISION:   { cat: 'fsm', name: 'Decision',   w: 120, h: 80, fsm: true, anchors: [{ id: 'n', x: 60, y: 0 }, { id: 'e', x: 120, y: 40 }, { id: 's', x: 60, y: 80 }, { id: 'w', x: 0, y: 40 }] },
+      TERMINATOR: { cat: 'fsm', name: 'Start/End',  w: 120, h: 40, fsm: true, anchors: [{ id: 'n', x: 60, y: 0 }, { id: 'e', x: 120, y: 20 }, { id: 's', x: 60, y: 40 }, { id: 'w', x: 0, y: 20 }] },
+      IO_BOX:     { cat: 'fsm', name: 'Data I/O',   w: 120, h: 80, fsm: true, anchors: [{ id: 'n', x: 60, y: 0 }, { id: 'e', x: 120, y: 40 }, { id: 's', x: 60, y: 80 }, { id: 'w', x: 0, y: 40 }] },
+
+      // Data & Notes
+      TABLE: { cat: 'data', name: 'Table', w: 220, h: 140, data: true },
+      TEXT:  { cat: 'data', name: 'Note',  w: 120, h: 40,  data: true }
+    };
+
+    // ==================== APPLICATION STATE ====================
+    const state = {
+      nodes: [],
+      edges: [],
+      selectedNodes: new Set(),
+      selectedEdge: null,
+      tool: 'select',
+      snapToGrid: true,
+      clockRunning: false,
+      clockTimer: null,
+      view: { x: 80, y: 60, zoom: 1 },
+      history: [],
+      future: [],
+      simValues: {},   // "nodeId:pinId" -> 0 | 1
+      prevClk: {}      // nodeId -> 0 | 1 for DFF rising-edge detect
+    };
+
+    // DOM references
+    const $ = id => document.getElementById(id);
+    const svg = $('canvas-svg');
+    const viewportG = $('viewport');
+    const gridBg = $('grid-bg');
+    const layerEdges = $('layer-edges');
+    const layerNodes = $('layer-nodes');
+    const layerTemp = $('layer-temp');
+
+    // ==================== UTILITIES ====================
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add('opacity-0'), 2200);
+    }
+
+    function openConfirm(title, msg, onOk) {
+      $('confirm-title').textContent = title;
+      $('confirm-msg').textContent = msg;
+      const m = $('confirm-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      const cleanup = () => { m.classList.add('hidden'); m.classList.remove('flex'); };
+      $('confirm-cancel').onclick = cleanup;
+      $('confirm-ok').onclick = () => { cleanup(); onOk(); };
+    }
+
+    function el(tag, attrs = {}, text = null) {
+      const node = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      if (text !== null) node.textContent = text;
+      return node;
+    }
+
+    function screenToWorld(clientX, clientY) {
+      const rect = svg.getBoundingClientRect();
+      return {
+        x: (clientX - rect.left - state.view.x) / state.view.zoom,
+        y: (clientY - rect.top - state.view.y) / state.view.zoom
+      };
+    }
+
+    function getNode(id) { return state.nodes.find(n => n.id === id); }
+
+    function getPortPos(node, portId) {
+      const spec = SPECS[node.type];
+      const list = spec.pins || spec.anchors || [];
+      const p = list.find(i => i.id === portId) || list[0];
+      return p ? { x: node.x + p.x, y: node.y + p.y } : { x: node.x + spec.w / 2, y: node.y + spec.h / 2 };
+    }
+
+    function getTableDims(node) {
+      const cols = Math.max(1, (node.table?.headers || []).length);
+      const rows = (node.table?.rows || []).length;
+      return {
+        w: snap(Math.max(160, cols * 64 + 16)),
+        h: snap(Math.max(100, 34 + 30 + rows * 28 + 12))
+      };
+    }
+
+    // ==================== HISTORY (UNDO / REDO) ====================
+    function snapshot() {
+      return JSON.stringify({ nodes: state.nodes, edges: state.edges });
+    }
+    function pushHistory() {
+      state.history.push(snapshot());
+      if (state.history.length > 60) state.history.shift();
+      state.future = [];
+      updateUndoButtons();
+    }
+    function undo() {
+      if (!state.history.length) return;
+      state.future.push(snapshot());
+      const prev = JSON.parse(state.history.pop());
+      state.nodes = prev.nodes;
+      state.edges = prev.edges;
+      state.selectedNodes.clear();
+      state.selectedEdge = null;
+      updateUndoButtons();
+      simulateAndRender();
+    }
+    function redo() {
+      if (!state.future.length) return;
+      state.history.push(snapshot());
+      const next = JSON.parse(state.future.pop());
+      state.nodes = next.nodes;
+      state.edges = next.edges;
+      state.selectedNodes.clear();
+      state.selectedEdge = null;
+      updateUndoButtons();
+      simulateAndRender();
+    }
+    function updateUndoButtons() {
+      $('btn-undo').disabled = state.history.length === 0;
+      $('btn-redo').disabled = state.future.length === 0;
+    }
+
+    // ==================== SYMBOL GEOMETRY GENERATOR ====================
+    // Shared between live SVG canvas AND transparent PNG export!
+    function buildSymbolShapes(node, opts = {}) {
+      const { fill = '#1e293b', stroke = '#94a3b8', textColor = '#e2e8f0', highColor = '#10b981', highlightHigh = true, includeLabels = true } = opts;
+      const spec = SPECS[node.type];
+      const g = el('g');
+      const isHigh = highlightHigh && (
+        (node.type === 'INPUT' || node.type === 'CLOCK') ? !!node.value :
+        node.type === 'OUTPUT' ? !!state.simValues[node.id + ':in'] : false
+      );
+
+      const sStroke = isHigh ? highColor : stroke;
+      const bodyAttrs = { fill, stroke: sStroke, 'stroke-width': 2, class: 'node-outline' };
+
+      switch (node.type) {
+        case 'INPUT':
+        case 'CLOCK': {
+          const boxFill = isHigh && fill !== 'none' ? (opts.theme === 'light' ? '#d1fae5' : '#064e3b') : fill;
+          g.appendChild(el('rect', { x: 0, y: 0, width: 40, height: 40, rx: 6, ...bodyAttrs, fill: boxFill }));
+          g.appendChild(el('line', { x1: 40, y1: 20, x2: 60, y2: 20, stroke: sStroke, 'stroke-width': 2 }));
+          if (node.type === 'INPUT') {
+            g.appendChild(el('text', { x: 20, y: 25, 'text-anchor': 'middle', fill: isHigh ? highColor : textColor, 'font-family': 'JetBrains Mono, monospace', 'font-size': 15, 'font-weight': 700 }, node.value ? '1' : '0'));
+          } else {
+            g.appendChild(el('path', { d: 'M 8 26 L 14 26 L 14 14 L 22 14 L 22 26 L 28 26 L 28 14 L 32 14', fill: 'none', stroke: isHigh ? highColor : textColor, 'stroke-width': 2 }));
+          }
+          break;
+        }
+        case 'OUTPUT': {
+          const ledFill = isHigh ? highColor : fill;
+          g.appendChild(el('line', { x1: 0, y1: 20, x2: 20, y2: 20, stroke: sStroke, 'stroke-width': 2 }));
+          g.appendChild(el('circle', { cx: 40, cy: 20, r: 18, ...bodyAttrs, fill: ledFill, class: 'node-outline' + (isHigh ? ' led-high' : '') }));
+          g.appendChild(el('text', { x: 40, y: 25, 'text-anchor': 'middle', fill: isHigh ? '#022c22' : textColor, 'font-family': 'JetBrains Mono, monospace', 'font-size': 14, 'font-weight': 700 }, isHigh ? '1' : '0'));
+          break;
+        }
+        case 'AND':
+        case 'NAND': {
+          g.appendChild(el('line', { x1: 0, y1: 20, x2: 16, y2: 20, stroke, 'stroke-width': 2 }));
+          g.appendChild(el('line', { x1: 0, y1: 60, x2: 16, y2: 60, stroke, 'stroke-width': 2 }));
+          g.appendChild(el('path', { d: 'M 16 10 L 40 10 A 26 30 0 0 1 40 70 L 16 70 Z', ...bodyAttrs }));
+          if (node.type === 'NAND') {
+            g.appendChild(el('circle', { cx: 71, cy: 40, r: 5, fill, stroke, 'stroke-width': 2 }));
+            g.appendChild(el('line', { x1: 76, y1: 40, x2: 80, y2: 40, stroke, 'stroke-width': 2 }));
+          } else {
+            g.appendChild(el('line', { x1: 66, y1: 40, x2: 80, y2: 40, stroke, 'stroke-width': 2 }));
+          }
+          break;
+        }
+        case 'OR':
+        case 'NOR':
+        case 'XOR':
+        case 'XNOR': {
+          const isX = node.type === 'XOR' || node.type === 'XNOR';
+          const isN = node.type === 'NOR' || node.type === 'XNOR';
+          g.appendChild(el('line', { x1: 0, y1: 20, x2: 20, y2: 20, stroke, 'stroke-width': 2 }));
+          g.appendChild(el('line', { x1: 0, y1: 60, x2: 20, y2: 60, stroke, 'stroke-width': 2 }));
+          if (isX) {
+            g.appendChild(el('path', { d: 'M 11 10 Q 21 40 11 70', fill: 'none', stroke, 'stroke-width': 2 }));
+          }
+          g.appendChild(el('path', { d: 'M 18 10 Q 28 40 18 70 L 36 70 Q 56 70 66 40 Q 56 10 36 10 Z', ...bodyAttrs }));
+          if (isN) {
+            g.appendChild(el('circle', { cx: 71, cy: 40, r: 5, fill, stroke, 'stroke-width': 2 }));
+            g.appendChild(el('line', { x1: 76, y1: 40, x2: 80, y2: 40, stroke, 'stroke-width': 2 }));
+          } else {
+            g.appendChild(el('line', { x1: 66, y1: 40, x2: 80, y2: 40, stroke, 'stroke-width': 2 }));
+          }
+          break;
+        }
+        case 'NOT':
+        case 'BUF': {
+          g.appendChild(el('line', { x1: 0, y1: 20, x2: 18, y2: 20, stroke, 'stroke-width': 2 }));
+          g.appendChild(el('polygon', { points: '18,4 60,20 18,36', ...bodyAttrs }));
+          if (node.type === 'NOT') {
+            g.appendChild(el('circle', { cx: 66, cy: 20, r: 5, fill, stroke, 'stroke-width': 2 }));
+            g.appendChild(el('line', { x1: 71, y1: 20, x2: 80, y2: 20, stroke, 'stroke-width': 2 }));
+          } else {
+            g.appendChild(el('line', { x1: 60, y1: 20, x2: 80, y2: 20, stroke, 'stroke-width': 2 }));
+          }
+          break;
+        }
+        case 'DFF': {
+          g.appendChild(el('rect', { x: 10, y: 4, width: 60, height: 72, rx: 4, ...bodyAttrs }));
+          g.appendChild(el('line', { x1: 0, y1: 20, x2: 10, y2: 20, stroke, 'stroke-width': 2 }));
+          g.appendChild(el('line', { x1: 0, y1: 60, x2: 10, y2: 60, stroke, 'stroke-width': 2 }));
+          g.appendChild(el('line', { x1: 70, y1: 20, x2: 80, y2: 20, stroke, 'stroke-width': 2 }));
+          g.appendChild(el('line', { x1: 70, y1: 60, x2: 80, y2: 60, stroke, 'stroke-width': 2 }));
+          g.appendChild(el('polyline', { points: '10,54 18,60 10,66', fill: 'none', stroke, 'stroke-width': 1.8 }));
+          g.appendChild(el('text', { x: 16, y: 24, fill: textColor, 'font-family': 'JetBrains Mono, monospace', 'font-size': 11 }, 'D'));
+          g.appendChild(el('text', { x: 56, y: 24, fill: textColor, 'font-family': 'JetBrains Mono, monospace', 'font-size': 11 }, 'Q'));
+          g.appendChild(el('text', { x: 53, y: 64, fill: textColor, 'font-family': 'JetBrains Mono, monospace', 'font-size': 11 }, 'Q̄'));
+          break;
+        }
+        case 'STATE': {
+          g.appendChild(el('circle', { cx: 40, cy: 40, r: 38, ...bodyAttrs }));
+          if (includeLabels) {
+            g.appendChild(el('text', { x: 40, y: 44, 'text-anchor': 'middle', fill: textColor, 'font-family': 'Inter, sans-serif', 'font-size': 12, 'font-weight': 600 }, node.label || 'S0'));
+          }
+          break;
+        }
+        case 'PROCESS': {
+          g.appendChild(el('rect', { x: 2, y: 2, width: 116, height: 76, rx: 6, ...bodyAttrs }));
+          if (includeLabels) {
+            g.appendChild(el('text', { x: 60, y: 44, 'text-anchor': 'middle', fill: textColor, 'font-family': 'Inter, sans-serif', 'font-size': 12, 'font-weight': 600 }, node.label || 'Process'));
+          }
+          break;
+        }
+        case 'DECISION': {
+          g.appendChild(el('polygon', { points: '60,2 118,40 60,78 2,40', ...bodyAttrs }));
+          if (includeLabels) {
+            g.appendChild(el('text', { x: 60, y: 44, 'text-anchor': 'middle', fill: textColor, 'font-family': 'Inter, sans-serif', 'font-size': 11, 'font-weight': 600 }, node.label || 'Cond?'));
+          }
+          break;
+        }
+        case 'TERMINATOR': {
+          g.appendChild(el('rect', { x: 2, y: 2, width: 116, height: 36, rx: 18, ...bodyAttrs }));
+          if (includeLabels) {
+            g.appendChild(el('text', { x: 60, y: 24, 'text-anchor': 'middle', fill: textColor, 'font-family': 'Inter, sans-serif', 'font-size': 12, 'font-weight': 600 }, node.label || 'Start'));
+          }
+          break;
+        }
+        case 'IO_BOX': {
+          g.appendChild(el('polygon', { points: '18,2 118,2 102,78 2,78', ...bodyAttrs }));
+          if (includeLabels) {
+            g.appendChild(el('text', { x: 60, y: 44, 'text-anchor': 'middle', fill: textColor, 'font-family': 'Inter, sans-serif', 'font-size': 12, 'font-weight': 600 }, node.label || 'I/O'));
+          }
+          break;
+        }
+        case 'TEXT': {
+          g.appendChild(el('rect', { x: 0, y: 0, width: 120, height: 40, rx: 6, fill: 'transparent', stroke: 'transparent', class: 'node-outline' }));
+          if (includeLabels) {
+            g.appendChild(el('text', { x: 60, y: 25, 'text-anchor': 'middle', fill: textColor, 'font-family': 'Inter, sans-serif', 'font-size': 13, 'font-weight': 600 }, node.label || 'Label'));
+          }
+          break;
+        }
+      }
+
+      // External label below logic gates & I/O
+      if (includeLabels && spec.logic && node.label) {
+        g.appendChild(el('text', {
+          x: spec.w / 2, y: spec.h + 14,
+          'text-anchor': 'middle', fill: textColor,
+          'font-family': 'JetBrains Mono, monospace', 'font-size': 11, 'font-weight': 500
+        }, node.label));
+      }
+      return g;
+    }
+
+    // ==================== WIRE / EDGE PATH ROUTING ====================
+    function computeEdgePath(edge) {
+      const n1 = getNode(edge.from), n2 = getNode(edge.to);
+      if (!n1 || !n2) return { d: '', lx: 0, ly: 0 };
+      const s1 = SPECS[n1.type], s2 = SPECS[n2.type];
+
+      // Self-loop for FSM states
+      if (edge.from === edge.to) {
+        const cx = n1.x + s1.w / 2, ty = n1.y;
+        return {
+          d: `M ${cx - 16} ${ty} C ${cx - 40} ${ty - 55}, ${cx + 40} ${ty - 55}, ${cx + 16} ${ty}`,
+          lx: cx, ly: ty - 46
+        };
+      }
+
+      const p1 = getPortPos(n1, edge.fromPort);
+      const p2 = getPortPos(n2, edge.toPort);
+
+      // Logic wires: strict 20px orthogonal routing
+      if (s1.logic && s2.logic) {
+        if (p2.x >= p1.x + GRID) {
+          const mx = snap((p1.x + p2.x) / 2);
+          return {
+            d: `M ${p1.x} ${p1.y} L ${mx} ${p1.y} L ${mx} ${p2.y} L ${p2.x} ${p2.y}`,
+            lx: mx, ly: (p1.y + p2.y) / 2 - 8
+          };
+        } else {
+          // Loopback route around nodes on 20px grid
+          const xOut = p1.x + GRID;
+          const xIn = p2.x - GRID;
+          const midY = snap((p1.y + p2.y) / 2) + (Math.abs(p1.y - p2.y) < 40 ? 60 : 0);
+          return {
+            d: `M ${p1.x} ${p1.y} L ${xOut} ${p1.y} L ${xOut} ${midY} L ${xIn} ${midY} L ${xIn} ${p2.y} L ${p2.x} ${p2.y}`,
+            lx: (xOut + xIn) / 2, ly: midY - 8
+          };
+        }
+      }
+
+      // FSM / Flowchart directed arrows: smooth quadratic curve
+      const dx = p2.x - p1.x, dy = p2.y - p1.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      // Slight curve offset if there's a reverse edge between the same pair
+      const hasReverse = state.edges.some(e => e.from === edge.to && e.to === edge.from);
+      const bend = hasReverse ? 28 : 0;
+      const nx = -dy / dist, ny = dx / dist;
+      const cx = (p1.x + p2.x) / 2 + nx * bend;
+      const cy = (p1.y + p2.y) / 2 + ny * bend;
+      return {
+        d: bend ? `M ${p1.x} ${p1.y} Q ${cx} ${cy} ${p2.x} ${p2.y}` : `M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}`,
+        lx: cx, ly: cy - 8
+      };
+    }
+
+    // ==================== LOGIC SIMULATION ENGINE ====================
+    function simulateCircuit(overrideInputs = null) {
+      const vals = {};
+      // Seed inputs, clocks, and DFF stored Q
+      for (const n of state.nodes) {
+        if (n.type === 'INPUT') {
+          const v = overrideInputs && (n.id in overrideInputs) ? overrideInputs[n.id] : (n.value ? 1 : 0);
+          vals[n.id + ':out'] = v;
+        } else if (n.type === 'CLOCK') {
+          vals[n.id + ':out'] = n.value ? 1 : 0;
+        } else if (n.type === 'DFF') {
+          const q = n.q ? 1 : 0;
+          vals[n.id + ':q'] = q;
+          vals[n.id + ':qn'] = q ? 0 : 1;
+        }
+      }
+
+      // Propagate combinational logic (fixed-point iteration)
+      for (let iter = 0; iter < 16; iter++) {
+        let changed = false;
+        // Transfer along logic wires
+        for (const e of state.edges) {
+          const src = vals[e.from + ':' + e.fromPort];
+          if (src !== undefined) {
+            const key = e.to + ':' + e.toPort;
+            if (vals[key] !== src) { vals[key] = src; changed = true; }
+          }
+        }
+        // Evaluate gates
+        for (const n of state.nodes) {
+          if (!SPECS[n.type]?.logic) continue;
+          const a = vals[n.id + ':a'] || 0;
+          const b = vals[n.id + ':b'] || 0;
+          let y;
+          if (n.type === 'AND')  y = a & b;
+          else if (n.type === 'OR')   y = a | b;
+          else if (n.type === 'NOT')  y = a ? 0 : 1;
+          else if (n.type === 'BUF')  y = a;
+          else if (n.type === 'NAND') y = (a & b) ? 0 : 1;
+          else if (n.type === 'NOR')  y = (a | b) ? 0 : 1;
+          else if (n.type === 'XOR')  y = a ^ b;
+          else if (n.type === 'XNOR') y = (a ^ b) ? 0 : 1;
+          if (y !== undefined && vals[n.id + ':y'] !== y) {
+            vals[n.id + ':y'] = y;
+            changed = true;
+          }
+        }
+        if (!changed) break;
+      }
+
+      // Rising-edge trigger for DFFs (only during live sim, not truth table override)
+      if (!overrideInputs) {
+        let dffChanged = false;
+        for (const n of state.nodes) {
+          if (n.type !== 'DFF') continue;
+          const clk = vals[n.id + ':clk'] || 0;
+          const prev = state.prevClk[n.id] || 0;
+          if (clk === 1 && prev === 0) {
+            const d = vals[n.id + ':d'] || 0;
+            if (n.q !== d) { n.q = d; dffChanged = true; }
+          }
+          state.prevClk[n.id] = clk;
+        }
+        state.simValues = vals;
+        if (dffChanged) simulateCircuit();
+      }
+      return vals;
+    }
+
+    // ==================== RENDER CANVAS ====================
+    function updateViewportTransform() {
+      viewportG.setAttribute('transform', `translate(${state.view.x}, ${state.view.y}) scale(${state.view.zoom})`);
+      $('zoom-label').textContent = Math.round(state.view.zoom * 100) + '%';
+      // Keep infinite grid rect covering current screen bounds, aligned to 100px multiples
+      const rect = svg.getBoundingClientRect();
+      const x0 = Math.floor((-state.view.x / state.view.zoom) / 100) * 100 - 200;
+      const y0 = Math.floor((-state.view.y / state.view.zoom) / 100) * 100 - 200;
+      const w = Math.ceil((rect.width / state.view.zoom) / 100) * 100 + 600;
+      const h = Math.ceil((rect.height / state.view.zoom) / 100) * 100 + 600;
+      gridBg.setAttribute('x', x0);
+      gridBg.setAttribute('y', y0);
+      gridBg.setAttribute('width', w);
+      gridBg.setAttribute('height', h);
+    }
+
+    function renderEdges() {
+      layerEdges.innerHTML = '';
+      for (const edge of state.edges) {
+        const n1 = getNode(edge.from), n2 = getNode(edge.to);
+        if (!n1 || !n2) continue;
+        const isLogic = SPECS[n1.type].logic && SPECS[n2.type].logic;
+        const isHigh = isLogic && state.simValues[edge.from + ':' + edge.fromPort] === 1;
+        const isSel = state.selectedEdge === edge.id;
+        const { d, lx, ly } = computeEdgePath(edge);
+
+        const g = el('g', { class: isSel ? 'edge-selected' : '', 'data-edge-id': edge.id });
+        const strokeCol = isSel ? '#f59e0b' : (isHigh ? '#10b981' : '#94a3b8');
+        const path = el('path', {
+          d, stroke: strokeCol, 'stroke-width': isHigh ? 2.5 : 2,
+          class: 'wire-path' + (isHigh ? ' wire-high' : '')
+        });
+        if (!isLogic) {
+          path.setAttribute('marker-end', `url(#arrow-${isSel ? 'selected' : isHigh ? 'high' : 'default'})`);
+        }
+        const hit = el('path', { d, class: 'wire-hit' });
+        hit.addEventListener('pointerdown', ev => {
+          ev.stopPropagation();
+          state.selectedNodes.clear();
+          state.selectedEdge = edge.id;
+          renderAll();
+        });
+        g.appendChild(path);
+        g.appendChild(hit);
+
+        if (edge.label) {
+          const pad = edge.label.length * 6.5 + 12;
+          g.appendChild(el('rect', { x: lx - pad / 2, y: ly - 10, width: pad, height: 18, rx: 4, fill: '#0f172a', stroke: '#334155', 'stroke-width': 1 }));
+          g.appendChild(el('text', { x: lx, y: ly + 3, 'text-anchor': 'middle', fill: '#e2e8f0', 'font-family': 'JetBrains Mono, monospace', 'font-size': 10 }, edge.label));
+        }
+        layerEdges.appendChild(g);
+      }
+    }
+
+    function renderTableNode(g, node) {
+      const { w, h } = getTableDims(node);
+      const fo = el('foreignObject', { x: 0, y: 0, width: w, height: h });
+      const div = document.createElement('div');
+      div.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+      div.className = 'canvas-table-wrapper w-full h-full bg-slate-900/95 border border-slate-600 rounded-lg overflow-hidden flex flex-col shadow-lg';
+
+      // Drag handle header
+      const bar = document.createElement('div');
+      bar.className = 'px-2 py-1 bg-slate-800 border-b border-slate-700 flex items-center justify-between text-[11px] font-semibold text-sky-400 cursor-move';
+      bar.innerHTML = `<span class="truncate">${escapeHtml(node.label || 'Table')}</span><span class="text-[10px] text-slate-400 font-mono">${node.table.rows.length}&times;${node.table.headers.length}</span>`;
+      div.appendChild(bar);
+
+      const tblWrap = document.createElement('div');
+      tblWrap.className = 'flex-1 overflow-auto p-1';
+      const tbl = document.createElement('table');
+      tbl.className = 'w-full border-collapse text-xs';
+
+      // Headers
+      const thead = document.createElement('thead');
+      const htr = document.createElement('tr');
+      node.table.headers.forEach((hText, cIdx) => {
+        const th = document.createElement('th');
+        th.className = 'border border-slate-700 bg-slate-800/70 p-0';
+        const inp = document.createElement('input');
+        inp.value = hText;
+        inp.className = 'canvas-table-input canvas-table-header';
+        inp.addEventListener('pointerdown', e => e.stopPropagation());
+        inp.addEventListener('change', () => { pushHistory(); node.table.headers[cIdx] = inp.value; });
+        th.appendChild(inp);
+        htr.appendChild(th);
+      });
+      thead.appendChild(htr);
+      tbl.appendChild(thead);
+
+      // Rows
+      const tbody = document.createElement('tbody');
+      node.table.rows.forEach((row, rIdx) => {
+        const tr = document.createElement('tr');
+        row.forEach((cell, cIdx) => {
+          const td = document.createElement('td');
+          td.className = 'border border-slate-700/80 p-0';
+          const inp = document.createElement('input');
+          inp.value = cell;
+          inp.className = 'canvas-table-input';
+          inp.addEventListener('pointerdown', e => e.stopPropagation());
+          inp.addEventListener('change', () => { pushHistory(); node.table.rows[rIdx][cIdx] = inp.value; });
+          td.appendChild(inp);
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      tbl.appendChild(tbody);
+      tblWrap.appendChild(tbl);
+      div.appendChild(tblWrap);
+      fo.appendChild(div);
+      g.appendChild(fo);
+
+      // Selection outline rect
+      g.appendChild(el('rect', { x: 0, y: 0, width: w, height: h, rx: 8, fill: 'none', stroke: 'transparent', 'pointer-events': 'none', class: 'node-outline' }));
+    }
+
+    function renderNodes() {
+      layerNodes.innerHTML = '';
+      for (const node of state.nodes) {
+        const spec = SPECS[node.type];
+        const isSel = state.selectedNodes.has(node.id);
+        const g = el('g', {
+          transform: `translate(${node.x}, ${node.y})`,
+          class: 'node-group' + (isSel ? ' selected' : ''),
+          'data-node-id': node.id
+        });
+
+        if (node.type === 'TABLE') {
+          renderTableNode(g, node);
+        } else {
+          g.appendChild(buildSymbolShapes(node));
+        }
+
+        // Logic Pins
+        if (spec.pins) {
+          for (const pin of spec.pins) {
+            const pVal = state.simValues[node.id + ':' + pin.id];
+            const hitG = el('g', { class: 'pin-hit', 'data-port': pin.id });
+            hitG.appendChild(el('circle', { cx: pin.x, cy: pin.y, r: 9, fill: 'transparent' }));
+            hitG.appendChild(el('circle', {
+              cx: pin.x, cy: pin.y, r: 4,
+              fill: pVal ? '#10b981' : '#0f172a',
+              stroke: pVal ? '#34d399' : '#94a3b8',
+              'stroke-width': 1.8, class: 'pin-dot'
+            }));
+            hitG.addEventListener('pointerdown', ev => startWire(ev, node, pin.id));
+            g.appendChild(hitG);
+          }
+        }
+
+        // FSM / Flowchart Anchors
+        if (spec.anchors) {
+          for (const anc of spec.anchors) {
+            const dot = el('circle', {
+              cx: anc.x, cy: anc.y, r: 4.5,
+              fill: '#0f172a', stroke: '#38bdf8', 'stroke-width': 1.8,
+              class: 'anchor-dot', 'data-port': anc.id
+            });
+            dot.addEventListener('pointerdown', ev => startWire(ev, node, anc.id));
+            g.appendChild(dot);
+          }
+        }
+
+        g.addEventListener('pointerdown', ev => onNodePointerDown(ev, node));
+        layerNodes.appendChild(g);
+      }
+    }
+
+    function renderAll() {
+      updateViewportTransform();
+      renderEdges();
+      renderNodes();
+      renderProperties();
+      renderTruthTable();
+      renderVerilog();
+    }
+
+    function simulateAndRender() {
+      simulateCircuit();
+      renderAll();
+    }
+
+    // ==================== INTERACTION: PAN, ZOOM, DRAG, WIRE, MARQUEE ====================
+    let dragMode = null; // 'pan' | 'node' | 'wire' | 'marquee'
+    let dragStart = null;
+    let dragNodeOrigins = null;
+    let wireStart = null;
+    let spaceDown = false;
+    let nodeMoved = false;
+
+    function onNodePointerDown(ev, node) {
+      if (ev.button !== 0) return;
+      if (state.tool === 'pan' || spaceDown) return;
+      ev.stopPropagation();
+
+      if (state.tool === 'wire') {
+        const spec = SPECS[node.type];
+        const port = (spec.pins?.find(p => p.dir === 'out') || spec.anchors?.[1] || spec.pins?.[0])?.id;
+        if (port) startWire(ev, node, port);
+        return;
+      }
+
+      if (!ev.shiftKey && !state.selectedNodes.has(node.id)) {
+        state.selectedNodes.clear();
+      }
+      state.selectedEdge = null;
+      state.selectedNodes.add(node.id);
+      renderAll();
+
+      const wPos = screenToWorld(ev.clientX, ev.clientY);
+      dragMode = 'node';
+      dragStart = wPos;
+      nodeMoved = false;
+      dragNodeOrigins = new Map();
+      for (const id of state.selectedNodes) {
+        const n = getNode(id);
+        if (n) dragNodeOrigins.set(id, { x: n.x, y: n.y, node: n });
+      }
+    }
+
+    function startWire(ev, node, portId) {
+      if (ev.button !== 0) return;
+      ev.stopPropagation();
+      dragMode = 'wire';
+      wireStart = { node, portId, pos: getPortPos(node, portId) };
+    }
+
+    svg.addEventListener('pointerdown', ev => {
+      if (ev.button === 1 || ev.button === 2 || state.tool === 'pan' || spaceDown) {
+        dragMode = 'pan';
+        dragStart = { x: ev.clientX, y: ev.clientY, vx: state.view.x, vy: state.view.y };
+        svg.style.cursor = 'grabbing';
+        return;
+      }
+      if (ev.button !== 0) return;
+      state.selectedNodes.clear();
+      state.selectedEdge = null;
+      renderAll();
+
+      dragMode = 'marquee';
+      dragStart = screenToWorld(ev.clientX, ev.clientY);
+    });
+
+    svg.addEventListener('contextmenu', e => e.preventDefault());
+
+    window.addEventListener('pointermove', ev => {
+      const wPos = screenToWorld(ev.clientX, ev.clientY);
+      $('status-coords').textContent = `${snap(wPos.x)}, ${snap(wPos.y)}`;
+
+      if (!dragMode) return;
+
+      if (dragMode === 'pan') {
+        state.view.x = dragStart.vx + (ev.clientX - dragStart.x);
+        state.view.y = dragStart.vy + (ev.clientY - dragStart.y);
+        updateViewportTransform();
+      } else if (dragMode === 'node') {
+        const dx = wPos.x - dragStart.x;
+        const dy = wPos.y - dragStart.y;
+        if (Math.hypot(dx, dy) > 3 && !nodeMoved) {
+          pushHistory();
+          nodeMoved = true;
+        }
+        for (const { x, y, node } of dragNodeOrigins.values()) {
+          node.x = state.snapToGrid ? snap(x + dx) : Math.round(x + dx);
+          node.y = state.snapToGrid ? snap(y + dy) : Math.round(y + dy);
+        }
+        renderEdges();
+        renderNodes();
+      } else if (dragMode === 'wire') {
+        layerTemp.innerHTML = '';
+        const p1 = wireStart.pos;
+        const p2 = { x: state.snapToGrid ? snap(wPos.x) : wPos.x, y: state.snapToGrid ? snap(wPos.y) : wPos.y };
+        layerTemp.appendChild(el('path', {
+          d: `M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}`,
+          stroke: '#38bdf8', 'stroke-width': 2, 'stroke-dasharray': '5 4', fill: 'none'
+        }));
+      } else if (dragMode === 'marquee') {
+        layerTemp.innerHTML = '';
+        const x = Math.min(dragStart.x, wPos.x), y = Math.min(dragStart.y, wPos.y);
+        const w = Math.abs(wPos.x - dragStart.x), h = Math.abs(wPos.y - dragStart.y);
+        layerTemp.appendChild(el('rect', {
+          x, y, width: w, height: h,
+          fill: 'rgba(56, 189, 248, 0.12)', stroke: '#38bdf8', 'stroke-width': 1.2, 'stroke-dasharray': '4 3'
+        }));
+      }
+    });
+
+    window.addEventListener('pointerup', ev => {
+      if (!dragMode) return;
+      const wPos = screenToWorld(ev.clientX, ev.clientY);
+
+      if (dragMode === 'node' && !nodeMoved && state.selectedNodes.size === 1) {
+        // Click without drag toggles INPUT switch or manual CLOCK
+        const n = getNode([...state.selectedNodes][0]);
+        if (n && (n.type === 'INPUT' || n.type === 'CLOCK')) {
+          pushHistory();
+          n.value = n.value ? 0 : 1;
+          simulateAndRender();
+        }
+      } else if (dragMode === 'wire') {
+        layerTemp.innerHTML = '';
+        // Find nearest port within 24px
+        let best = null, bestD = 26;
+        for (const n of state.nodes) {
+          const spec = SPECS[n.type];
+          const ports = spec.pins || spec.anchors || [];
+          for (const p of ports) {
+            const pos = { x: n.x + p.x, y: n.y + p.y };
+            const d = Math.hypot(pos.x - wPos.x, pos.y - wPos.y);
+            if (d < bestD) { bestD = d; best = { node: n, port: p }; }
+          }
+        }
+        if (best) {
+          let from = wireStart.node, fromPort = wireStart.portId;
+          let to = best.node, toPort = best.port.id;
+          // Auto-orient logic wires from 'out' -> 'in'
+          const s1 = SPECS[from.type], s2 = SPECS[to.type];
+          if (s1.logic && s2.logic) {
+            const p1 = s1.pins.find(p => p.id === fromPort);
+            const p2 = s2.pins.find(p => p.id === toPort);
+            if (p1?.dir === 'in' && p2?.dir === 'out') {
+              [from, fromPort, to, toPort] = [to, toPort, from, fromPort];
+            }
+          }
+          const dup = state.edges.some(e => e.from === from.id && e.fromPort === fromPort && e.to === to.id && e.toPort === toPort);
+          if (!dup && !(s1.logic && from.id === to.id)) {
+            pushHistory();
+            state.edges.push({ id: uid('e'), from: from.id, fromPort, to: to.id, toPort, label: '' });
+            simulateAndRender();
+          }
+        }
+      } else if (dragMode === 'marquee') {
+        layerTemp.innerHTML = '';
+        const x1 = Math.min(dragStart.x, wPos.x), y1 = Math.min(dragStart.y, wPos.y);
+        const x2 = Math.max(dragStart.x, wPos.x), y2 = Math.max(dragStart.y, wPos.y);
+        if (x2 - x1 > 6 || y2 - y1 > 6) {
+          for (const n of state.nodes) {
+            const dim = n.type === 'TABLE' ? getTableDims(n) : SPECS[n.type];
+            if (n.x + dim.w >= x1 && n.x <= x2 && n.y + dim.h >= y1 && n.y <= y2) {
+              state.selectedNodes.add(n.id);
+            }
+          }
+          renderAll();
+        }
+      }
+
+      dragMode = null;
+      svg.style.cursor = state.tool === 'pan' ? 'grab' : 'default';
+    });
+
+    // Cursor-centered Mouse Wheel Zoom
+    svg.addEventListener('wheel', ev => {
+      ev.preventDefault();
+      const rect = svg.getBoundingClientRect();
+      const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+      const factor = ev.deltaY < 0 ? 1.12 : 1 / 1.12;
+      const nextZoom = Math.min(5, Math.max(0.1, state.view.zoom * factor));
+      state.view.x = mx - (mx - state.view.x) * (nextZoom / state.view.zoom);
+      state.view.y = my - (my - state.view.y) * (nextZoom / state.view.zoom);
+      state.view.zoom = nextZoom;
+      updateViewportTransform();
+    }, { passive: false });
+
+    // ==================== PALETTE & NODE CREATION ====================
+    function createNode(type, wx, wy, extra = {}) {
+      const spec = SPECS[type];
+      const count = state.nodes.filter(n => n.type === type).length + 1;
+      const defaultLabels = {
+        INPUT: String.fromCharCode(64 + ((count - 1) % 26) + 1),
+        OUTPUT: 'Y' + count, CLOCK: 'CLK', STATE: 'S' + (count - 1),
+        PROCESS: 'Action ' + count, DECISION: 'Cond ' + count + '?',
+        TERMINATOR: count === 1 ? 'Start' : 'End', IO_BOX: 'I/O ' + count,
+        TABLE: 'Table ' + count, TEXT: 'Annotation'
+      };
+      const node = {
+        id: uid('n'),
+        type,
+        x: snap(wx - spec.w / 2),
+        y: snap(wy - spec.h / 2),
+        label: defaultLabels[type] ?? (type + count),
+        value: 0,
+        q: 0,
+        ...extra
+      };
+      if (type === 'TABLE' && !node.table) {
+        node.table = { headers: ['A', 'B', 'Y'], rows: [['0', '0', '0'], ['0', '1', '1'], ['1', '0', '1'], ['1', '1', '1']] };
+      }
+      pushHistory();
+      state.nodes.push(node);
+      state.selectedNodes.clear();
+      state.selectedNodes.add(node.id);
+      state.selectedEdge = null;
+      simulateAndRender();
+      return node;
+    }
+
+    function buildPalette() {
+      const containers = { io: $('palette-io'), gates: $('palette-gates'), fsm: $('palette-fsm'), data: $('palette-data') };
+      for (const [type, spec] of Object.entries(SPECS)) {
+        const btn = document.createElement('button');
+        btn.draggable = true;
+        btn.className = 'px-2 py-2 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 hover:border-sky-500/60 text-xs font-medium text-slate-200 flex items-center justify-center gap-1.5 transition cursor-grab active:cursor-grabbing';
+        btn.textContent = spec.name;
+        btn.addEventListener('click', () => {
+          const rect = svg.getBoundingClientRect();
+          const c = screenToWorld(rect.left + rect.width / 2, rect.top + rect.height / 2);
+          createNode(type, c.x + (Math.random() * 40 - 20), c.y + (Math.random() * 40 - 20));
+        });
+        btn.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', type));
+        containers[spec.cat]?.appendChild(btn);
+      }
+      const cont = $('canvas-container');
+      cont.addEventListener('dragover', e => e.preventDefault());
+      cont.addEventListener('drop', e => {
+        e.preventDefault();
+        const type = e.dataTransfer.getData('text/plain');
+        if (SPECS[type]) {
+          const pos = screenToWorld(e.clientX, e.clientY);
+          createNode(type, pos.x, pos.y);
+        }
+      });
+    }
+
+    // ==================== PROPERTIES INSPECTOR ====================
+    function renderProperties() {
+      const empty = $('props-empty'), box = $('props-content');
+      if (state.selectedEdge) {
+        const edge = state.edges.find(e => e.id === state.selectedEdge);
+        if (!edge) return;
+        empty.classList.add('hidden');
+        box.classList.remove('hidden');
+        box.innerHTML = `
+          <div class="font-semibold text-sky-400">Connection / Transition</div>
+          <div>
+            <label class="block text-slate-400 mb-1">Label (e.g., FSM condition)</label>
+            <input id="prop-edge-label" type="text" value="${escapeHtml(edge.label || '')}" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 font-mono outline-none focus:border-sky-500" />
+          </div>
+          <button id="prop-del-edge" class="w-full py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-700/50 text-rose-300 font-medium">Delete Wire</button>
+        `;
+        $('prop-edge-label').oninput = e => { edge.label = e.target.value; renderEdges(); renderVerilog(); };
+        $('prop-del-edge').onclick = () => deleteSelection();
+        return;
+      }
+
+      if (state.selectedNodes.size !== 1) {
+        empty.classList.remove('hidden');
+        box.classList.add('hidden');
+        empty.textContent = state.selectedNodes.size > 1
+          ? `${state.selectedNodes.size} items selected. Press Del to delete or Ctrl+D to duplicate.`
+          : 'Select a gate, FSM shape, table, or wire to inspect and edit its properties.';
+        return;
+      }
+
+      const node = getNode([...state.selectedNodes][0]);
+      if (!node) return;
+      empty.classList.add('hidden');
+      box.classList.remove('hidden');
+
+      let extraHtml = '';
+      if (node.type === 'TABLE') {
+        extraHtml = `
+          <div class="pt-2 border-t border-slate-800 space-y-2">
+            <div class="text-slate-300 font-semibold">Table Dimensions</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="tbl-add-row" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">+ Row</button>
+              <button id="tbl-del-row" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">- Row</button>
+              <button id="tbl-add-col" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">+ Column</button>
+              <button id="tbl-del-col" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">- Column</button>
+            </div>
+          </div>`;
+      }
+
+      box.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-sky-400">${escapeHtml(SPECS[node.type].name)}</span>
+          <span class="font-mono text-[10px] text-slate-500">${escapeHtml(node.id)}</span>
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Label</label>
+          <input id="prop-label" type="text" value="${escapeHtml(node.label || '')}" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 font-mono outline-none focus:border-sky-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-slate-400 mb-1">X (20px grid)</label>
+            <input id="prop-x" type="number" step="20" value="${escapeHtml(node.x)}" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-slate-200 font-mono outline-none" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Y (20px grid)</label>
+            <input id="prop-y" type="number" step="20" value="${escapeHtml(node.y)}" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-slate-200 font-mono outline-none" />
+          </div>
+        </div>
+        ${extraHtml}
+        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800">
+          <button id="prop-dup" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium">Duplicate</button>
+          <button id="prop-del" class="py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-700/50 text-rose-300 font-medium">Delete</button>
+        </div>
+      `;
+
+      $('prop-label').oninput = e => { node.label = e.target.value; renderNodes(); renderTruthTable(); renderVerilog(); };
+      $('prop-x').onchange = e => { pushHistory(); node.x = snap(Number(e.target.value) || 0); renderAll(); };
+      $('prop-y').onchange = e => { pushHistory(); node.y = snap(Number(e.target.value) || 0); renderAll(); };
+      $('prop-dup').onclick = () => duplicateSelection();
+      $('prop-del').onclick = () => deleteSelection();
+
+      if (node.type === 'TABLE') {
+        $('tbl-add-row').onclick = () => { pushHistory(); node.table.rows.push(node.table.headers.map(() => '0')); renderAll(); };
+        $('tbl-del-row').onclick = () => { if (node.table.rows.length > 1) { pushHistory(); node.table.rows.pop(); renderAll(); } };
+        $('tbl-add-col').onclick = () => { pushHistory(); node.table.headers.push('C' + (node.table.headers.length + 1)); node.table.rows.forEach(r => r.push('0')); renderAll(); };
+        $('tbl-del-col').onclick = () => { if (node.table.headers.length > 1) { pushHistory(); node.table.headers.pop(); node.table.rows.forEach(r => r.pop()); renderAll(); } };
+      }
+    }
+
+    // ==================== TRUTH TABLE GENERATOR ====================
+    let lastTruthData = null;
+
+    function renderTruthTable() {
+      const inputs = state.nodes.filter(n => n.type === 'INPUT');
+      const outputs = state.nodes.filter(n => n.type === 'OUTPUT');
+      const cont = $('tt-container');
+      if (!inputs.length || !outputs.length) {
+        lastTruthData = null;
+        cont.innerHTML = '<div class="text-slate-400 p-2">Place at least one Switch (INPUT) and one LED (OUTPUT) to generate a truth table.</div>';
+        return;
+      }
+      if (inputs.length > 6) {
+        lastTruthData = null;
+        cont.innerHTML = '<div class="text-amber-400 p-2">Truth table preview supports up to 6 inputs (64 rows).</div>';
+        return;
+      }
+
+      const headers = [...inputs.map(i => i.label || i.id), ...outputs.map(o => o.label || o.id)];
+      const rows = [];
+      const total = 1 << inputs.length;
+      for (let mask = 0; mask < total; mask++) {
+        const ov = {};
+        const row = [];
+        inputs.forEach((inp, idx) => {
+          const bit = (mask >> (inputs.length - 1 - idx)) & 1;
+          ov[inp.id] = bit;
+          row.push(String(bit));
+        });
+        const res = simulateCircuit(ov);
+        outputs.forEach(out => row.push(String(res[out.id + ':in'] || 0)));
+        rows.push(row);
+      }
+      lastTruthData = { headers, rows };
+
+      cont.innerHTML = `
+        <table class="w-full text-center font-mono text-[11px] border-collapse">
+          <thead><tr>${headers.map((h, i) => `<th class="border border-slate-700 px-1.5 py-1 ${i >= inputs.length ? 'text-emerald-400 bg-emerald-950/30' : 'text-sky-400 bg-slate-800/70'}">${escapeHtml(h)}</th>`).join('')}</tr></thead>
+          <tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td class="border border-slate-800 px-1.5 py-0.5 ${i >= inputs.length && c === '1' ? 'text-emerald-400 font-bold' : 'text-slate-300'}">${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table>
+      `;
+    }
+
+    // ==================== VERILOG-2001 GENERATOR ====================
+    const cleanId = (s, fallback) => {
+      const c = (s || '').replace(/[^a-zA-Z0-9_]/g, '_').replace(/^(\d)/, '_$1');
+      return c || fallback;
+    };
+
+    function renderVerilog() {
+      const modName = cleanId($('verilog-module').value, 'logicforge_top');
+      let mode = $('verilog-mode').value;
+      const states = state.nodes.filter(n => n.type === 'STATE');
+      const logicNodes = state.nodes.filter(n => SPECS[n.type]?.logic);
+      if (mode === 'auto') mode = states.length > 0 && logicNodes.length === 0 ? 'fsm' : 'logic';
+
+      let code = '';
+      if (mode === 'fsm') {
+        if (!states.length) {
+          code = `// Place STATE nodes and connect them with arrows to generate an FSM.`;
+        } else {
+          const bits = Math.max(1, Math.ceil(Math.log2(states.length)));
+          const sNames = states.map((s, i) => cleanId(s.label, 'S' + i).toUpperCase());
+          const edges = state.edges.filter(e => states.some(s => s.id === e.from) && states.some(s => s.id === e.to));
+          const conds = [...new Set(edges.map(e => cleanId(e.label, '')).filter(Boolean))];
+          const ports = ['input  wire clk', 'input  wire rst', ...conds.map(c => `input  wire ${c}`), `output reg  [${bits - 1}:0] state`];
+
+          code += `// Auto-generated FSM by LogicForge EDA\n`;
+          code += `module ${modName} (\n  ${ports.join(',\n  ')}\n);\n\n`;
+          sNames.forEach((sn, i) => { code += `  localparam [${bits - 1}:0] ${sn} = ${bits}'d${i};\n`; });
+          code += `\n  reg [${bits - 1}:0] next_state;\n\n`;
+          code += `  always @(posedge clk or posedge rst) begin\n    if (rst) state <= ${sNames[0]};\n    else     state <= next_state;\n  end\n\n`;
+          code += `  always @(*) begin\n    next_state = state;\n    case (state)\n`;
+          states.forEach((st, idx) => {
+            const outEdges = edges.filter(e => e.from === st.id);
+            code += `      ${sNames[idx]}: begin\n`;
+            if (!outEdges.length) {
+              code += `        next_state = ${sNames[idx]};\n`;
+            } else {
+              outEdges.forEach((e, ei) => {
+                const targetIdx = states.findIndex(s => s.id === e.to);
+                const cond = cleanId(e.label, '');
+                if (cond) code += `        ${ei === 0 ? 'if' : 'else if'} (${cond}) next_state = ${sNames[targetIdx]};\n`;
+                else code += `        next_state = ${sNames[targetIdx]};\n`;
+              });
+            }
+            code += `      end\n`;
+          });
+          code += `      default: next_state = ${sNames[0]};\n    endcase\n  end\nendmodule\n`;
+        }
+      } else {
+        const inputs = state.nodes.filter(n => n.type === 'INPUT' || n.type === 'CLOCK');
+        const outputs = state.nodes.filter(n => n.type === 'OUTPUT');
+        const gates = state.nodes.filter(n => SPECS[n.type]?.cat === 'gates');
+        if (!inputs.length && !outputs.length && !gates.length) {
+          code = `// Place logic gates, switches, and LEDs to generate Verilog-2001.`;
+        } else {
+          const nameOf = {};
+          inputs.forEach((n, i) => nameOf[n.id] = cleanId(n.label, 'in_' + i));
+          outputs.forEach((n, i) => nameOf[n.id] = cleanId(n.label, 'out_' + i));
+          gates.forEach((n, i) => nameOf[n.id] = 'w_' + cleanId(n.label, n.type.toLowerCase() + '_' + i));
+
+          const driverExpr = (nodeId, portId) => {
+            const e = state.edges.find(ed => ed.to === nodeId && ed.toPort === portId);
+            if (!e) return "1'b0";
+            const src = getNode(e.from);
+            if (!src) return "1'b0";
+            if (src.type === 'DFF' && e.fromPort === 'qn') return `~${nameOf[src.id]}`;
+            return nameOf[src.id];
+          };
+
+          const portDecls = [
+            ...inputs.map(n => `input  wire ${nameOf[n.id]}`),
+            ...outputs.map(n => `output wire ${nameOf[n.id]}`)
+          ];
+          code += `// Auto-generated Logic Circuit by LogicForge EDA\n`;
+          code += `module ${modName} (\n  ${portDecls.join(',\n  ')}\n);\n\n`;
+          gates.forEach(g => {
+            code += g.type === 'DFF' ? `  reg  ${nameOf[g.id]} = 1'b0;\n` : `  wire ${nameOf[g.id]};\n`;
+          });
+          if (gates.length) code += '\n';
+
+          gates.forEach(g => {
+            const a = driverExpr(g.id, 'a'), b = driverExpr(g.id, 'b');
+            if (g.type === 'AND')  code += `  assign ${nameOf[g.id]} = ${a} & ${b};\n`;
+            if (g.type === 'OR')   code += `  assign ${nameOf[g.id]} = ${a} | ${b};\n`;
+            if (g.type === 'NOT')  code += `  assign ${nameOf[g.id]} = ~${a};\n`;
+            if (g.type === 'BUF')  code += `  assign ${nameOf[g.id]} = ${a};\n`;
+            if (g.type === 'NAND') code += `  assign ${nameOf[g.id]} = ~(${a} & ${b});\n`;
+            if (g.type === 'NOR')  code += `  assign ${nameOf[g.id]} = ~(${a} | ${b});\n`;
+            if (g.type === 'XOR')  code += `  assign ${nameOf[g.id]} = ${a} ^ ${b};\n`;
+            if (g.type === 'XNOR') code += `  assign ${nameOf[g.id]} = ~(${a} ^ ${b});\n`;
+            if (g.type === 'DFF') {
+              const clk = driverExpr(g.id, 'clk'), d = driverExpr(g.id, 'd');
+              code += `  always @(posedge ${clk}) ${nameOf[g.id]} <= ${d};\n`;
+            }
+          });
+          outputs.forEach(o => {
+            code += `  assign ${nameOf[o.id]} = ${driverExpr(o.id, 'in')};\n`;
+          });
+          code += `endmodule\n`;
+        }
+      }
+      $('verilog-output').value = code;
+    }
+
+    // ==================== TRANSPARENT PNG EXPORT ENGINE ====================
+    // Pure native SVG builder (including SVG-native tables, zero foreignObject!)
+    function buildExportSVG(opts) {
+      const nodesToDraw = state.nodes.filter(n => opts.includeTables || n.type !== 'TABLE');
+      if (!nodesToDraw.length) return null;
+
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const n of nodesToDraw) {
+        const dim = n.type === 'TABLE' ? getTableDims(n) : SPECS[n.type];
+        minX = Math.min(minX, n.x - 20);
+        minY = Math.min(minY, n.y - 40);
+        maxX = Math.max(maxX, n.x + dim.w + 20);
+        maxY = Math.max(maxY, n.y + dim.h + 30);
+      }
+      const pad = 24;
+      const w = Math.max(100, Math.ceil(maxX - minX + pad * 2));
+      const h = Math.max(100, Math.ceil(maxY - minY + pad * 2));
+
+      const isLight = opts.theme === 'light';
+      const stroke = isLight ? '#1e293b' : '#cbd5e1';
+      const textColor = isLight ? '#0f172a' : '#f1f5f9';
+      const highColor = isLight ? '#059669' : '#10b981';
+      const baseFill = isLight ? '#f8fafc' : '#1e293b';
+      const fill = opts.fillMode === 'outline' ? 'none'
+                 : opts.fillMode === 'semi' ? (isLight ? 'rgba(248,250,252,0.55)' : 'rgba(30,41,59,0.55)')
+                 : baseFill;
+
+      const root = el('svg', { xmlns: SVG_NS, width: w, height: h, viewBox: `${minX - pad} ${minY - pad} ${w} ${h}` });
+      const defs = el('defs');
+      const mkArrow = (id, col) => {
+        const m = el('marker', { id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' });
+        m.appendChild(el('path', { d: 'M 0 1.5 L 10 5 L 0 8.5 z', fill: col }));
+        return m;
+      };
+      defs.appendChild(mkArrow('exp-arr', stroke));
+      defs.appendChild(mkArrow('exp-arr-hi', highColor));
+      root.appendChild(defs);
+
+      // Draw edges
+      for (const edge of state.edges) {
+        const n1 = getNode(edge.from), n2 = getNode(edge.to);
+        if (!n1 || !n2) continue;
+        const isLogic = SPECS[n1.type].logic && SPECS[n2.type].logic;
+        const isHigh = opts.highlightHigh && isLogic && state.simValues[edge.from + ':' + edge.fromPort] === 1;
+        const { d, lx, ly } = computeEdgePath(edge);
+        const p = el('path', { d, fill: 'none', stroke: isHigh ? highColor : stroke, 'stroke-width': isHigh ? 2.6 : 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+        if (!isLogic) p.setAttribute('marker-end', `url(#${isHigh ? 'exp-arr-hi' : 'exp-arr'})`);
+        root.appendChild(p);
+
+        if (opts.includeLabels && edge.label) {
+          const bw = edge.label.length * 6.5 + 12;
+          if (opts.fillMode !== 'outline') {
+            root.appendChild(el('rect', { x: lx - bw / 2, y: ly - 10, width: bw, height: 18, rx: 4, fill, stroke, 'stroke-width': 1 }));
+          }
+          root.appendChild(el('text', { x: lx, y: ly + 3, 'text-anchor': 'middle', fill: textColor, 'font-family': 'monospace', 'font-size': 10 }, edge.label));
+        }
+      }
+
+      // Draw nodes
+      for (const n of nodesToDraw) {
+        const g = el('g', { transform: `translate(${n.x}, ${n.y})` });
+        if (n.type === 'TABLE') {
+          const cols = n.table.headers.length, rows = n.table.rows.length;
+          const cw = 64, rh = 26, tw = cols * cw, th = 26 + (rows + 1) * rh;
+          g.appendChild(el('rect', { x: 0, y: 0, width: tw, height: th, rx: 6, fill, stroke, 'stroke-width': 1.5 }));
+          g.appendChild(el('text', { x: 10, y: 17, fill: isLight ? '#0284c7' : '#38bdf8', 'font-family': 'sans-serif', 'font-size': 11, 'font-weight': 700 }, n.label || 'Table'));
+          // Header row + data rows
+          const allRows = [n.table.headers, ...n.table.rows];
+          allRows.forEach((row, rIdx) => {
+            const y = 26 + rIdx * rh;
+            g.appendChild(el('line', { x1: 0, y1: y, x2: tw, y2: y, stroke, 'stroke-width': 1 }));
+            row.forEach((cell, cIdx) => {
+              if (rIdx === 0 && cIdx > 0) {
+                g.appendChild(el('line', { x1: cIdx * cw, y1: 26, x2: cIdx * cw, y2: th, stroke, 'stroke-width': 1 }));
+              }
+              g.appendChild(el('text', {
+                x: cIdx * cw + cw / 2, y: y + 17, 'text-anchor': 'middle',
+                fill: rIdx === 0 ? (isLight ? '#0284c7' : '#38bdf8') : textColor,
+                'font-family': 'monospace', 'font-size': 11, 'font-weight': rIdx === 0 ? 700 : 400
+              }, String(cell)));
+            });
+          });
+        } else {
+          g.appendChild(buildSymbolShapes(n, {
+            fill, stroke, textColor, highColor,
+            highlightHigh: opts.highlightHigh,
+            includeLabels: opts.includeLabels,
+            theme: opts.theme
+          }));
+        }
+        root.appendChild(g);
+      }
+      return { svgNode: root, width: w, height: h };
+    }
+
+    function getExportOpts() {
+      return {
+        fillMode: $('exp-fill-mode').value,
+        theme: $('exp-theme').value,
+        scale: Number($('exp-scale').value) || 2,
+        highlightHigh: $('exp-highlight-high').checked,
+        includeLabels: $('exp-include-labels').checked,
+        includeTables: $('exp-include-tables').checked
+      };
+    }
+
+    function renderExportToCanvas(canvas, opts, callback) {
+      const built = buildExportSVG(opts);
+      if (!built) {
+        canvas.width = 240; canvas.height = 120;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, 240, 120);
+        $('exp-dims').textContent = 'Empty canvas';
+        if (callback) callback(null);
+        return;
+      }
+      const w = built.width * opts.scale, h = built.height * opts.scale;
+      $('exp-dims').textContent = `${w} × ${h} px`;
+      const xml = new XMLSerializer().serializeToString(built.svgNode);
+      const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        if (callback) callback(canvas);
+      };
+      img.src = url;
+    }
+
+    function updateExportPreview() {
+      renderExportToCanvas($('export-preview-canvas'), getExportOpts());
+    }
+
+    // ==================== EDITING & WORKSPACE COMMANDS ====================
+    function deleteSelection() {
+      if (!state.selectedNodes.size && !state.selectedEdge) return;
+      pushHistory();
+      if (state.selectedEdge) {
+        state.edges = state.edges.filter(e => e.id !== state.selectedEdge);
+        state.selectedEdge = null;
+      }
+      if (state.selectedNodes.size) {
+        state.nodes = state.nodes.filter(n => !state.selectedNodes.has(n.id));
+        state.edges = state.edges.filter(e => !state.selectedNodes.has(e.from) && !state.selectedNodes.has(e.to));
+        state.selectedNodes.clear();
+      }
+      simulateAndRender();
+    }
+
+    function duplicateSelection() {
+      if (!state.selectedNodes.size) return;
+      pushHistory();
+      const map = new Map();
+      const nextSel = new Set();
+      for (const id of state.selectedNodes) {
+        const orig = getNode(id);
+        if (!orig) continue;
+        const copy = JSON.parse(JSON.stringify(orig));
+        copy.id = uid('n');
+        copy.x = snap(orig.x + 40);
+        copy.y = snap(orig.y + 40);
+        state.nodes.push(copy);
+        map.set(orig.id, copy.id);
+        nextSel.add(copy.id);
+      }
+      for (const e of [...state.edges]) {
+        if (map.has(e.from) && map.has(e.to)) {
+          state.edges.push({ ...e, id: uid('e'), from: map.get(e.from), to: map.get(e.to) });
+        }
+      }
+      state.selectedNodes = nextSel;
+      simulateAndRender();
+    }
+
+    function fitToView() {
+      if (!state.nodes.length) {
+        state.view = { x: 80, y: 60, zoom: 1 };
+        updateViewportTransform();
+        return;
+      }
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const n of state.nodes) {
+        const dim = n.type === 'TABLE' ? getTableDims(n) : SPECS[n.type];
+        minX = Math.min(minX, n.x); minY = Math.min(minY, n.y);
+        maxX = Math.max(maxX, n.x + dim.w); maxY = Math.max(maxY, n.y + dim.h);
+      }
+      const rect = svg.getBoundingClientRect();
+      const pad = 60;
+      const bw = Math.max(120, maxX - minX), bh = Math.max(120, maxY - minY);
+      const z = Math.min(1.5, Math.max(0.25, Math.min((rect.width - pad * 2) / bw, (rect.height - pad * 2) / bh)));
+      state.view.zoom = z;
+      state.view.x = (rect.width - bw * z) / 2 - minX * z;
+      state.view.y = (rect.height - bh * z) / 2 - minY * z;
+      updateViewportTransform();
+    }
+
+    // ==================== BUILT-IN TEMPLATES ====================
+    const TEMPLATES = {
+      half_adder: () => ({
+        nodes: [
+          { id: 'inA', type: 'INPUT', x: 60, y: 80, label: 'A', value: 1 },
+          { id: 'inB', type: 'INPUT', x: 60, y: 200, label: 'B', value: 1 },
+          { id: 'gXor', type: 'XOR', x: 220, y: 80, label: 'XOR1' },
+          { id: 'gAnd', type: 'AND', x: 220, y: 200, label: 'AND1' },
+          { id: 'outS', type: 'OUTPUT', x: 380, y: 100, label: 'SUM' },
+          { id: 'outC', type: 'OUTPUT', x: 380, y: 220, label: 'CARRY' },
+          { id: 'tbl1', type: 'TABLE', x: 500, y: 80, label: 'Half Adder Truth Table', table: { headers: ['A', 'B', 'SUM', 'CARRY'], rows: [['0','0','0','0'], ['0','1','1','0'], ['1','0','1','0'], ['1','1','0','1']] } }
+        ],
+        edges: [
+          { id: 'e1', from: 'inA', fromPort: 'out', to: 'gXor', toPort: 'a', label: '' },
+          { id: 'e2', from: 'inB', fromPort: 'out', to: 'gXor', toPort: 'b', label: '' },
+          { id: 'e3', from: 'inA', fromPort: 'out', to: 'gAnd', toPort: 'a', label: '' },
+          { id: 'e4', from: 'inB', fromPort: 'out', to: 'gAnd', toPort: 'b', label: '' },
+          { id: 'e5', from: 'gXor', fromPort: 'y', to: 'outS', toPort: 'in', label: '' },
+          { id: 'e6', from: 'gAnd', fromPort: 'y', to: 'outC', toPort: 'in', label: '' }
+        ]
+      }),
+      traffic_fsm: () => ({
+        nodes: [
+          { id: 'sG', type: 'STATE', x: 100, y: 120, label: 'GREEN' },
+          { id: 'sY', type: 'STATE', x: 300, y: 120, label: 'YELLOW' },
+          { id: 'sR', type: 'STATE', x: 200, y: 280, label: 'RED' },
+          { id: 'tblF', type: 'TABLE', x: 440, y: 100, label: 'FSM State Table', table: { headers: ['State', 'Cond', 'Next'], rows: [['GREEN','timer','YELLOW'], ['YELLOW','timer','RED'], ['RED','timer','GREEN']] } }
+        ],
+        edges: [
+          { id: 'e1', from: 'sG', fromPort: 'e', to: 'sY', toPort: 'w', label: 'timer' },
+          { id: 'e2', from: 'sY', fromPort: 's', to: 'sR', toPort: 'e', label: 'timer' },
+          { id: 'e3', from: 'sR', fromPort: 'w', to: 'sG', toPort: 's', label: 'timer' }
+        ]
+      }),
+      dff_toggle: () => ({
+        nodes: [
+          { id: 'clk1', type: 'CLOCK', x: 60, y: 180, label: 'CLK', value: 0 },
+          { id: 'dff1', type: 'DFF', x: 200, y: 140, label: 'FF0', q: 0 },
+          { id: 'ledQ', type: 'OUTPUT', x: 360, y: 140, label: 'Q_DIV2' }
+        ],
+        edges: [
+          { id: 'e1', from: 'clk1', fromPort: 'out', to: 'dff1', toPort: 'clk', label: '' },
+          { id: 'e2', from: 'dff1', fromPort: 'qn', to: 'dff1', toPort: 'd', label: '' },
+          { id: 'e3', from: 'dff1', fromPort: 'q', to: 'ledQ', toPort: 'in', label: '' }
+        ]
+      })
+    };
+
+    function loadWorkspaceData(data) {
+      pushHistory();
+      state.nodes = (data.nodes || []).map(n => ({ ...n, x: snap(n.x || 0), y: snap(n.y || 0) }));
+      state.edges = data.edges || [];
+      state.selectedNodes.clear();
+      state.selectedEdge = null;
+      simulateAndRender();
+      fitToView();
+    }
+
+    // ==================== EVENT WIRING ====================
+    function setTool(t) {
+      state.tool = t;
+      $('status-mode').textContent = t.toUpperCase();
+      svg.classList.toggle('wire-mode', t === 'wire');
+      svg.style.cursor = t === 'pan' ? 'grab' : 'default';
+      document.querySelectorAll('.tool-btn').forEach(b => {
+        const active = b.dataset.tool === t;
+        b.classList.toggle('bg-sky-600', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('text-slate-300', !active);
+      });
+    }
+
+    document.querySelectorAll('.tool-btn').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
+    $('btn-undo').onclick = undo;
+    $('btn-redo').onclick = redo;
+
+    $('btn-snap').onclick = () => {
+      state.snapToGrid = !state.snapToGrid;
+      $('btn-snap').classList.toggle('border-sky-500/50', state.snapToGrid);
+      $('btn-snap').classList.toggle('text-sky-300', state.snapToGrid);
+      $('btn-snap').classList.toggle('text-slate-500', !state.snapToGrid);
+      showToast(state.snapToGrid ? 'Snap-to-Grid (20px) ON' : 'Snap-to-Grid OFF');
+    };
+
+    $('btn-snap-all').onclick = () => {
+      pushHistory();
+      state.nodes.forEach(n => { n.x = snap(n.x); n.y = snap(n.y); });
+      renderAll();
+      showToast('Snapped all items to 20px grid');
+    };
+
+    $('btn-clock').onclick = () => {
+      state.clockRunning = !state.clockRunning;
+      $('btn-clock').classList.toggle('border-emerald-500/60', state.clockRunning);
+      $('btn-clock').classList.toggle('text-emerald-300', state.clockRunning);
+      if (state.clockRunning) {
+        state.clockTimer = setInterval(() => {
+          state.nodes.filter(n => n.type === 'CLOCK').forEach(n => { n.value = n.value ? 0 : 1; });
+          simulateAndRender();
+        }, 500);
+        showToast('Clock running (1 Hz)');
+      } else {
+        clearInterval(state.clockTimer);
+        showToast('Clock paused');
+      }
+    };
+
+    $('select-template').onchange = e => {
+      const k = e.target.value;
+      if (TEMPLATES[k]) { loadWorkspaceData(TEMPLATES[k]()); showToast('Loaded template'); }
+      e.target.value = '';
+    };
+
+    // Save / Load JSON
+    $('btn-save-json').onclick = () => {
+      const blob = new Blob([JSON.stringify({ version: 2, nodes: state.nodes, edges: state.edges }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = ($('verilog-module').value || 'logicforge') + '.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Saved workspace JSON');
+    };
+    $('btn-load-json').onclick = () => $('file-load-json').click();
+    $('file-load-json').onchange = e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          loadWorkspaceData(JSON.parse(reader.result));
+          showToast('Loaded JSON workspace');
+        } catch { showToast('Invalid JSON file'); }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    };
+
+    // Export Transparent PNG Modal
+    $('btn-export-png').onclick = () => {
+      const m = $('export-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      updateExportPreview();
+    };
+    const closeExport = () => { $('export-modal').classList.add('hidden'); $('export-modal').classList.remove('flex'); };
+    $('btn-close-export').onclick = closeExport;
+    $('btn-cancel-export').onclick = closeExport;
+    ['exp-fill-mode', 'exp-theme', 'exp-scale', 'exp-highlight-high', 'exp-include-labels', 'exp-include-tables'].forEach(id => {
+      $(id).addEventListener('change', updateExportPreview);
+    });
+    $('btn-do-export').onclick = () => {
+      const offscreen = document.createElement('canvas');
+      renderExportToCanvas(offscreen, getExportOpts(), c => {
+        if (!c) { showToast('Nothing to export'); return; }
+        const a = document.createElement('a');
+        a.href = c.toDataURL('image/png');
+        a.download = ($('verilog-module').value || 'logicforge') + '.png';
+        a.click();
+        closeExport();
+        showToast('Exported transparent PNG');
+      });
+    };
+
+    // Clear & Sidebars
+    $('btn-clear').onclick = () => openConfirm('Clear Canvas', 'Remove all gates, shapes, tables, and wires?', () => {
+      pushHistory();
+      state.nodes = []; state.edges = [];
+      state.selectedNodes.clear(); state.selectedEdge = null;
+      simulateAndRender();
+      showToast('Canvas cleared');
+    });
+    $('btn-toggle-left').onclick = () => $('left-sidebar').classList.toggle('hidden');
+    $('btn-toggle-right').onclick = () => $('right-sidebar').classList.toggle('hidden');
+
+    // Zoom Buttons
+    $('btn-zoom-in').onclick = () => { state.view.zoom = Math.min(5, state.view.zoom * 1.2); updateViewportTransform(); };
+    $('btn-zoom-out').onclick = () => { state.view.zoom = Math.max(0.1, state.view.zoom / 1.2); updateViewportTransform(); };
+    $('btn-zoom-fit').onclick = fitToView;
+
+    // Right Drawer Tabs
+    document.querySelectorAll('.right-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.right-tab').forEach(b => {
+          const active = b === btn;
+          b.classList.toggle('text-sky-400', active);
+          b.classList.toggle('border-sky-400', active);
+          b.classList.toggle('text-slate-400', !active);
+          b.classList.toggle('border-transparent', !active);
+        });
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        $('tab-' + btn.dataset.tab).classList.remove('hidden');
+      });
+    });
+
+    // Spawn Computed Truth Table onto Canvas
+    $('btn-spawn-tt').onclick = () => {
+      if (!lastTruthData) { showToast('No combinational truth table to place'); return; }
+      const rect = svg.getBoundingClientRect();
+      const c = screenToWorld(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      createNode('TABLE', c.x, c.y, {
+        label: 'Truth Table',
+        table: JSON.parse(JSON.stringify(lastTruthData))
+      });
+      showToast('Placed truth table on canvas');
+    };
+
+    // Verilog Controls
+    $('verilog-module').oninput = renderVerilog;
+    $('verilog-mode').onchange = renderVerilog;
+    $('btn-copy-verilog').onclick = () => {
+      const ta = $('verilog-output');
+      ta.select();
+      document.execCommand('copy');
+      showToast('Verilog copied to clipboard');
+    };
+    $('btn-dl-verilog').onclick = () => {
+      const name = cleanId($('verilog-module').value, 'logicforge_top');
+      const blob = new Blob([$('verilog-output').value], { type: 'text/plain' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name + '.v';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    };
+
+    // Keyboard Shortcuts
+    window.addEventListener('keydown', e => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+      if (e.code === 'Space') { spaceDown = true; svg.style.cursor = 'grab'; e.preventDefault(); }
+      else if (e.key === 'v' || e.key === 'V') setTool('select');
+      else if (e.key === 'h' || e.key === 'H') setTool('pan');
+      else if (e.key === 'w' || e.key === 'W') setTool('wire');
+      else if (e.key === 'Delete' || e.key === 'Backspace') deleteSelection();
+      else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+      else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
+      else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') { e.preventDefault(); duplicateSelection(); }
+    });
+    window.addEventListener('keyup', e => {
+      if (e.code === 'Space') { spaceDown = false; svg.style.cursor = state.tool === 'pan' ? 'grab' : 'default'; }
+    });
+    window.addEventListener('resize', updateViewportTransform);
+
+    // ==================== BOOT ====================
+    buildPalette();
+    loadWorkspaceData(TEMPLATES.half_adder());
+  })();
+  </script>
+  <script src="../../../assets/js/standalone-nav.js" defer></script>
+</body>
+</html>

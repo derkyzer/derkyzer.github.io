@@ -1,0 +1,31 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+
+# Local sprint notes, plans, automation scripts, and generated index
+scripts/
+notes/
+plans/
+workspace_index.json
+AGENT_NOTES.md
+projects/allo/original reference docs/
+_archive/
+tools/_experiments/**
+
+# Environment files / local secrets
+.env
+.env.*
+!.env.example
+
+# Stray root files
+favicon.svg.old
+Gemini_Generated_Image_*.jpeg
+
+# Operating System temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo

@@ -1,0 +1,2758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="keywords" content="Physics, Optics, Bezier, Raytracing, Refraction, Canvas">
+  <title>Bézier Optics Lab — Interactive Ray Reflection &amp; Refraction</title>
+  <style>
+    :root {
+      --bg: #07090d;
+      --surface: #0c1016;
+      --surface-alt: #11161f;
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --cyan: #00ffff;
+      --cyan-rgb: 0, 255, 255;
+      --magenta: #ff00ff;
+      --magenta-rgb: 255, 0, 255;
+      --yellow: #ffff00;
+      --yellow-rgb: 255, 255, 0;
+      --text: #d8e1ea;
+      --text-muted: #8b9bad;
+      --text-dim: #627285;
+      --heading: #f2f6fa;
+      --stage-bg: #030508;
+      --overlay-bg: rgba(7, 9, 13, 0.84);
+      --slider-track: rgba(255, 255, 255, 0.22);
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      --sidebar-w: 304px;
+      --topbar-h: 46px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #eef2f6;
+      --surface: #f7f9fc;
+      --surface-alt: #e4eaf1;
+      --border: rgba(15, 23, 42, 0.14);
+      --border-strong: rgba(15, 23, 42, 0.28);
+      --cyan: #007a8a;
+      --cyan-rgb: 0, 122, 138;
+      --magenta: #b4009e;
+      --magenta-rgb: 180, 0, 158;
+      --yellow: #9a6700;
+      --yellow-rgb: 154, 103, 0;
+      --text: #1e293b;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --heading: #0f172a;
+      --stage-bg: #f8fafc;
+      --overlay-bg: rgba(248, 250, 252, 0.88);
+      --slider-track: rgba(15, 23, 42, 0.22);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+      border-radius: 0;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      max-width: 100vw;
+      overflow: hidden;
+    }
+
+    /* Top Bar */
+    .topbar {
+      flex: 0 0 auto;
+      height: var(--topbar-h);
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      z-index: 40;
+      min-width: 0;
+    }
+
+    .brand-slot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      border-right: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--heading);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-pip {
+      width: 7px;
+      height: 7px;
+      background: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .tablist {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: stretch;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      min-width: 0;
+    }
+
+    .tablist::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 14px;
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--border);
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--heading);
+      background: rgba(var(--cyan-rgb), 0.04);
+    }
+
+    .tab-btn.active {
+      color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.08);
+      border-bottom-color: var(--cyan);
+    }
+
+    .tab-idx {
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+
+    .tab-btn.active .tab-idx {
+      color: var(--cyan);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: stretch;
+      flex-shrink: 0;
+      border-left: 1px solid var(--border);
+    }
+
+    .icon-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 12px;
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .icon-action-btn:last-child {
+      border-right: none;
+    }
+
+    .icon-action-btn:hover {
+      color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.06);
+    }
+
+    .icon-action-btn[aria-expanded="true"],
+    .icon-action-btn.is-on {
+      color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.08);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      position: relative;
+      flex: 1 1 auto;
+      display: flex;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    /* Left Sidebar */
+    .control-sidebar {
+      flex: 0 0 var(--sidebar-w);
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      z-index: 30;
+    }
+
+    .app-shell.sidebar-collapsed .control-sidebar {
+      display: none;
+    }
+
+    .sidebar-scroll {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+    }
+
+    .sidebar-group {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-group:last-child {
+      border-bottom: none;
+      padding-bottom: 4px;
+    }
+
+    .group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .group-title {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .group-meta {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      color: var(--cyan);
+      letter-spacing: 0.04em;
+    }
+
+    /* Buttons & Segmented Controls */
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .btn-row.three {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .lab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 30px;
+      padding: 5px 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color 0.12s ease, color 0.12s ease, background-color 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .lab-btn:hover:not(:disabled) {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.08);
+    }
+
+    .lab-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .lab-btn.is-active {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: #05070a;
+    }
+
+    html[data-theme="light"] .lab-btn.is-active {
+      color: #ffffff;
+    }
+
+    .lab-btn.accent-magenta:hover:not(:disabled),
+    .lab-btn.accent-magenta.is-active {
+      border-color: var(--magenta);
+      color: var(--magenta);
+      background: rgba(var(--magenta-rgb), 0.12);
+    }
+
+    .lab-btn.accent-yellow:hover:not(:disabled),
+    .lab-btn.accent-yellow.is-active {
+      border-color: var(--yellow);
+      color: var(--yellow);
+      background: rgba(var(--yellow-rgb), 0.12);
+    }
+
+    /* Sliders */
+    .lab-control {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .lab-control-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .lab-control label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .lab-readout {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--cyan);
+      white-space: nowrap;
+    }
+
+    input[type="range"].lab-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 18px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"].lab-slider::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 2px;
+      background: var(--slider-track);
+    }
+
+    input[type="range"].lab-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 10px;
+      height: 14px;
+      margin-top: -6px;
+      background: var(--cyan);
+      border: 1px solid var(--bg);
+    }
+
+    input[type="range"].lab-slider:hover::-webkit-slider-thumb {
+      background: var(--heading);
+      border-color: var(--cyan);
+    }
+
+    input[type="range"].lab-slider::-moz-range-track {
+      width: 100%;
+      height: 2px;
+      background: var(--slider-track);
+      border: none;
+    }
+
+    input[type="range"].lab-slider::-moz-range-thumb {
+      width: 10px;
+      height: 14px;
+      background: var(--cyan);
+      border: 1px solid var(--bg);
+    }
+
+    /* Wavelength Color Swatch Bar */
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+      flex: 1 1 auto;
+    }
+
+    .swatch-btn {
+      height: 18px;
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+      padding: 0;
+      background: transparent;
+    }
+
+    .swatch-btn.active {
+      outline: 2px solid var(--heading);
+      outline-offset: 1px;
+    }
+
+    .color-picker-native {
+      width: 28px;
+      height: 20px;
+      padding: 0;
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Element List */
+    .element-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      max-height: 156px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+    }
+
+    .element-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      padding: 5px 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 10px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .element-item:hover {
+      border-color: var(--border-strong);
+      color: var(--heading);
+    }
+
+    .element-item.selected {
+      border-color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.1);
+      color: var(--heading);
+    }
+
+    .element-item-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .elem-dot {
+      width: 7px;
+      height: 7px;
+      flex-shrink: 0;
+    }
+
+    .elem-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .elem-type {
+      color: var(--text-dim);
+      font-size: 9px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .sidebar-hint {
+      font-family: var(--mono);
+      font-size: 10px;
+      line-height: 1.5;
+      color: var(--text-dim);
+    }
+
+    /* Stage Panel */
+    .stage-panel {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 0;
+      background: var(--stage-bg);
+      overflow: hidden;
+    }
+
+    #opticsCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    #opticsCanvas.cursor-grab {
+      cursor: grab;
+    }
+
+    #opticsCanvas.cursor-grabbing {
+      cursor: grabbing;
+    }
+
+    #opticsCanvas.cursor-move {
+      cursor: move;
+    }
+
+    /* Stage Overlays */
+    .stage-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      max-width: calc(100% - 24px);
+      padding: 6px 10px;
+      background: var(--overlay-bg);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--heading);
+    }
+
+    .stage-badge-idx {
+      color: var(--cyan);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .stage-badge-sep {
+      color: var(--border-strong);
+    }
+
+    .stage-metrics {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 6px 10px;
+      background: var(--overlay-bg);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+    }
+
+    .metric-val {
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    .metric-val.tir {
+      color: var(--yellow);
+    }
+
+    .stage-info {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      max-width: min(440px, calc(100% - 300px));
+      padding: 8px 11px;
+      background: var(--overlay-bg);
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--cyan);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .stage-info-sub {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      color: var(--magenta);
+      text-transform: uppercase;
+    }
+
+    .stage-info-desc {
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .stage-info-math {
+      font-family: var(--mono);
+      font-size: 10px;
+      line-height: 1.35;
+      color: var(--cyan);
+    }
+
+    .drawer-backdrop {
+      display: none;
+    }
+
+    @media (max-width: 980px) {
+      .brand-slot {
+        display: none;
+      }
+      .stage-metrics {
+        display: none;
+      }
+      .stage-info {
+        max-width: calc(100% - 24px);
+        bottom: 58px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      :root {
+        --topbar-h: 44px;
+        --sidebar-w: min(306px, 88vw);
+      }
+
+      .tab-btn {
+        padding: 0 10px;
+        font-size: 10px;
+        gap: 4px;
+      }
+
+      .icon-action-btn {
+        padding: 0 9px;
+        font-size: 10px;
+      }
+
+      .control-sidebar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: var(--sidebar-w);
+        max-width: 100%;
+        box-shadow: 12px 0 36px rgba(0, 0, 0, 0.72);
+        z-index: 35;
+      }
+
+      .sidebar-scroll {
+        padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .app-shell:not(.sidebar-collapsed) .drawer-backdrop {
+        display: block;
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.48);
+        z-index: 32;
+      }
+
+      .stage-info {
+        left: 10px;
+        right: 10px;
+        bottom: calc(54px + env(safe-area-inset-bottom, 0px));
+        max-width: none;
+      }
+    }
+
+    @media (max-width: 460px) {
+      .icon-label-text {
+        display: none;
+      }
+      .stage-info-math {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <header class="topbar">
+      <div class="brand-slot">
+        <span class="brand-pip" aria-hidden="true"></span>
+        <span>BÉZIER OPTICS</span>
+      </div>
+
+      <nav class="tablist" aria-label="Optical presets" id="presetTabs"></nav>
+
+      <div class="topbar-actions">
+        <button type="button" class="icon-action-btn" id="btnResetView" title="Reset Zoom &amp; Pan (R)">
+          <span aria-hidden="true">⌖</span>
+          <span class="icon-label-text">View</span>
+        </button>
+        <button type="button" class="icon-action-btn" id="btnExportPng" title="Export PNG snapshot">
+          <span aria-hidden="true">↓</span>
+          <span class="icon-label-text">PNG</span>
+        </button>
+        <button type="button" class="icon-action-btn" id="sidebarToggleBtn" aria-expanded="true" aria-controls="controlSidebar" aria-label="Toggle controls panel">
+          <span aria-hidden="true">≡</span>
+          <span class="icon-label-text">Controls</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="control-sidebar" id="controlSidebar" aria-label="Optics controls">
+        <div class="sidebar-scroll">
+          <!-- Emitter -->
+          <section class="sidebar-group" aria-label="Light emitter">
+            <div class="group-header">
+              <span class="group-title">Emitter Source</span>
+              <span class="group-meta" id="emitterMeta">PARALLEL</span>
+            </div>
+            <div class="btn-row three" id="sourceTypeRow">
+              <button type="button" class="lab-btn" data-source="laser">Laser</button>
+              <button type="button" class="lab-btn is-active" data-source="parallel">Parallel</button>
+              <button type="button" class="lab-btn" data-source="radial">Radial</button>
+            </div>
+
+            <div class="lab-control">
+              <div class="lab-control-top">
+                <label for="sliderRayCount">Ray Count</label>
+                <span class="lab-readout" id="valRayCount">21</span>
+              </div>
+              <input type="range" class="lab-slider" id="sliderRayCount" min="1" max="120" step="1" value="21">
+            </div>
+
+            <div class="lab-control">
+              <div class="lab-control-top">
+                <label for="sliderSpread">Beam Width / Arc</label>
+                <span class="lab-readout" id="valSpread">180 px</span>
+              </div>
+              <input type="range" class="lab-slider" id="sliderSpread" min="10" max="420" step="2" value="180">
+            </div>
+
+            <div class="lab-control">
+              <div class="lab-control-top">
+                <label for="sliderBounces">Max Bounces</label>
+                <span class="lab-readout" id="valBounces">10</span>
+              </div>
+              <input type="range" class="lab-slider" id="sliderBounces" min="1" max="24" step="1" value="10">
+            </div>
+
+            <div class="lab-control">
+              <div class="lab-control-top">
+                <label for="colorCustom">Wavelength Color</label>
+                <span class="lab-readout" id="valColor">#00FFFF</span>
+              </div>
+              <div class="color-row">
+                <div class="swatch-strip" id="swatchStrip"></div>
+                <input type="color" class="color-picker-native" id="colorCustom" value="#00ffff" aria-label="Custom ray color">
+              </div>
+            </div>
+          </section>
+
+          <!-- Refraction & Dispersion -->
+          <section class="sidebar-group" aria-label="Material physics">
+            <div class="group-header">
+              <span class="group-title">Refraction &amp; Spectrum</span>
+              <span class="group-meta" id="spectrumMeta">MONO</span>
+            </div>
+            <div class="btn-row three" id="spectrumModeRow">
+              <button type="button" class="lab-btn is-active" data-spectrum="mono">Mono</button>
+              <button type="button" class="lab-btn" data-spectrum="rgb">RGB</button>
+              <button type="button" class="lab-btn" data-spectrum="spectral">7-Band</button>
+            </div>
+
+            <div class="lab-control">
+              <div class="lab-control-top">
+                <label for="sliderIor">Glass IOR (n₀)</label>
+                <span class="lab-readout" id="valIor">1.52</span>
+              </div>
+              <input type="range" class="lab-slider" id="sliderIor" min="1.00" max="2.42" step="0.01" value="1.52">
+            </div>
+
+            <div class="lab-control">
+              <div class="lab-control-top">
+                <label for="sliderDispersion">Cauchy Dispersion (B)</label>
+                <span class="lab-readout" id="valDispersion">0.030</span>
+              </div>
+              <input type="range" class="lab-slider" id="sliderDispersion" min="0.000" max="0.120" step="0.002" value="0.030">
+            </div>
+          </section>
+
+          <!-- Optical Elements -->
+          <section class="sidebar-group" aria-label="Optical elements">
+            <div class="group-header">
+              <span class="group-title">Bézier Elements</span>
+              <span class="group-meta" id="elemCountMeta">0</span>
+            </div>
+            <div class="btn-row three">
+              <button type="button" class="lab-btn" id="btnAddMirror">+ Mirror</button>
+              <button type="button" class="lab-btn accent-yellow" id="btnAddGlass">+ Glass</button>
+              <button type="button" class="lab-btn accent-magenta" id="btnAddAbsorber">+ Stop</button>
+            </div>
+            <div class="btn-row three">
+              <button type="button" class="lab-btn" id="btnDuplicate" disabled>Duplicate</button>
+              <button type="button" class="lab-btn" id="btnFlipNormal" disabled>Flip N</button>
+              <button type="button" class="lab-btn accent-magenta" id="btnDelete" disabled>Delete</button>
+            </div>
+            <div class="element-list" id="elementList" aria-label="Scene elements"></div>
+          </section>
+
+          <!-- Display & Debug -->
+          <section class="sidebar-group" aria-label="Display options">
+            <div class="group-header">
+              <span class="group-title">Display &amp; Debug</span>
+              <span class="group-meta" id="zoomMeta">100%</span>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="lab-btn" id="btnToggleNormals" aria-pressed="false">Normals</button>
+              <button type="button" class="lab-btn is-active" id="btnToggleHandles" aria-pressed="true">Handles</button>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="lab-btn is-active" id="btnToggleFresnel" aria-pressed="true">Fresnel Ghost</button>
+              <button type="button" class="lab-btn is-active" id="btnToggleGrid" aria-pressed="true">Grid</button>
+            </div>
+          </section>
+
+          <p class="sidebar-hint">
+            Drag emitter &amp; aim arrow. Drag curve endpoints or control handles (hold Shift to snap 15°). Scroll to zoom, drag empty space to pan. Keys: 1–5 presets, N normals, H handles, R reset view, Del remove.
+          </p>
+        </div>
+      </aside>
+
+      <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+
+      <main class="stage-panel" id="stagePanel">
+        <canvas id="opticsCanvas"></canvas>
+
+        <div class="stage-badge" aria-live="polite">
+          <span class="stage-badge-idx" id="stageBadgeIdx">01 / 05</span>
+          <span id="stageBadgeTitle">Parabolic Focus</span>
+        </div>
+
+        <div class="stage-metrics" aria-label="Raytracer telemetry">
+          <span>RAYS <span class="metric-val" id="metricRays">0</span></span>
+          <span>SEGS <span class="metric-val" id="metricSegs">0</span></span>
+          <span>HITS <span class="metric-val" id="metricHits">0</span></span>
+          <span>TIR <span class="metric-val tir" id="metricTir">0</span></span>
+        </div>
+
+        <div class="stage-info" id="stageInfo">
+          <div class="stage-info-sub" id="stageInfoSub">Concave Reflection</div>
+          <div class="stage-info-desc" id="stageInfoDesc"></div>
+          <div class="stage-info-math" id="stageInfoMath"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      // CONSTANTS & SPECTRAL DATA
+      // ============================================================
+      const MAX_RAY_LENGTH = 2600;
+      const EPS_HIT = 0.25;
+      const EPS_ZERO = 1e-9;
+
+      const MONO_SWATCHES = [
+        { hex: '#00ffff', label: 'Cyan 490nm' },
+        { hex: '#ff3b3b', label: 'Red 650nm' },
+        { hex: '#ff9500', label: 'Orange 605nm' },
+        { hex: '#ffff00', label: 'Yellow 575nm' },
+        { hex: '#00ff6a', label: 'Green 532nm' },
+        { hex: '#3d8bff', label: 'Blue 455nm' },
+        { hex: '#ff00ff', label: 'Magenta' }
+      ];
+
+      // Wavelengths in micrometers (µm) for Cauchy dispersion equation
+      // n(λ) = n0 + B * (1/λ² - 1/λ0²), reference λ0 = 0.5876 µm (Helium d-line)
+      const LAMBDA_REF_INV2 = 1 / (0.5876 * 0.5876);
+
+      const SPECTRAL_RGB = [
+        { name: 'R', lambda: 0.650, dark: '#ff2e2e', light: '#dc2626' },
+        { name: 'G', lambda: 0.532, dark: '#1cff6b', light: '#16a34a' },
+        { name: 'B', lambda: 0.450, dark: '#388bff', light: '#2563eb' }
+      ];
+
+      const SPECTRAL_7 = [
+        { name: 'R', lambda: 0.660, dark: '#ff2828', light: '#dc2626' },
+        { name: 'O', lambda: 0.605, dark: '#ff8a00', light: '#ea580c' },
+        { name: 'Y', lambda: 0.570, dark: '#ffee00', light: '#ca8a04' },
+        { name: 'G', lambda: 0.530, dark: '#1fff62', light: '#16a34a' },
+        { name: 'C', lambda: 0.490, dark: '#00f2ff', light: '#0891b2' },
+        { name: 'B', lambda: 0.450, dark: '#3876ff', light: '#2563eb' },
+        { name: 'V', lambda: 0.405, dark: '#b347ff', light: '#7c3aed' }
+      ];
+
+      // ============================================================
+      // PRESETS (World coords centered around 0,0; ~1000×640 framing)
+      // ============================================================
+      const PRESETS = [
+        {
+          id: 'parabolic',
+          shortName: 'Parabolic',
+          title: 'Parabolic Focus',
+          sub: 'Concave Mirror Caustic',
+          desc: 'Parallel rays reflect off a cubic Bézier approximation of a parabola and converge tightly at the focal point.',
+          math: 'R = D − 2(D·N)N  |  Cubic root solver B_y(t) = 0',
+          emitter: { type: 'parallel', x: -340, y: 0, angle: 0, rayCount: 25, spread: 300, color: '#00ffff' },
+          maxBounces: 6,
+          ior: 1.52,
+          dispersion: 0.03,
+          spectrumMode: 'mono',
+          elements: [
+            {
+              label: 'Parabolic Dish',
+              type: 'mirror',
+              p0: { x: 180, y: -230 },
+              p1: { x: 350, y: -85 },
+              p2: { x: 350, y: 85 },
+              p3: { x: 180, y: 230 }
+            }
+          ]
+        },
+        {
+          id: 'prism',
+          shortName: 'Prism',
+          title: 'Curved Prism Dispersion',
+          sub: 'Cauchy Chromatic Fan',
+          desc: 'White light splits into a 7-band spectrum inside a curved refractive prism. Try raising Dispersion or dragging the apex handle.',
+          math: 'n(λ) = n₀ + B(1/λ² − 1/λ₀²)  |  n₁ sin θ₁ = n₂ sin θ₂',
+          emitter: { type: 'parallel', x: -370, y: 125, angle: -0.22, rayCount: 3, spread: 18, color: '#ffffff' },
+          maxBounces: 10,
+          ior: 1.62,
+          dispersion: 0.068,
+          spectrumMode: 'spectral',
+          elements: [
+            {
+              label: 'Prism Face L',
+              type: 'glass',
+              p0: { x: -160, y: 170 },
+              p1: { x: -95, y: 40 },
+              p2: { x: -45, y: -75 },
+              p3: { x: 10, y: -185 }
+            },
+            {
+              label: 'Prism Face R',
+              type: 'glass',
+              p0: { x: 10, y: -185 },
+              p1: { x: 70, y: -75 },
+              p2: { x: 125, y: 40 },
+              p3: { x: 185, y: 170 }
+            },
+            {
+              label: 'Prism Base',
+              type: 'glass',
+              p0: { x: 185, y: 170 },
+              p1: { x: 70, y: 185 },
+              p2: { x: -45, y: 185 },
+              p3: { x: -160, y: 170 }
+            },
+            {
+              label: 'Screen Stop',
+              type: 'absorber',
+              p0: { x: 430, y: -220 },
+              p1: { x: 445, y: -70 },
+              p2: { x: 445, y: 70 },
+              p3: { x: 430, y: 220 }
+            }
+          ]
+        },
+        {
+          id: 'cavity',
+          shortName: 'Cavity',
+          title: 'Optical Cavity',
+          sub: 'Confocal Resonator',
+          desc: 'Paired concave mirrors trap beams inside a resonant optical cavity across many bounces. Aim slightly to see stable Lissajous paths.',
+          math: '0 < g₁g₂ < 1  |  Confocal stability criterion',
+          emitter: { type: 'laser', x: -140, y: -55, angle: 0.24, rayCount: 3, spread: 24, color: '#00ffff' },
+          maxBounces: 22,
+          ior: 1.52,
+          dispersion: 0.02,
+          spectrumMode: 'mono',
+          elements: [
+            {
+              label: 'Left Mirror',
+              type: 'mirror',
+              p0: { x: -240, y: -210 },
+              p1: { x: -370, y: -75 },
+              p2: { x: -370, y: 75 },
+              p3: { x: -240, y: 210 }
+            },
+            {
+              label: 'Right Mirror',
+              type: 'mirror',
+              p0: { x: 240, y: -210 },
+              p1: { x: 370, y: -75 },
+              p2: { x: 370, y: 75 },
+              p3: { x: 240, y: 210 }
+            },
+            {
+              label: 'Top Guard',
+              type: 'absorber',
+              p0: { x: -180, y: -280 },
+              p1: { x: -60, y: -280 },
+              p2: { x: 60, y: -280 },
+              p3: { x: 180, y: -280 }
+            }
+          ]
+        },
+        {
+          id: 'chaos',
+          shortName: 'Chaos',
+          title: 'Chaos Hallway',
+          sub: 'Diverging Sinai Billiard',
+          desc: 'Convex scattering walls amplify tiny angle differences exponentially, scattering an isotropic point source into chaotic ray paths.',
+          math: 'δθₙ ≈ Λⁿ δθ₀  |  Positive Lyapunov exponent',
+          emitter: { type: 'radial', x: -175, y: 0, angle: 0, rayCount: 48, spread: 360, color: '#ff00ff' },
+          maxBounces: 8,
+          ior: 1.52,
+          dispersion: 0.02,
+          spectrumMode: 'mono',
+          elements: [
+            {
+              label: 'North Wall',
+              type: 'mirror',
+              p0: { x: -400, y: -195 },
+              p1: { x: -140, y: -80 },
+              p2: { x: 140, y: -260 },
+              p3: { x: 400, y: -135 }
+            },
+            {
+              label: 'South Wall',
+              type: 'mirror',
+              p0: { x: -400, y: 195 },
+              p1: { x: -130, y: 65 },
+              p2: { x: 150, y: 255 },
+              p3: { x: 400, y: 135 }
+            },
+            {
+              label: 'Center Bumper',
+              type: 'mirror',
+              p0: { x: 15, y: -70 },
+              p1: { x: -75, y: -20 },
+              p2: { x: -75, y: 20 },
+              p3: { x: 15, y: 70 }
+            },
+            {
+              label: 'Back Scatter',
+              type: 'mirror',
+              p0: { x: -390, y: -155 },
+              p1: { x: -315, y: -55 },
+              p2: { x: -315, y: 55 },
+              p3: { x: -390, y: 155 }
+            }
+          ]
+        },
+        {
+          id: 'wavy',
+          shortName: 'Wavy Glass',
+          title: 'Wavy Glass',
+          sub: 'Refractive Caustics',
+          desc: 'A sinusoidal glass slab bends a wide parallel wavefront into glowing caustic cusps with chromatic dispersion and Fresnel reflections.',
+          math: 'I_ref = R₀ + (1−R₀)(1−cos θ)⁵  |  Schlick Fresnel',
+          emitter: { type: 'parallel', x: -380, y: 0, angle: 0, rayCount: 36, spread: 380, color: '#00ffff' },
+          maxBounces: 8,
+          ior: 1.54,
+          dispersion: 0.048,
+          spectrumMode: 'rgb',
+          elements: [
+            {
+              label: 'Glass Wave Front',
+              type: 'glass',
+              p0: { x: -110, y: -245 },
+              p1: { x: 35, y: -100 },
+              p2: { x: -245, y: 100 },
+              p3: { x: -95, y: 245 }
+            },
+            {
+              label: 'Glass Wave Back',
+              type: 'glass',
+              p0: { x: 55, y: -245 },
+              p1: { x: -75, y: -95 },
+              p2: { x: 185, y: 95 },
+              p3: { x: 40, y: 245 }
+            },
+            {
+              label: 'Detector Plane',
+              type: 'absorber',
+              p0: { x: 410, y: -255 },
+              p1: { x: 410, y: -85 },
+              p2: { x: 410, y: 85 },
+              p3: { x: 410, y: 255 }
+            }
+          ]
+        }
+      ];
+
+      // ============================================================
+      // APPLICATION STATE
+      // ============================================================
+      let nextElemId = 1;
+
+      const state = {
+        activePresetIdx: 0,
+        elements: [],
+        selectedElementId: null,
+        emitter: { type: 'parallel', x: -340, y: 0, angle: 0, rayCount: 25, spread: 300, color: '#00ffff' },
+        maxBounces: 6,
+        ior: 1.52,
+        dispersion: 0.03,
+        spectrumMode: 'mono',
+        showNormals: false,
+        showHandles: true,
+        showFresnel: true,
+        showGrid: true,
+        theme: document.documentElement.dataset.theme === 'light' ? 'light' : 'dark',
+        view: { x: 0, y: 0, zoom: 1 }
+      };
+
+      let interaction = {
+        mode: null, // 'emitter' | 'aim' | 'point' | 'pan'
+        elementId: null,
+        pointKey: null, // 'p0' | 'p1' | 'p2' | 'p3'
+        pointerId: null,
+        startScreenX: 0,
+        startScreenY: 0,
+        startViewX: 0,
+        startViewY: 0,
+        spaceHeld: false,
+        shiftHeld: false,
+        hoverTarget: null
+      };
+
+      let metrics = { rays: 0, segments: 0, hits: 0, tir: 0 };
+      let needsRender = true;
+      let rafId = null;
+
+      // ============================================================
+      // DOM REFERENCES
+      // ============================================================
+      const appShell = document.getElementById('appShell');
+      const sidebarToggleBtn = document.getElementById('sidebarToggleBtn');
+      const drawerBackdrop = document.getElementById('drawerBackdrop');
+      const presetTabs = document.getElementById('presetTabs');
+      const stagePanel = document.getElementById('stagePanel');
+      const canvas = document.getElementById('opticsCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const btnResetView = document.getElementById('btnResetView');
+      const btnExportPng = document.getElementById('btnExportPng');
+
+      const emitterMeta = document.getElementById('emitterMeta');
+      const sourceTypeRow = document.getElementById('sourceTypeRow');
+      const sliderRayCount = document.getElementById('sliderRayCount');
+      const valRayCount = document.getElementById('valRayCount');
+      const sliderSpread = document.getElementById('sliderSpread');
+      const valSpread = document.getElementById('valSpread');
+      const sliderBounces = document.getElementById('sliderBounces');
+      const valBounces = document.getElementById('valBounces');
+      const swatchStrip = document.getElementById('swatchStrip');
+      const colorCustom = document.getElementById('colorCustom');
+      const valColor = document.getElementById('valColor');
+
+      const spectrumMeta = document.getElementById('spectrumMeta');
+      const spectrumModeRow = document.getElementById('spectrumModeRow');
+      const sliderIor = document.getElementById('sliderIor');
+      const valIor = document.getElementById('valIor');
+      const sliderDispersion = document.getElementById('sliderDispersion');
+      const valDispersion = document.getElementById('valDispersion');
+
+      const elemCountMeta = document.getElementById('elemCountMeta');
+      const btnAddMirror = document.getElementById('btnAddMirror');
+      const btnAddGlass = document.getElementById('btnAddGlass');
+      const btnAddAbsorber = document.getElementById('btnAddAbsorber');
+      const btnDuplicate = document.getElementById('btnDuplicate');
+      const btnFlipNormal = document.getElementById('btnFlipNormal');
+      const btnDelete = document.getElementById('btnDelete');
+      const elementList = document.getElementById('elementList');
+
+      const zoomMeta = document.getElementById('zoomMeta');
+      const btnToggleNormals = document.getElementById('btnToggleNormals');
+      const btnToggleHandles = document.getElementById('btnToggleHandles');
+      const btnToggleFresnel = document.getElementById('btnToggleFresnel');
+      const btnToggleGrid = document.getElementById('btnToggleGrid');
+
+      const stageBadgeIdx = document.getElementById('stageBadgeIdx');
+      const stageBadgeTitle = document.getElementById('stageBadgeTitle');
+      const stageInfoSub = document.getElementById('stageInfoSub');
+      const stageInfoDesc = document.getElementById('stageInfoDesc');
+      const stageInfoMath = document.getElementById('stageInfoMath');
+
+      const metricRays = document.getElementById('metricRays');
+      const metricSegs = document.getElementById('metricSegs');
+      const metricHits = document.getElementById('metricHits');
+      const metricTir = document.getElementById('metricTir');
+
+      // ============================================================
+      // COORDINATE TRANSFORMS
+      // ============================================================
+      let canvasW = 800;
+      let canvasH = 600;
+      let dpr = 1;
+
+      function screenToWorld(sx, sy) {
+        return {
+          x: (sx - canvasW * 0.5) / state.view.zoom + state.view.x,
+          y: (sy - canvasH * 0.5) / state.view.zoom + state.view.y
+        };
+      }
+
+      function worldToScreen(wx, wy) {
+        return {
+          x: (wx - state.view.x) * state.view.zoom + canvasW * 0.5,
+          y: (wy - state.view.y) * state.view.zoom + canvasH * 0.5
+        };
+      }
+
+      function fitViewToScene() {
+        const baseScale = Math.min(canvasW / 1020, canvasH / 660);
+        state.view.x = 0;
+        state.view.y = 0;
+        state.view.zoom = Math.max(0.45, Math.min(1.6, baseScale * 0.94));
+        zoomMeta.textContent = Math.round(state.view.zoom * 100) + '%';
+        requestRender();
+      }
+
+      // ============================================================
+      // CUBIC BÉZIER MATH & ANALYTICAL RAY INTERSECTION
+      // ============================================================
+      function evalBezier(el, t) {
+        const mt = 1 - t;
+        const mt2 = mt * mt;
+        const t2 = t * t;
+        const a = mt2 * mt;
+        const b = 3 * mt2 * t;
+        const c = 3 * mt * t2;
+        const d = t2 * t;
+        return {
+          x: a * el.p0.x + b * el.p1.x + c * el.p2.x + d * el.p3.x,
+          y: a * el.p0.y + b * el.p1.y + c * el.p2.y + d * el.p3.y
+        };
+      }
+
+      function evalBezierDeriv(el, t) {
+        const mt = 1 - t;
+        const a = 3 * mt * mt;
+        const b = 6 * mt * t;
+        const c = 3 * t * t;
+        return {
+          x: a * (el.p1.x - el.p0.x) + b * (el.p2.x - el.p1.x) + c * (el.p3.x - el.p2.x),
+          y: a * (el.p1.y - el.p0.y) + b * (el.p2.y - el.p1.y) + c * (el.p3.y - el.p2.y)
+        };
+      }
+
+      function evalBezierSecondDeriv(el, t) {
+        const mt = 1 - t;
+        return {
+          x: 6 * (mt * (el.p2.x - 2 * el.p1.x + el.p0.x) + t * (el.p3.x - 2 * el.p2.x + el.p1.x)),
+          y: 6 * (mt * (el.p2.y - 2 * el.p1.y + el.p0.y) + t * (el.p3.y - 2 * el.p2.y + el.p1.y))
+        };
+      }
+
+      function getBezierNormal(el, t) {
+        let d = evalBezierDeriv(el, t);
+        let len = Math.hypot(d.x, d.y);
+        if (len < 1e-6) {
+          d = evalBezierSecondDeriv(el, t);
+          len = Math.hypot(d.x, d.y);
+        }
+        if (len < 1e-6) return { x: 0, y: -1 };
+        return { x: -d.y / len, y: d.x / len };
+      }
+
+      function solveLinear(a, b) {
+        if (Math.abs(a) < EPS_ZERO) return [];
+        return [-b / a];
+      }
+
+      function solveQuadratic(a, b, c) {
+        if (Math.abs(a) < EPS_ZERO) return solveLinear(b, c);
+        const disc = b * b - 4 * a * c;
+        if (disc < -1e-12) return [];
+        if (disc <= 1e-12) return [-b / (2 * a)];
+        const s = Math.sqrt(disc);
+        return [(-b - s) / (2 * a), (-b + s) / (2 * a)];
+      }
+
+      // Real roots of a*t³ + b*t² + c*t + d = 0
+      function solveCubicRoots(a, b, c, d) {
+        if (Math.abs(a) < 1e-10) {
+          return solveQuadratic(b, c, d);
+        }
+        const p = b / a;
+        const q = c / a;
+        const r = d / a;
+
+        // Depressed cubic: u³ + P*u + Q = 0, t = u - p/3
+        const P = q - (p * p) / 3;
+        const Q = (2 * p * p * p) / 27 - (p * q) / 3 + r;
+        const disc = (Q * Q) / 4 + (P * P * P) / 27;
+        const offset = p / 3;
+
+        if (disc > 1e-12) {
+          const s = Math.sqrt(disc);
+          const u = Math.cbrt(-Q / 2 + s);
+          const v = Math.cbrt(-Q / 2 - s);
+          return [u + v - offset];
+        }
+        if (Math.abs(disc) <= 1e-12) {
+          if (Math.abs(Q) < 1e-12) return [-offset];
+          const u = Math.cbrt(-Q / 2);
+          return [2 * u - offset, -u - offset];
+        }
+        // Three distinct real roots
+        const rho = Math.sqrt(Math.max(0, -(P * P * P) / 27));
+        const cosArg = Math.max(-1, Math.min(1, -Q / (2 * rho)));
+        const phi = Math.acos(cosArg);
+        const m = 2 * Math.cbrt(rho);
+        return [
+          m * Math.cos(phi / 3) - offset,
+          m * Math.cos((phi + 2 * Math.PI) / 3) - offset,
+          m * Math.cos((phi + 4 * Math.PI) / 3) - offset
+        ];
+      }
+
+      // Intersect ray (ox, oy) + s*(dx, dy) with cubic Bézier element
+      function intersectRayBezier(ox, oy, dx, dy, el) {
+        // Quick AABB broadphase rejection using control polygon hull
+        const minX = Math.min(el.p0.x, el.p1.x, el.p2.x, el.p3.x) - 1;
+        const maxX = Math.max(el.p0.x, el.p1.x, el.p2.x, el.p3.x) + 1;
+        const minY = Math.min(el.p0.y, el.p1.y, el.p2.y, el.p3.y) - 1;
+        const maxY = Math.max(el.p0.y, el.p1.y, el.p2.y, el.p3.y) + 1;
+
+        let tMin = 0;
+        let tMax = MAX_RAY_LENGTH;
+        if (Math.abs(dx) > 1e-9) {
+          const tx1 = (minX - ox) / dx;
+          const tx2 = (maxX - ox) / dx;
+          tMin = Math.max(tMin, Math.min(tx1, tx2));
+          tMax = Math.min(tMax, Math.max(tx1, tx2));
+        } else if (ox < minX || ox > maxX) {
+          return null;
+        }
+        if (Math.abs(dy) > 1e-9) {
+          const ty1 = (minY - oy) / dy;
+          const ty2 = (maxY - oy) / dy;
+          tMin = Math.max(tMin, Math.min(ty1, ty2));
+          tMax = Math.min(tMax, Math.max(ty1, ty2));
+        } else if (oy < minY || oy > maxY) {
+          return null;
+        }
+        if (tMax < tMin) return null;
+
+        // Transform control points into ray perpendicular coordinate:
+        // y_local = -dy*(px - ox) + dx*(py - oy)
+        const y0 = -dy * (el.p0.x - ox) + dx * (el.p0.y - oy);
+        const y1 = -dy * (el.p1.x - ox) + dx * (el.p1.y - oy);
+        const y2 = -dy * (el.p2.x - ox) + dx * (el.p2.y - oy);
+        const y3 = -dy * (el.p3.x - ox) + dx * (el.p3.y - oy);
+
+        // Bernstein to power basis: a*t³ + b*t² + c*t + d = 0
+        const a = -y0 + 3 * y1 - 3 * y2 + y3;
+        const b = 3 * y0 - 6 * y1 + 3 * y2;
+        const c = -3 * y0 + 3 * y1;
+        const d = y0;
+
+        const roots = solveCubicRoots(a, b, c, d);
+        let bestHit = null;
+
+        for (let i = 0; i < roots.length; i++) {
+          let t = roots[i];
+          if (t < -1e-4 || t > 1 + 1e-4) continue;
+          t = Math.max(0, Math.min(1, t));
+
+          // Newton-Raphson polish for grazing accuracy
+          for (let k = 0; k < 2; k++) {
+            const f = ((a * t + b) * t + c) * t + d;
+            const df = (3 * a * t + 2 * b) * t + c;
+            if (Math.abs(df) > 1e-9) {
+              const nt = t - f / df;
+              if (nt >= -1e-5 && nt <= 1 + 1e-5) {
+                t = Math.max(0, Math.min(1, nt));
+              }
+            }
+          }
+
+          const pt = evalBezier(el, t);
+          const s = (pt.x - ox) * dx + (pt.y - oy) * dy;
+          if (s <= EPS_HIT) continue;
+
+          if (!bestHit || s < bestHit.dist) {
+            bestHit = {
+              dist: s,
+              t,
+              x: pt.x,
+              y: pt.y,
+              normal: getBezierNormal(el, t),
+              el
+            };
+          }
+        }
+        return bestHit;
+      }
+
+      // ============================================================
+      // OPTICAL PHYSICS (Reflection, Snell's Law, TIR, Schlick)
+      // ============================================================
+      function computeCauchyIor(baseIor, B, lambdaUm) {
+        if (!lambdaUm || B <= 0) return baseIor;
+        const n = baseIor + B * (1 / (lambdaUm * lambdaUm) - LAMBDA_REF_INV2);
+        return Math.max(1.0, Math.min(3.0, n));
+      }
+
+      function schlickReflectance(cosI, n1, n2) {
+        let r0 = (n1 - n2) / (n1 + n2);
+        r0 = r0 * r0;
+        const m = Math.max(0, Math.min(1, 1 - cosI));
+        return r0 + (1 - r0) * m * m * m * m * m;
+      }
+
+      function buildInitialRays() {
+        const em = state.emitter;
+        const rays = [];
+        const baseDx = Math.cos(em.angle);
+        const baseDy = Math.sin(em.angle);
+        const perpX = -baseDy;
+        const perpY = baseDx;
+
+        const bands = state.spectrumMode === 'spectral'
+          ? SPECTRAL_7
+          : state.spectrumMode === 'rgb'
+            ? SPECTRAL_RGB
+            : [{ name: 'M', lambda: null, dark: em.color, light: darkenForLightMode(em.color) }];
+
+        const count = Math.max(1, em.rayCount);
+
+        for (let i = 0; i < count; i++) {
+          let ox = em.x;
+          let oy = em.y;
+          let dx = baseDx;
+          let dy = baseDy;
+
+          if (em.type === 'parallel') {
+            const frac = count === 1 ? 0 : (i / (count - 1)) - 0.5;
+            const offset = frac * em.spread;
+            ox = em.x + perpX * offset;
+            oy = em.y + perpY * offset;
+          } else if (em.type === 'laser') {
+            if (count > 1) {
+              const frac = (i / (count - 1)) - 0.5;
+              const offset = frac * Math.min(16, em.spread * 0.12);
+              ox = em.x + perpX * offset;
+              oy = em.y + perpY * offset;
+            }
+          } else if (em.type === 'radial') {
+            const arcRad = (Math.max(10, Math.min(360, em.spread)) * Math.PI) / 180;
+            const theta = arcRad >= Math.PI * 1.99
+              ? em.angle + (i / count) * Math.PI * 2
+              : em.angle + (count === 1 ? 0 : ((i / (count - 1)) - 0.5) * arcRad);
+            dx = Math.cos(theta);
+            dy = Math.sin(theta);
+          }
+
+          for (let b = 0; b < bands.length; b++) {
+            const band = bands[b];
+            rays.push({
+              ox,
+              oy,
+              dx,
+              dy,
+              bouncesLeft: state.maxBounces,
+              intensity: 1.0 / (bands.length === 1 ? 1 : Math.pow(bands.length, 0.22)),
+              color: state.theme === 'light' ? band.light : band.dark,
+              lambda: band.lambda,
+              isGhost: false
+            });
+          }
+        }
+        return rays;
+      }
+
+      function traceAllRays() {
+        const stack = buildInitialRays();
+        const segments = [];
+        const hitPoints = [];
+        let tirCount = 0;
+        let hitCount = 0;
+        const primaryCount = stack.length;
+
+        const maxSegments = 4800;
+
+        while (stack.length > 0 && segments.length < maxSegments) {
+          const ray = stack.pop();
+          if (ray.bouncesLeft <= 0 || ray.intensity < 0.04) continue;
+
+          let closest = null;
+          for (let i = 0; i < state.elements.length; i++) {
+            const hit = intersectRayBezier(ray.ox, ray.oy, ray.dx, ray.dy, state.elements[i]);
+            if (hit && (!closest || hit.dist < closest.dist)) {
+              closest = hit;
+            }
+          }
+
+          if (!closest) {
+            segments.push({
+              x1: ray.ox,
+              y1: ray.oy,
+              x2: ray.ox + ray.dx * MAX_RAY_LENGTH,
+              y2: ray.oy + ray.dy * MAX_RAY_LENGTH,
+              color: ray.color,
+              intensity: ray.intensity,
+              isGhost: ray.isGhost
+            });
+            continue;
+          }
+
+          segments.push({
+            x1: ray.ox,
+            y1: ray.oy,
+            x2: closest.x,
+            y2: closest.y,
+            color: ray.color,
+            intensity: ray.intensity,
+            isGhost: ray.isGhost
+          });
+
+          hitCount++;
+          const el = closest.el;
+          let nx = closest.normal.x;
+          let ny = closest.normal.y;
+          const dotDN = ray.dx * nx + ray.dy * ny;
+
+          if (el.type === 'absorber') {
+            hitPoints.push({ x: closest.x, y: closest.y, kind: 'absorb', color: ray.color });
+            continue;
+          }
+
+          if (el.type === 'mirror') {
+            // Orient normal against incoming ray
+            if (dotDN > 0) {
+              nx = -nx;
+              ny = -ny;
+            }
+            const dDot = ray.dx * nx + ray.dy * ny;
+            const rdx = ray.dx - 2 * dDot * nx;
+            const rdy = ray.dy - 2 * dDot * ny;
+            const rLen = Math.hypot(rdx, rdy) || 1;
+            const ndx = rdx / rLen;
+            const ndy = rdy / rLen;
+
+            hitPoints.push({ x: closest.x, y: closest.y, kind: 'reflect', color: ray.color });
+
+            stack.push({
+              ox: closest.x + nx * 0.35,
+              oy: closest.y + ny * 0.35,
+              dx: ndx,
+              dy: ndy,
+              bouncesLeft: ray.bouncesLeft - 1,
+              intensity: ray.intensity * 0.96,
+              color: ray.color,
+              lambda: ray.lambda,
+              isGhost: ray.isGhost
+            });
+            continue;
+          }
+
+          if (el.type === 'glass') {
+            const nGlass = computeCauchyIor(state.ior, state.dispersion, ray.lambda);
+            const entering = dotDN < 0;
+            const n1 = entering ? 1.0 : nGlass;
+            const n2 = entering ? nGlass : 1.0;
+            if (!entering) {
+              nx = -nx;
+              ny = -ny;
+            }
+            const cosI = Math.max(0, -(ray.dx * nx + ray.dy * ny));
+            const eta = n1 / n2;
+            const k = 1 - eta * eta * (1 - cosI * cosI);
+
+            if (k < 0) {
+              // Total Internal Reflection!
+              tirCount++;
+              const rdx = ray.dx + 2 * cosI * nx;
+              const rdy = ray.dy + 2 * cosI * ny;
+              const rLen = Math.hypot(rdx, rdy) || 1;
+
+              hitPoints.push({ x: closest.x, y: closest.y, kind: 'tir', color: ray.color });
+
+              stack.push({
+                ox: closest.x + nx * 0.35,
+                oy: closest.y + ny * 0.35,
+                dx: rdx / rLen,
+                dy: rdy / rLen,
+                bouncesLeft: ray.bouncesLeft - 1,
+                intensity: ray.intensity * 0.95,
+                color: ray.color,
+                lambda: ray.lambda,
+                isGhost: ray.isGhost
+              });
+            } else {
+              const cosT = Math.sqrt(k);
+              const tdx = eta * ray.dx + (eta * cosI - cosT) * nx;
+              const tdy = eta * ray.dy + (eta * cosI - cosT) * ny;
+              const tLen = Math.hypot(tdx, tdy) || 1;
+              const fresnelR = schlickReflectance(cosI, n1, n2);
+
+              hitPoints.push({ x: closest.x, y: closest.y, kind: 'refract', color: ray.color });
+
+              // Transmitted ray
+              stack.push({
+                ox: closest.x - nx * 0.35,
+                oy: closest.y - ny * 0.35,
+                dx: tdx / tLen,
+                dy: tdy / tLen,
+                bouncesLeft: ray.bouncesLeft - 1,
+                intensity: ray.intensity * (state.showFresnel ? Math.max(0.42, 1 - fresnelR * 0.7) : 0.97),
+                color: ray.color,
+                lambda: ray.lambda,
+                isGhost: ray.isGhost
+              });
+
+              // Optional subtle Fresnel reflected ghost ray
+              if (state.showFresnel && !ray.isGhost && fresnelR > 0.03 && ray.bouncesLeft > 1) {
+                const rdx = ray.dx + 2 * cosI * nx;
+                const rdy = ray.dy + 2 * cosI * ny;
+                const rLen = Math.hypot(rdx, rdy) || 1;
+                stack.push({
+                  ox: closest.x + nx * 0.35,
+                  oy: closest.y + ny * 0.35,
+                  dx: rdx / rLen,
+                  dy: rdy / rLen,
+                  bouncesLeft: Math.min(3, ray.bouncesLeft - 1),
+                  intensity: ray.intensity * Math.max(0.14, Math.min(0.48, fresnelR * 1.4)),
+                  color: ray.color,
+                  lambda: ray.lambda,
+                  isGhost: true
+                });
+              }
+            }
+          }
+        }
+
+        metrics = {
+          rays: primaryCount,
+          segments: segments.length,
+          hits: hitCount,
+          tir: tirCount
+        };
+        return { segments, hitPoints };
+      }
+
+      // Darken neon colors slightly for readability on light drafting theme
+      function darkenForLightMode(hex) {
+        const clean = hex.replace('#', '');
+        if (clean.length !== 6) return '#007a8a';
+        let r = parseInt(clean.slice(0, 2), 16);
+        let g = parseInt(clean.slice(2, 4), 16);
+        let b = parseInt(clean.slice(4, 6), 16);
+        const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        if (lum > 0.72) {
+          r = Math.round(r * 0.62);
+          g = Math.round(g * 0.62);
+          b = Math.round(b * 0.62);
+        }
+        return '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
+      }
+
+      // ============================================================
+      // RENDERING
+      // ============================================================
+      function drawGrid(isLight) {
+        if (!state.showGrid) return;
+        const stepWorld = 50;
+        const stepScreen = stepWorld * state.view.zoom;
+        if (stepScreen < 14) return;
+
+        const topLeft = screenToWorld(0, 0);
+        const bottomRight = screenToWorld(canvasW, canvasH);
+        const startX = Math.floor(topLeft.x / stepWorld) * stepWorld;
+        const startY = Math.floor(topLeft.y / stepWorld) * stepWorld;
+
+        ctx.save();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.065)' : 'rgba(255, 255, 255, 0.042)';
+        ctx.beginPath();
+        for (let x = startX; x <= bottomRight.x; x += stepWorld) {
+          const sx = Math.round((x - state.view.x) * state.view.zoom + canvasW * 0.5) + 0.5;
+          ctx.moveTo(sx, 0);
+          ctx.lineTo(sx, canvasH);
+        }
+        for (let y = startY; y <= bottomRight.y; y += stepWorld) {
+          const sy = Math.round((y - state.view.y) * state.view.zoom + canvasH * 0.5) + 0.5;
+          ctx.moveTo(0, sy);
+          ctx.lineTo(canvasW, sy);
+        }
+        ctx.stroke();
+
+        // Subtle origin crosshair axes
+        const ox = Math.round((0 - state.view.x) * state.view.zoom + canvasW * 0.5) + 0.5;
+        const oy = Math.round((0 - state.view.y) * state.view.zoom + canvasH * 0.5) + 0.5;
+        ctx.strokeStyle = isLight ? 'rgba(0, 122, 138, 0.16)' : 'rgba(0, 255, 255, 0.10)';
+        ctx.beginPath();
+        ctx.moveTo(ox, 0);
+        ctx.lineTo(ox, canvasH);
+        ctx.moveTo(0, oy);
+        ctx.lineTo(canvasW, oy);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawRays(segments, hitPoints, isLight) {
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.globalCompositeOperation = isLight ? 'source-over' : 'lighter';
+
+        // Group segments slightly by color for cleaner Canvas batching
+        for (let i = 0; i < segments.length; i++) {
+          const seg = segments[i];
+          const p1 = worldToScreen(seg.x1, seg.y1);
+          const p2 = worldToScreen(seg.x2, seg.y2);
+
+          // Wide optical glow pass
+          ctx.strokeStyle = seg.color;
+          ctx.globalAlpha = seg.intensity * (seg.isGhost ? 0.08 : isLight ? 0.14 : 0.18);
+          ctx.lineWidth = seg.isGhost ? 3.5 : 5.5;
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+
+          // Sharp beam pass
+          ctx.globalAlpha = Math.min(1, seg.intensity * (seg.isGhost ? 0.36 : isLight ? 0.85 : 0.78));
+          ctx.lineWidth = seg.isGhost ? 1.0 : 1.45;
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+
+          // Crisp hot core (dark mode, primary rays)
+          if (!isLight && !seg.isGhost && seg.intensity > 0.35) {
+            ctx.strokeStyle = '#ffffff';
+            ctx.globalAlpha = seg.intensity * 0.24;
+            ctx.lineWidth = 0.7;
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+          }
+        }
+
+        // Hit spark dots & TIR highlights
+        for (let i = 0; i < hitPoints.length; i++) {
+          const hp = hitPoints[i];
+          const sp = worldToScreen(hp.x, hp.y);
+          if (hp.kind === 'tir') {
+            ctx.globalAlpha = 0.9;
+            ctx.fillStyle = isLight ? '#ca8a04' : '#ffff00';
+            ctx.beginPath();
+            ctx.arc(sp.x, sp.y, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (hp.kind === 'absorb') {
+            ctx.globalAlpha = 0.72;
+            ctx.fillStyle = isLight ? '#b4009e' : '#ff00ff';
+            ctx.beginPath();
+            ctx.arc(sp.x, sp.y, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.globalAlpha = isLight ? 0.45 : 0.55;
+            ctx.fillStyle = isLight ? hp.color : '#ffffff';
+            ctx.beginPath();
+            ctx.arc(sp.x, sp.y, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function drawElements(isLight, hideUi) {
+        for (let i = 0; i < state.elements.length; i++) {
+          const el = state.elements[i];
+          const isSelected = !hideUi && el.id === state.selectedElementId;
+          const p0 = worldToScreen(el.p0.x, el.p0.y);
+          const p1 = worldToScreen(el.p1.x, el.p1.y);
+          const p2 = worldToScreen(el.p2.x, el.p2.y);
+          const p3 = worldToScreen(el.p3.x, el.p3.y);
+
+          ctx.save();
+          ctx.lineCap = 'round';
+
+          // Surface styling by material
+          if (el.type === 'mirror') {
+            ctx.strokeStyle = isLight ? 'rgba(0, 122, 138, 0.22)' : 'rgba(0, 255, 255, 0.26)';
+            ctx.lineWidth = isSelected ? 10 : 7;
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
+            ctx.stroke();
+
+            ctx.strokeStyle = isSelected ? (isLight ? '#007a8a' : '#00ffff') : (isLight ? '#0f172a' : '#d8f6ff');
+            ctx.lineWidth = isSelected ? 3.2 : 2.5;
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
+            ctx.stroke();
+          } else if (el.type === 'glass') {
+            ctx.strokeStyle = isLight ? 'rgba(2, 132, 199, 0.28)' : 'rgba(110, 225, 255, 0.28)';
+            ctx.lineWidth = isSelected ? 11 : 8;
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
+            ctx.stroke();
+
+            ctx.strokeStyle = isSelected ? (isLight ? '#9a6700' : '#ffff00') : (isLight ? '#0284c7' : '#80e5ff');
+            ctx.lineWidth = isSelected ? 2.6 : 2.0;
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
+            ctx.stroke();
+          } else {
+            // Absorber
+            ctx.strokeStyle = isLight ? 'rgba(180, 0, 158, 0.20)' : 'rgba(255, 0, 255, 0.22)';
+            ctx.lineWidth = isSelected ? 9 : 7;
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
+            ctx.stroke();
+
+            ctx.strokeStyle = isSelected ? (isLight ? '#b4009e' : '#ff00ff') : (isLight ? '#86198f' : '#c445c4');
+            ctx.setLineDash([7, 4]);
+            ctx.lineWidth = isSelected ? 3.2 : 2.6;
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          // Surface normals debug overlay
+          if (state.showNormals && !hideUi) {
+            const ticks = 9;
+            ctx.strokeStyle = isLight ? '#0891b2' : 'rgba(0, 255, 255, 0.72)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            for (let k = 1; k < ticks; k++) {
+              const t = k / ticks;
+              const pt = evalBezier(el, t);
+              const n = getBezierNormal(el, t);
+              const sp = worldToScreen(pt.x, pt.y);
+              const ep = worldToScreen(pt.x + n.x * 20, pt.y + n.y * 20);
+              ctx.moveTo(sp.x, sp.y);
+              ctx.lineTo(ep.x, ep.y);
+            }
+            ctx.stroke();
+          }
+
+          // Control arms & handles
+          if (state.showHandles && !hideUi) {
+            ctx.strokeStyle = isSelected
+              ? (isLight ? 'rgba(154, 103, 0, 0.75)' : 'rgba(255, 255, 0, 0.65)')
+              : (isLight ? 'rgba(15, 23, 42, 0.25)' : 'rgba(255, 255, 255, 0.22)');
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.moveTo(p3.x, p3.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+
+            // Control handles (squares for crisp lab aesthetic)
+            const handles = [p1, p2];
+            for (let h = 0; h < handles.length; h++) {
+              const hp = handles[h];
+              ctx.fillStyle = isSelected ? (isLight ? '#9a6700' : '#ffff00') : (isLight ? '#475569' : '#64748b');
+              ctx.fillRect(hp.x - 3.5, hp.y - 3.5, 7, 7);
+              ctx.strokeStyle = isLight ? '#ffffff' : '#05070a';
+              ctx.lineWidth = 1;
+              ctx.strokeRect(hp.x - 3.5, hp.y - 3.5, 7, 7);
+            }
+
+            // Endpoints (larger diamond/square)
+            const anchors = [p0, p3];
+            for (let a = 0; a < anchors.length; a++) {
+              const ap = anchors[a];
+              ctx.fillStyle = isSelected ? (isLight ? '#007a8a' : '#00ffff') : (isLight ? '#0f172a' : '#e2e8f0');
+              ctx.fillRect(ap.x - 4.5, ap.y - 4.5, 9, 9);
+              ctx.strokeStyle = isLight ? '#ffffff' : '#05070a';
+              ctx.lineWidth = 1.2;
+              ctx.strokeRect(ap.x - 4.5, ap.y - 4.5, 9, 9);
+            }
+          }
+
+          ctx.restore();
+        }
+      }
+
+      function getAimHandleWorld() {
+        const distWorld = 68 / state.view.zoom;
+        return {
+          x: state.emitter.x + Math.cos(state.emitter.angle) * Math.max(46, distWorld),
+          y: state.emitter.y + Math.sin(state.emitter.angle) * Math.max(46, distWorld)
+        };
+      }
+
+      function drawEmitter(isLight, hideUi) {
+        const em = state.emitter;
+        const pos = worldToScreen(em.x, em.y);
+        const accent = isLight ? darkenForLightMode(em.color) : em.color;
+
+        ctx.save();
+
+        // Emitter glow ring
+        if (!isLight) {
+          const grad = ctx.createRadialGradient(pos.x, pos.y, 2, pos.x, pos.y, 22);
+          grad.addColorStop(0, accent);
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.globalAlpha = 0.5;
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, 22, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+
+        // Parallel aperture bar preview
+        if (em.type === 'parallel') {
+          const px = -Math.sin(em.angle) * em.spread * 0.5;
+          const py = Math.cos(em.angle) * em.spread * 0.5;
+          const a = worldToScreen(em.x - px, em.y - py);
+          const b = worldToScreen(em.x + px, em.y + py);
+          ctx.strokeStyle = isLight ? 'rgba(15,23,42,0.45)' : 'rgba(255,255,255,0.45)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+
+        if (!hideUi) {
+          // Aim handle stem & arrow
+          const aimWorld = getAimHandleWorld();
+          const aim = worldToScreen(aimWorld.x, aimWorld.y);
+          ctx.strokeStyle = isLight ? 'rgba(0,122,138,0.8)' : 'rgba(0,255,255,0.75)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(pos.x, pos.y);
+          ctx.lineTo(aim.x, aim.y);
+          ctx.stroke();
+
+          ctx.fillStyle = isLight ? '#007a8a' : '#00ffff';
+          ctx.beginPath();
+          ctx.arc(aim.x, aim.y, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = isLight ? '#ffffff' : '#05070a';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+
+        // Emitter core
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = isLight ? '#0f172a' : '#ffffff';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function renderScene(opts = {}) {
+        const hideUi = Boolean(opts.hideUi);
+        const isLight = state.theme === 'light';
+
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = isLight ? '#f8fafc' : '#030508';
+        ctx.fillRect(0, 0, canvasW, canvasH);
+
+        drawGrid(isLight);
+
+        const { segments, hitPoints } = traceAllRays();
+        drawRays(segments, hitPoints, isLight);
+        drawElements(isLight, hideUi);
+        drawEmitter(isLight, hideUi);
+
+        ctx.restore();
+
+        // Telemetry readout
+        metricRays.textContent = String(metrics.rays);
+        metricSegs.textContent = String(metrics.segments);
+        metricHits.textContent = String(metrics.hits);
+        metricTir.textContent = String(metrics.tir);
+      }
+
+      function requestRender() {
+        needsRender = true;
+        if (rafId === null) {
+          rafId = window.requestAnimationFrame(() => {
+            rafId = null;
+            if (needsRender) {
+              needsRender = false;
+              renderScene();
+            }
+          });
+        }
+      }
+
+      // ============================================================
+      // HIT TESTING & POINTER INTERACTION
+      // ============================================================
+      function distToSegment(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len2 = dx * dx + dy * dy;
+        if (len2 === 0) return Math.hypot(px - x1, py - y1);
+        const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len2));
+        return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+      }
+
+      function pickTarget(sx, sy) {
+        const handleRadius = 13;
+
+        // 1. Aim handle
+        const aimW = getAimHandleWorld();
+        const aimS = worldToScreen(aimW.x, aimW.y);
+        if (Math.hypot(sx - aimS.x, sy - aimS.y) <= handleRadius) {
+          return { mode: 'aim' };
+        }
+
+        // 2. Emitter position
+        const emS = worldToScreen(state.emitter.x, state.emitter.y);
+        if (Math.hypot(sx - emS.x, sy - emS.y) <= 15) {
+          return { mode: 'emitter' };
+        }
+
+        // 3. Control points & endpoints (prioritize selected element first)
+        if (state.showHandles) {
+          const ordered = state.elements.slice().sort((a, b) =>
+            (b.id === state.selectedElementId ? 1 : 0) - (a.id === state.selectedElementId ? 1 : 0)
+          );
+          const keys = ['p0', 'p3', 'p1', 'p2'];
+          for (let i = 0; i < ordered.length; i++) {
+            const el = ordered[i];
+            for (let k = 0; k < keys.length; k++) {
+              const key = keys[k];
+              const pt = worldToScreen(el[key].x, el[key].y);
+              if (Math.hypot(sx - pt.x, sy - pt.y) <= handleRadius) {
+                return { mode: 'point', elementId: el.id, pointKey: key };
+              }
+            }
+          }
+        }
+
+        // 4. Curve body selection
+        let closestEl = null;
+        let closestDist = 14;
+        for (let i = 0; i < state.elements.length; i++) {
+          const el = state.elements[i];
+          let prev = worldToScreen(el.p0.x, el.p0.y);
+          for (let s = 1; s <= 28; s++) {
+            const w = evalBezier(el, s / 28);
+            const curr = worldToScreen(w.x, w.y);
+            const d = distToSegment(sx, sy, prev.x, prev.y, curr.x, curr.y);
+            if (d < closestDist) {
+              closestDist = d;
+              closestEl = el;
+            }
+            prev = curr;
+          }
+        }
+        if (closestEl) {
+          return { mode: 'select', elementId: closestEl.id };
+        }
+        return null;
+      }
+
+      function updateCursor() {
+        canvas.classList.remove('cursor-grab', 'cursor-grabbing', 'cursor-move');
+        if (interaction.mode === 'pan') {
+          canvas.classList.add('cursor-grabbing');
+        } else if (interaction.spaceHeld) {
+          canvas.classList.add('cursor-grab');
+        } else if (interaction.mode === 'emitter' || interaction.mode === 'aim' || interaction.mode === 'point') {
+          canvas.classList.add('cursor-move');
+        } else if (interaction.hoverTarget && interaction.hoverTarget.mode !== 'select') {
+          canvas.classList.add('cursor-move');
+        }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+
+        interaction.pointerId = e.pointerId;
+        interaction.startScreenX = sx;
+        interaction.startScreenY = sy;
+        interaction.shiftHeld = e.shiftKey;
+
+        if (e.button === 1 || interaction.spaceHeld) {
+          interaction.mode = 'pan';
+          interaction.startViewX = state.view.x;
+          interaction.startViewY = state.view.y;
+        } else {
+          const hit = pickTarget(sx, sy);
+          if (hit && hit.mode === 'select') {
+            state.selectedElementId = hit.elementId;
+            refreshElementList();
+            requestRender();
+            interaction.mode = 'pan';
+            interaction.startViewX = state.view.x;
+            interaction.startViewY = state.view.y;
+          } else if (hit) {
+            interaction.mode = hit.mode;
+            interaction.elementId = hit.elementId || null;
+            interaction.pointKey = hit.pointKey || null;
+            if (hit.elementId) {
+              state.selectedElementId = hit.elementId;
+              refreshElementList();
+            }
+          } else {
+            interaction.mode = 'pan';
+            interaction.startViewX = state.view.x;
+            interaction.startViewY = state.view.y;
+          }
+        }
+
+        if (canvas.setPointerCapture) {
+          try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        updateCursor();
+        requestRender();
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        interaction.shiftHeld = e.shiftKey;
+
+        if (!interaction.mode) {
+          interaction.hoverTarget = pickTarget(sx, sy);
+          updateCursor();
+          return;
+        }
+
+        if (interaction.mode === 'pan') {
+          state.view.x = interaction.startViewX - (sx - interaction.startScreenX) / state.view.zoom;
+          state.view.y = interaction.startViewY - (sy - interaction.startScreenY) / state.view.zoom;
+          requestRender();
+          return;
+        }
+
+        const w = screenToWorld(sx, sy);
+        if (interaction.mode === 'emitter') {
+          state.emitter.x = w.x;
+          state.emitter.y = w.y;
+          requestRender();
+          return;
+        }
+
+        if (interaction.mode === 'aim') {
+          let angle = Math.atan2(w.y - state.emitter.y, w.x - state.emitter.x);
+          if (e.shiftKey) {
+            const snap = Math.PI / 12; // 15°
+            angle = Math.round(angle / snap) * snap;
+          }
+          state.emitter.angle = angle;
+          requestRender();
+          return;
+        }
+
+        if (interaction.mode === 'point') {
+          const el = state.elements.find((item) => item.id === interaction.elementId);
+          if (!el) return;
+          const key = interaction.pointKey;
+
+          if (key === 'p0' || key === 'p3') {
+            const handleKey = key === 'p0' ? 'p1' : 'p2';
+            const dx = w.x - el[key].x;
+            const dy = w.y - el[key].y;
+            el[key].x = w.x;
+            el[key].y = w.y;
+            // Translate attached control handle with endpoint
+            el[handleKey].x += dx;
+            el[handleKey].y += dy;
+          } else {
+            const anchorKey = key === 'p1' ? 'p0' : 'p3';
+            let dx = w.x - el[anchorKey].x;
+            let dy = w.y - el[anchorKey].y;
+            if (e.shiftKey) {
+              const snap = Math.PI / 12; // 15°
+              const len = Math.hypot(dx, dy);
+              const ang = Math.round(Math.atan2(dy, dx) / snap) * snap;
+              dx = Math.cos(ang) * len;
+              dy = Math.sin(ang) * len;
+            }
+            el[key].x = el[anchorKey].x + dx;
+            el[key].y = el[anchorKey].y + dy;
+          }
+          requestRender();
+        }
+      });
+
+      function endPointer(e) {
+        if (interaction.pointerId !== null && canvas.hasPointerCapture && canvas.hasPointerCapture(interaction.pointerId)) {
+          try { canvas.releasePointerCapture(interaction.pointerId); } catch (_) {}
+        }
+        interaction.mode = null;
+        interaction.elementId = null;
+        interaction.pointKey = null;
+        interaction.pointerId = null;
+        updateCursor();
+      }
+
+      canvas.addEventListener('pointerup', endPointer);
+      canvas.addEventListener('pointercancel', endPointer);
+
+      // Scroll to zoom around cursor
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        const before = screenToWorld(sx, sy);
+        const factor = e.deltaY < 0 ? 1.12 : 0.89;
+        state.view.zoom = Math.max(0.25, Math.min(4.0, state.view.zoom * factor));
+        state.view.x = before.x - (sx - canvasW * 0.5) / state.view.zoom;
+        state.view.y = before.y - (sy - canvasH * 0.5) / state.view.zoom;
+        zoomMeta.textContent = Math.round(state.view.zoom * 100) + '%';
+        requestRender();
+      }, { passive: false });
+
+      // ============================================================
+      // PRESET & UI HELPERS (Zero innerHTML with dynamic data)
+      // ============================================================
+      function clonePoint(p) {
+        return { x: p.x, y: p.y };
+      }
+
+      function loadPreset(idx) {
+        const clamped = Math.max(0, Math.min(PRESETS.length - 1, idx));
+        const p = PRESETS[clamped];
+        state.activePresetIdx = clamped;
+        state.emitter = {
+          type: p.emitter.type,
+          x: p.emitter.x,
+          y: p.emitter.y,
+          angle: p.emitter.angle,
+          rayCount: p.emitter.rayCount,
+          spread: p.emitter.spread,
+          color: p.emitter.color
+        };
+        state.maxBounces = p.maxBounces;
+        state.ior = p.ior;
+        state.dispersion = p.dispersion;
+        state.spectrumMode = p.spectrumMode;
+        state.elements = p.elements.map((el) => ({
+          id: nextElemId++,
+          label: el.label,
+          type: el.type,
+          p0: clonePoint(el.p0),
+          p1: clonePoint(el.p1),
+          p2: clonePoint(el.p2),
+          p3: clonePoint(el.p3)
+        }));
+        state.selectedElementId = state.elements.length > 0 ? state.elements[0].id : null;
+
+        fitViewToScene();
+        syncUiFromState();
+        requestRender();
+      }
+
+      function syncUiFromState() {
+        const p = PRESETS[state.activePresetIdx];
+        const idxStr = String(state.activePresetIdx + 1).padStart(2, '0') + ' / ' + String(PRESETS.length).padStart(2, '0');
+        stageBadgeIdx.textContent = idxStr;
+        stageBadgeTitle.textContent = p.title;
+        stageInfoSub.textContent = p.sub;
+        stageInfoDesc.textContent = p.desc;
+        stageInfoMath.textContent = p.math;
+
+        Array.from(presetTabs.children).forEach((btn, i) => {
+          btn.classList.toggle('active', i === state.activePresetIdx);
+          btn.setAttribute('aria-current', i === state.activePresetIdx ? 'true' : 'false');
+        });
+
+        emitterMeta.textContent = state.emitter.type.toUpperCase();
+        Array.from(sourceTypeRow.querySelectorAll('button')).forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.source === state.emitter.type);
+        });
+
+        sliderRayCount.value = String(state.emitter.rayCount);
+        valRayCount.textContent = String(state.emitter.rayCount);
+        sliderSpread.value = String(state.emitter.spread);
+        valSpread.textContent = state.emitter.type === 'radial'
+          ? state.emitter.spread + '°'
+          : state.emitter.spread + ' px';
+        sliderBounces.value = String(state.maxBounces);
+        valBounces.textContent = String(state.maxBounces);
+
+        colorCustom.value = state.emitter.color;
+        valColor.textContent = state.emitter.color.toUpperCase();
+        Array.from(swatchStrip.children).forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.color === state.emitter.color.toLowerCase());
+        });
+
+        spectrumMeta.textContent = state.spectrumMode === 'spectral'
+          ? '7-BAND'
+          : state.spectrumMode === 'rgb'
+            ? 'RGB'
+            : 'MONO';
+        Array.from(spectrumModeRow.querySelectorAll('button')).forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.spectrum === state.spectrumMode);
+        });
+
+        sliderIor.value = state.ior.toFixed(2);
+        valIor.textContent = state.ior.toFixed(2);
+        sliderDispersion.value = state.dispersion.toFixed(3);
+        valDispersion.textContent = state.dispersion.toFixed(3);
+
+        btnToggleNormals.classList.toggle('is-active', state.showNormals);
+        btnToggleNormals.setAttribute('aria-pressed', String(state.showNormals));
+        btnToggleHandles.classList.toggle('is-active', state.showHandles);
+        btnToggleHandles.setAttribute('aria-pressed', String(state.showHandles));
+        btnToggleFresnel.classList.toggle('is-active', state.showFresnel);
+        btnToggleFresnel.setAttribute('aria-pressed', String(state.showFresnel));
+        btnToggleGrid.classList.toggle('is-active', state.showGrid);
+        btnToggleGrid.setAttribute('aria-pressed', String(state.showGrid));
+
+        refreshElementList();
+      }
+
+      function refreshElementList() {
+        elemCountMeta.textContent = String(state.elements.length);
+        const hasSel = state.elements.some((el) => el.id === state.selectedElementId);
+        btnDuplicate.disabled = !hasSel;
+        btnFlipNormal.disabled = !hasSel;
+        btnDelete.disabled = !hasSel;
+
+        while (elementList.firstChild) {
+          elementList.removeChild(elementList.firstChild);
+        }
+
+        const isLight = state.theme === 'light';
+        for (let i = 0; i < state.elements.length; i++) {
+          const el = state.elements[i];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'element-item' + (el.id === state.selectedElementId ? ' selected' : '');
+
+          const left = document.createElement('span');
+          left.className = 'element-item-left';
+
+          const dot = document.createElement('span');
+          dot.className = 'elem-dot';
+          dot.style.background = el.type === 'mirror'
+            ? (isLight ? '#007a8a' : '#00ffff')
+            : el.type === 'glass'
+              ? (isLight ? '#9a6700' : '#ffff00')
+              : (isLight ? '#b4009e' : '#ff00ff');
+
+          const name = document.createElement('span');
+          name.className = 'elem-name';
+          name.textContent = el.label;
+
+          left.appendChild(dot);
+          left.appendChild(name);
+
+          const typeSpan = document.createElement('span');
+          typeSpan.className = 'elem-type';
+          typeSpan.textContent = el.type;
+
+          btn.appendChild(left);
+          btn.appendChild(typeSpan);
+          btn.addEventListener('click', () => {
+            state.selectedElementId = el.id;
+            refreshElementList();
+            requestRender();
+          });
+          elementList.appendChild(btn);
+        }
+      }
+
+      function addElement(type) {
+        const cx = state.view.x;
+        const cy = state.view.y;
+        const jitter = ((state.elements.length % 5) - 2) * 26;
+        const nameMap = { mirror: 'Mirror', glass: 'Glass Curve', absorber: 'Stop Baffle' };
+        const el = {
+          id: nextElemId++,
+          label: nameMap[type] + ' ' + (state.elements.length + 1),
+          type,
+          p0: { x: cx + jitter, y: cy - 120 },
+          p1: { x: cx + jitter + 60, y: cy - 45 },
+          p2: { x: cx + jitter + 60, y: cy + 45 },
+          p3: { x: cx + jitter, y: cy + 120 }
+        };
+        state.elements.push(el);
+        state.selectedElementId = el.id;
+        refreshElementList();
+        requestRender();
+      }
+
+      function duplicateSelected() {
+        const el = state.elements.find((item) => item.id === state.selectedElementId);
+        if (!el) return;
+        const copy = {
+          id: nextElemId++,
+          label: el.label + ' Copy',
+          type: el.type,
+          p0: { x: el.p0.x + 28, y: el.p0.y + 18 },
+          p1: { x: el.p1.x + 28, y: el.p1.y + 18 },
+          p2: { x: el.p2.x + 28, y: el.p2.y + 18 },
+          p3: { x: el.p3.x + 28, y: el.p3.y + 18 }
+        };
+        state.elements.push(copy);
+        state.selectedElementId = copy.id;
+        refreshElementList();
+        requestRender();
+      }
+
+      function flipSelectedNormal() {
+        const el = state.elements.find((item) => item.id === state.selectedElementId);
+        if (!el) return;
+        const tmp0 = el.p0; el.p0 = el.p3; el.p3 = tmp0;
+        const tmp1 = el.p1; el.p1 = el.p2; el.p2 = tmp1;
+        requestRender();
+      }
+
+      function deleteSelected() {
+        const idx = state.elements.findIndex((item) => item.id === state.selectedElementId);
+        if (idx === -1) return;
+        state.elements.splice(idx, 1);
+        state.selectedElementId = state.elements.length > 0 ? state.elements[Math.max(0, idx - 1)].id : null;
+        refreshElementList();
+        requestRender();
+      }
+
+      function buildStaticControls() {
+        // Preset tabs
+        PRESETS.forEach((p, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tab-btn';
+          const num = document.createElement('span');
+          num.className = 'tab-idx';
+          num.textContent = String(idx + 1).padStart(2, '0');
+          const lbl = document.createElement('span');
+          lbl.textContent = '· ' + p.shortName;
+          btn.appendChild(num);
+          btn.appendChild(lbl);
+          btn.addEventListener('click', () => loadPreset(idx));
+          presetTabs.appendChild(btn);
+        });
+
+        // Color swatches
+        MONO_SWATCHES.forEach((sw) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'swatch-btn';
+          btn.style.background = sw.hex;
+          btn.dataset.color = sw.hex;
+          btn.title = sw.label;
+          btn.setAttribute('aria-label', sw.label);
+          btn.addEventListener('click', () => {
+            state.emitter.color = sw.hex;
+            if (state.spectrumMode !== 'mono') state.spectrumMode = 'mono';
+            syncUiFromState();
+            requestRender();
+          });
+          swatchStrip.appendChild(btn);
+        });
+      }
+
+      // ============================================================
+      // CONTROL EVENT BINDINGS
+      // ============================================================
+      sourceTypeRow.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-source]');
+        if (!btn) return;
+        state.emitter.type = btn.dataset.source;
+        if (state.emitter.type === 'radial' && state.emitter.spread < 60) {
+          state.emitter.spread = 360;
+        } else if (state.emitter.type === 'parallel' && state.emitter.spread > 320) {
+          state.emitter.spread = 220;
+        }
+        syncUiFromState();
+        requestRender();
+      });
+
+      spectrumModeRow.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-spectrum]');
+        if (!btn) return;
+        state.spectrumMode = btn.dataset.spectrum;
+        syncUiFromState();
+        requestRender();
+      });
+
+      sliderRayCount.addEventListener('input', () => {
+        state.emitter.rayCount = parseInt(sliderRayCount.value, 10);
+        valRayCount.textContent = String(state.emitter.rayCount);
+        requestRender();
+      });
+
+      sliderSpread.addEventListener('input', () => {
+        state.emitter.spread = parseInt(sliderSpread.value, 10);
+        valSpread.textContent = state.emitter.type === 'radial'
+          ? state.emitter.spread + '°'
+          : state.emitter.spread + ' px';
+        requestRender();
+      });
+
+      sliderBounces.addEventListener('input', () => {
+        state.maxBounces = parseInt(sliderBounces.value, 10);
+        valBounces.textContent = String(state.maxBounces);
+        requestRender();
+      });
+
+      colorCustom.addEventListener('input', () => {
+        state.emitter.color = colorCustom.value.toLowerCase();
+        state.spectrumMode = 'mono';
+        syncUiFromState();
+        requestRender();
+      });
+
+      sliderIor.addEventListener('input', () => {
+        state.ior = parseFloat(sliderIor.value);
+        valIor.textContent = state.ior.toFixed(2);
+        requestRender();
+      });
+
+      sliderDispersion.addEventListener('input', () => {
+        state.dispersion = parseFloat(sliderDispersion.value);
+        valDispersion.textContent = state.dispersion.toFixed(3);
+        requestRender();
+      });
+
+      btnAddMirror.addEventListener('click', () => addElement('mirror'));
+      btnAddGlass.addEventListener('click', () => addElement('glass'));
+      btnAddAbsorber.addEventListener('click', () => addElement('absorber'));
+      btnDuplicate.addEventListener('click', duplicateSelected);
+      btnFlipNormal.addEventListener('click', flipSelectedNormal);
+      btnDelete.addEventListener('click', deleteSelected);
+
+      btnToggleNormals.addEventListener('click', () => {
+        state.showNormals = !state.showNormals;
+        syncUiFromState();
+        requestRender();
+      });
+      btnToggleHandles.addEventListener('click', () => {
+        state.showHandles = !state.showHandles;
+        syncUiFromState();
+        requestRender();
+      });
+      btnToggleFresnel.addEventListener('click', () => {
+        state.showFresnel = !state.showFresnel;
+        syncUiFromState();
+        requestRender();
+      });
+      btnToggleGrid.addEventListener('click', () => {
+        state.showGrid = !state.showGrid;
+        syncUiFromState();
+        requestRender();
+      });
+
+      btnResetView.addEventListener('click', fitViewToScene);
+
+      btnExportPng.addEventListener('click', () => {
+        renderScene({ hideUi: false });
+        const link = document.createElement('a');
+        link.download = 'bezier-optics-' + PRESETS[state.activePresetIdx].id + '.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      });
+
+      // Sidebar collapse toggle (mobile drawer + desktop collapse)
+      function setSidebarOpen(open) {
+        appShell.classList.toggle('sidebar-collapsed', !open);
+        sidebarToggleBtn.setAttribute('aria-expanded', String(open));
+        window.setTimeout(resizeCanvas, 20);
+      }
+
+      sidebarToggleBtn.addEventListener('click', () => {
+        const isCollapsed = appShell.classList.contains('sidebar-collapsed');
+        setSidebarOpen(isCollapsed);
+      });
+
+      drawerBackdrop.addEventListener('click', () => setSidebarOpen(false));
+
+      // Keyboard shortcuts
+      window.addEventListener('keydown', (e) => {
+        const tag = e.target && e.target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+        if (e.code === 'Space') {
+          interaction.spaceHeld = true;
+          updateCursor();
+          return;
+        }
+        if (e.key >= '1' && e.key <= String(PRESETS.length)) {
+          loadPreset(parseInt(e.key, 10) - 1);
+          return;
+        }
+        const k = e.key.toLowerCase();
+        if (k === 'n') {
+          state.showNormals = !state.showNormals;
+          syncUiFromState();
+          requestRender();
+        } else if (k === 'h') {
+          state.showHandles = !state.showHandles;
+          syncUiFromState();
+          requestRender();
+        } else if (k === 'r') {
+          fitViewToScene();
+        } else if (k === 'd' && state.selectedElementId !== null) {
+          duplicateSelected();
+        } else if (e.key === 'Delete' || e.key === 'Backspace') {
+          if (state.selectedElementId !== null) {
+            e.preventDefault();
+            deleteSelected();
+          }
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'Space') {
+          interaction.spaceHeld = false;
+          updateCursor();
+        }
+      });
+
+      // Theme sync via postMessage (strict origin check)
+      window.addEventListener('message', (event) => {
+        if (event.origin !== window.location.origin) return;
+        const data = event.data;
+        if (!data || data.type !== 'kyzer-theme') return;
+        const nextTheme = data.theme === 'light' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = nextTheme;
+        state.theme = nextTheme;
+        refreshElementList();
+        requestRender();
+      });
+
+      // ============================================================
+      // RESIZE & BOOTSTRAP
+      // ============================================================
+      function resizeCanvas() {
+        const rect = stagePanel.getBoundingClientRect();
+        canvasW = Math.max(1, Math.floor(rect.width));
+        canvasH = Math.max(1, Math.floor(rect.height));
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.floor(canvasW * dpr);
+        canvas.height = Math.floor(canvasH * dpr);
+        canvas.style.width = canvasW + 'px';
+        canvas.style.height = canvasH + 'px';
+        requestRender();
+      }
+
+      if (typeof ResizeObserver === 'function') {
+        const ro = new ResizeObserver(resizeCanvas);
+        ro.observe(stagePanel);
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      buildStaticControls();
+      if (window.innerWidth <= 768) {
+        appShell.classList.add('sidebar-collapsed');
+        sidebarToggleBtn.setAttribute('aria-expanded', 'false');
+      }
+      resizeCanvas();
+      loadPreset(0);
+    })();
+  </script>
+  <script src="../../../assets/js/standalone-nav.js" defer></script>
+</body>
+</html>

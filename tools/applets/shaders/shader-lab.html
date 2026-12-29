@@ -1,0 +1,2689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="keywords" content="Shaders, GLSL, WebGL, Optics">
+  <title>Shader Lab — Interactive GLSL &amp; Optics Workbench</title>
+  <style>
+    :root {
+      --bg: #07090d;
+      --surface: #0c1016;
+      --surface-alt: #11161f;
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --cyan: #00ffff;
+      --cyan-rgb: 0, 255, 255;
+      --magenta: #ff00ff;
+      --magenta-rgb: 255, 0, 255;
+      --yellow: #ffff00;
+      --yellow-rgb: 255, 255, 0;
+      --text: #d8e1ea;
+      --text-muted: #8b9bad;
+      --text-dim: #627285;
+      --heading: #f2f6fa;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      --sidebar-w: 296px;
+      --topbar-h: 46px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+      border-radius: 0;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      max-width: 100vw;
+      overflow: hidden;
+    }
+
+    /* Top Bar + Lab Tabs */
+    .topbar {
+      flex: 0 0 auto;
+      height: var(--topbar-h);
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      z-index: 40;
+      min-width: 0;
+    }
+
+    .brand-slot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      border-right: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--heading);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-pip {
+      width: 7px;
+      height: 7px;
+      background: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .tablist {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: stretch;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      min-width: 0;
+    }
+
+    .tablist::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 16px;
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--border);
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--heading);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.08);
+      border-bottom-color: var(--cyan);
+    }
+
+    .tab-btn[aria-selected="true"]:focus-visible {
+      outline-offset: -2px;
+    }
+
+    .tab-btn:focus-visible {
+      outline-offset: -2px;
+    }
+
+    .tab-idx {
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+
+    .tab-btn[aria-selected="true"] .tab-idx {
+      color: var(--cyan);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: stretch;
+      flex-shrink: 0;
+      border-left: 1px solid var(--border);
+    }
+
+    .icon-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 14px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .icon-action-btn:hover {
+      color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.06);
+    }
+
+    .icon-action-btn[aria-expanded="true"] {
+      color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.08);
+    }
+
+    .icon-action-btn:focus-visible {
+      outline-offset: -2px;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      position: relative;
+      flex: 1 1 auto;
+      display: flex;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    /* Control Sidebar (Left — keeps bottom-right #kyzer-standalone-hud completely clear) */
+    .control-sidebar {
+      flex: 0 0 var(--sidebar-w);
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      z-index: 30;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .app-shell.sidebar-collapsed .control-sidebar {
+      display: none;
+    }
+
+    .sidebar-scroll {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .sidebar-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-group:last-child {
+      border-bottom: none;
+      padding-bottom: 4px;
+    }
+
+    .group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .group-title {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .group-meta {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      color: var(--cyan);
+      letter-spacing: 0.04em;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .btn-row.tri {
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+    }
+
+    .lab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 32px;
+      padding: 6px 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .lab-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.08);
+    }
+
+    .lab-btn:active {
+      transform: scale(0.98);
+    }
+
+    .lab-btn.is-active {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: #05070a;
+    }
+
+    .lab-btn.is-active:hover {
+      color: #05070a;
+      background: #4dfdfd;
+      border-color: #4dfdfd;
+    }
+
+    .lab-btn.is-paused {
+      border-color: rgba(var(--yellow-rgb), 0.55);
+      color: var(--yellow);
+      background: rgba(var(--yellow-rgb), 0.08);
+    }
+
+    .lab-btn.is-paused:hover {
+      border-color: var(--yellow);
+      background: rgba(var(--yellow-rgb), 0.16);
+    }
+
+    .mode-counter {
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+
+    .preset-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 29px;
+      padding: 5px 7px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 10px;
+      text-align: left;
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color 0.12s ease, color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--heading);
+    }
+
+    .preset-btn.active {
+      border-color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.12);
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    .preset-key {
+      flex: 0 0 auto;
+      font-size: 9px;
+      color: var(--text-dim);
+      min-width: 12px;
+    }
+
+    .preset-btn.active .preset-key {
+      color: var(--cyan);
+    }
+
+    .preset-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Normalized Slider Control Rows */
+    .lab-control {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .lab-control-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .lab-control label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .lab-readout {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--cyan);
+      white-space: nowrap;
+    }
+
+    input[type="range"].lab-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 18px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"].lab-slider:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    /* WebKit Track & Thumb */
+    input[type="range"].lab-slider::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 0;
+    }
+
+    input[type="range"].lab-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 11px;
+      height: 14px;
+      margin-top: -6px;
+      background: var(--cyan);
+      border: 1px solid #05070a;
+      border-radius: 0;
+      transition: background-color 0.12s ease, transform 0.12s ease;
+    }
+
+    input[type="range"].lab-slider:hover::-webkit-slider-thumb {
+      background: #ffffff;
+      border-color: var(--cyan);
+    }
+
+    /* Firefox Track & Thumb */
+    input[type="range"].lab-slider::-moz-range-track {
+      width: 100%;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.22);
+      border: none;
+      border-radius: 0;
+    }
+
+    input[type="range"].lab-slider::-moz-range-thumb {
+      width: 11px;
+      height: 14px;
+      background: var(--cyan);
+      border: 1px solid #05070a;
+      border-radius: 0;
+      transition: background-color 0.12s ease;
+    }
+
+    input[type="range"].lab-slider:hover::-moz-range-thumb {
+      background: #ffffff;
+      border-color: var(--cyan);
+    }
+
+    /* Sidebar Footer Hint */
+    .sidebar-hint {
+      font-family: var(--mono);
+      font-size: 10px;
+      line-height: 1.5;
+      color: var(--text-dim);
+      padding-top: 2px;
+    }
+
+    .motion-notice {
+      display: none;
+      padding: 6px 8px;
+      border: 1px solid rgba(var(--yellow-rgb), 0.45);
+      background: rgba(var(--yellow-rgb), 0.07);
+      color: var(--yellow);
+      font-family: var(--mono);
+      font-size: 10px;
+      line-height: 1.4;
+    }
+
+    .motion-notice.visible {
+      display: block;
+    }
+
+    /* Canvas Stage */
+    .stage-panel {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 0;
+      background: #020306;
+      overflow: hidden;
+    }
+
+    #glcanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    #glcanvas.is-orbit {
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #glcanvas.is-orbit:active {
+      cursor: grabbing;
+    }
+
+    /* Subtle Canvas Readout Overlays */
+    .stage-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      max-width: calc(100% - 24px);
+      padding: 6px 10px;
+      background: rgba(7, 9, 13, 0.78);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--heading);
+    }
+
+    .stage-badge-idx {
+      color: var(--cyan);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .stage-badge-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .stage-info {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      max-width: min(500px, calc(100% - 310px));
+      padding: 9px 12px;
+      background: rgba(7, 9, 13, 0.82);
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--cyan);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stage-info-sub {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      color: var(--magenta);
+      text-transform: uppercase;
+    }
+
+    .stage-info-desc {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .stage-info-math {
+      font-family: var(--mono);
+      font-size: 10px;
+      line-height: 1.4;
+      color: var(--cyan);
+      background: rgba(0, 0, 0, 0.45);
+      padding: 4px 6px;
+      border: 1px solid rgba(var(--cyan-rgb), 0.18);
+      word-break: break-word;
+    }
+
+    .stage-info-sub:empty,
+    .stage-info-math:empty {
+      display: none;
+    }
+
+    .gl-error {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(7, 9, 13, 0.94);
+      z-index: 25;
+      text-align: center;
+    }
+
+    .gl-error.visible {
+      display: flex;
+    }
+
+    .gl-error-box {
+      max-width: 440px;
+      border: 1px solid rgba(var(--magenta-rgb), 0.6);
+      background: var(--surface);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .gl-error-title {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--magenta);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .gl-error-msg {
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+
+    .drawer-backdrop {
+      display: none;
+    }
+
+    /* Compact Desktop */
+    @media (max-width: 980px) {
+      .stage-info {
+        max-width: calc(100% - 24px);
+        bottom: 60px;
+      }
+      .brand-slot {
+        display: none;
+      }
+    }
+
+    /* Mobile Collapsible Drawer */
+    @media (max-width: 768px) {
+      :root {
+        --topbar-h: 44px;
+        --sidebar-w: min(310px, 88vw);
+      }
+
+      .tab-btn {
+        padding: 0 11px;
+        font-size: 10px;
+        gap: 5px;
+      }
+
+      .icon-action-btn {
+        padding: 0 10px;
+        font-size: 10px;
+      }
+
+      .control-sidebar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: var(--sidebar-w);
+        max-width: 100%;
+        box-shadow: 12px 0 36px rgba(0, 0, 0, 0.72);
+        z-index: 35;
+      }
+
+      .sidebar-scroll {
+        padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .app-shell:not(.sidebar-collapsed) .drawer-backdrop {
+        display: block;
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.48);
+        z-index: 32;
+      }
+
+      .stage-badge {
+        top: 10px;
+        left: 10px;
+        max-width: calc(100% - 20px);
+        font-size: 10px;
+        padding: 5px 8px;
+      }
+
+      .stage-info {
+        left: 10px;
+        right: 10px;
+        bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+        max-width: none;
+        padding: 7px 10px;
+      }
+
+      .stage-info-desc {
+        font-size: 11px;
+      }
+
+      .stage-info-math {
+        font-size: 9px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .icon-label-text {
+        display: none;
+      }
+      .stage-info-math {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tab-btn,
+      .icon-action-btn,
+      .control-sidebar,
+      .lab-btn,
+      .preset-btn,
+      input[type="range"].lab-slider::-webkit-slider-thumb,
+      input[type="range"].lab-slider::-moz-range-thumb {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <header class="topbar">
+      <div class="brand-slot">
+        <span class="brand-pip" aria-hidden="true"></span>
+        <span>SHADER LAB</span>
+      </div>
+
+      <nav class="tablist" role="tablist" aria-label="Shader laboratories">
+        <button type="button" class="tab-btn" role="tab" id="tab-holo-fx" data-tab="holo-fx" aria-controls="stage-panel" aria-selected="true" tabindex="0">
+          <span class="tab-idx">01</span>
+          <span>· Holo FX</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-holo-showcase" data-tab="holo-showcase" aria-controls="stage-panel" aria-selected="false" tabindex="-1">
+          <span class="tab-idx">02</span>
+          <span>· Holo Showcase</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-polarized" data-tab="polarized" aria-controls="stage-panel" aria-selected="false" tabindex="-1">
+          <span class="tab-idx">03</span>
+          <span>· Polarized</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-iridescent" data-tab="iridescent" aria-controls="stage-panel" aria-selected="false" tabindex="-1">
+          <span class="tab-idx">04</span>
+          <span>· Iridescent</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" class="icon-action-btn" id="sidebarToggleBtn" aria-expanded="true" aria-controls="controlSidebar" aria-label="Toggle controls panel">
+          <span aria-hidden="true">≡</span>
+          <span class="icon-label-text">Controls</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="control-sidebar" id="controlSidebar" aria-label="Shader controls">
+        <div class="sidebar-scroll">
+          <section class="sidebar-group" aria-label="Playback controls">
+            <div class="group-header">
+              <span class="group-title">Playback</span>
+              <span class="group-meta" id="playbackStatus">LIVE</span>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="lab-btn is-active" id="btnPlayPause" aria-pressed="true">Pause</button>
+              <button type="button" class="lab-btn" id="btnReset">Reset Defaults</button>
+            </div>
+            <div class="motion-notice" id="motionNotice">
+              Reduced motion detected — playback starts paused. Press Play to animate.
+            </div>
+            <div id="speedControlMount"></div>
+          </section>
+
+          <section class="sidebar-group" aria-label="Effect selection">
+            <div class="group-header">
+              <span class="group-title" id="modeGroupTitle">Effects</span>
+              <span class="group-meta" id="modeCounter">01 / 12</span>
+            </div>
+            <div class="btn-row tri">
+              <button type="button" class="lab-btn" id="btnPrev" aria-label="Previous mode">&lt; Prev</button>
+              <span class="mode-counter" id="modeKeyHint">Keys 1–=</span>
+              <button type="button" class="lab-btn" id="btnNext" aria-label="Next mode">Next &gt;</button>
+            </div>
+            <div class="preset-grid" id="presetGrid"></div>
+          </section>
+
+          <section class="sidebar-group" aria-label="Shader parameters">
+            <div class="group-header">
+              <span class="group-title">Parameters</span>
+              <span class="group-meta" id="labBadgeMeta">GLSL 300 ES</span>
+            </div>
+            <div id="paramsMount" class="lab-controls-stack"></div>
+          </section>
+
+          <div class="sidebar-hint" id="interactionHint"></div>
+        </div>
+      </aside>
+
+      <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+
+      <main class="stage-panel" id="stage-panel" role="tabpanel" aria-labelledby="tab-holo-fx">
+        <canvas id="glcanvas"></canvas>
+
+        <div class="stage-badge" aria-live="polite">
+          <span class="stage-badge-idx" id="stageBadgeIdx">01 / 12</span>
+          <span class="stage-badge-title" id="stageBadgeTitle">Laser Scanline Sweep</span>
+        </div>
+
+        <div class="stage-info" id="stageInfo">
+          <div class="stage-info-sub" id="stageInfoSub"></div>
+          <div class="stage-info-desc" id="stageInfoDesc"></div>
+          <div class="stage-info-math" id="stageInfoMath"></div>
+        </div>
+
+        <div class="gl-error" id="glError" role="alert">
+          <div class="gl-error-box">
+            <div class="gl-error-title" id="glErrorTitle">WebGL 2 Unavailable</div>
+            <div class="gl-error-msg" id="glErrorMsg"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Shared Fullscreen Quad Vertex Shader -->
+  <script id="vs-quad" type="x-shader/x-vertex">#version 300 es
+    in vec2 a_position;
+    void main() {
+      gl_Position = vec4(a_position, 0.0, 1.0);
+    }
+  </script>
+
+  <!-- 01 · Holographic FX Explorer (showcase1) -->
+  <script id="fs-holo-fx" type="x-shader/x-fragment">#version 300 es
+    precision highp float;
+
+    uniform vec2 u_resolution;
+    uniform float u_time;
+    uniform float u_click_time;
+    uniform vec2 u_mouse;
+    uniform int u_effect_mode;
+    uniform float u_intensity;
+    uniform float u_scale;
+    uniform float u_hue_shift;
+
+    out vec4 fragColor;
+
+    vec3 applyHueShift(vec3 col, float angleRad) {
+      if (abs(angleRad) < 0.0001) return col;
+      const vec3 k = vec3(0.57735027);
+      float c = cos(angleRad);
+      return max(col * c + cross(k, col) * sin(angleRad) + k * dot(k, col) * (1.0 - c), vec3(0.0));
+    }
+
+    vec2 hash22(vec2 p) {
+      p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
+      return fract(sin(p) * 43758.5453123);
+    }
+
+    float hash12(vec2 p) {
+      p = fract(p * vec2(234.34, 435.345));
+      p += dot(p, p + 34.23);
+      return fract(p.x * p.y);
+    }
+
+    vec4 hexGrid(vec2 p) {
+      vec2 s = vec2(1.7320508, 1.0);
+      vec4 hC = floor(vec4(p, p - vec2(0.5, 1.0)) / s.xyxy) + 0.5;
+      vec2 hA = p - hC.xy * s;
+      vec2 hB = p - (hC.zw + 0.5) * s;
+      return dot(hA, hA) < dot(hB, hB) ? vec4(hA, hC.xy) : vec4(hB, hC.zw + 0.5);
+    }
+
+    void main() {
+      vec2 uv = ((gl_FragCoord.xy - 0.5 * u_resolution.xy) / max(u_resolution.y, 1.0)) / max(u_scale, 0.1);
+      vec2 mouseNorm = ((u_mouse - 0.5 * u_resolution.xy) / max(u_resolution.y, 1.0)) / max(u_scale, 0.1);
+
+      vec3 bg = vec3(0.002, 0.005, 0.01);
+      vec3 fx = vec3(0.0);
+      vec3 cyan  = vec3(0.1, 0.75, 1.0);
+      vec3 white = vec3(0.9, 0.98, 1.0);
+
+      // 1. Laser Scanline Sweep
+      if (u_effect_mode == 0) {
+        float sweepY = sin(u_time * 2.0) * 0.4;
+        float lineDist = abs(uv.y - sweepY);
+        float laserLine = smoothstep(0.008, 0.0, lineDist);
+        float trail = smoothstep(0.3, 0.0, uv.y - sweepY) * step(sweepY, uv.y);
+        float grid = sin(uv.x * 200.0) * 0.5 + 0.5;
+
+        fx += cyan * laserLine * 3.5;
+        fx += vec3(0.0, 0.4, 0.8) * trail * grid * 1.2;
+      }
+      // 2. Glitch Chromatic Aberration
+      else if (u_effect_mode == 1) {
+        float glitchTrigger = step(0.85, hash12(vec2(floor(u_time * 15.0), 1.0)));
+        float sliceY = floor(uv.y * 30.0);
+        float sliceOffset = (hash12(vec2(sliceY, floor(u_time * 20.0))) - 0.5) * 0.12 * glitchTrigger;
+
+        vec2 gUV = uv + vec2(sliceOffset, 0.0);
+        fx.r += smoothstep(0.02, 0.0, abs(length(gUV + vec2(0.015 * glitchTrigger, 0.0)) - 0.3)) * 2.0;
+        fx.b += smoothstep(0.02, 0.0, abs(length(gUV - vec2(0.015 * glitchTrigger, 0.0)) - 0.3)) * 2.0;
+        fx.g += smoothstep(0.02, 0.0, abs(length(gUV) - 0.3)) * 1.5;
+      }
+      // 3. Fresnel Glass Depth Refraction
+      else if (u_effect_mode == 2) {
+        float d = length(uv) - 0.3;
+        float fresnel = pow(max(1.0 - clamp(abs(d), 0.0, 1.0), 0.0), 8.0);
+        float glassRim = smoothstep(0.02, 0.0, abs(d));
+
+        fx += cyan * glassRim * 3.0;
+        fx += white * fresnel * 0.8;
+      }
+      // 4. Digital Caustics Fluid
+      else if (u_effect_mode == 3) {
+        vec2 cUV = uv * 10.0;
+        float c1 = sin(cUV.x + u_time) + sin(cUV.y + u_time * 0.8);
+        float c2 = cos(cUV.x * 0.8 - u_time * 1.2) + cos(cUV.y * 1.2 + u_time);
+        float causticNet = pow(max(sin(c1 + c2), 0.0), 3.0);
+        fx += cyan * causticNet * smoothstep(0.5, 0.0, length(uv)) * 1.2;
+      }
+      // 5. Forcefield Hex Grid
+      else if (u_effect_mode == 4) {
+        vec4 hexCell = hexGrid(uv * 30.0);
+        float hexEdge = smoothstep(0.08, 0.02, length(hexCell.xy));
+        float pulse = sin(length(uv) * 20.0 - u_time * 5.0) * 0.5 + 0.5;
+        fx += cyan * hexEdge * pulse * 1.5;
+      }
+      // 6. Pseudo-3D Parallax Field
+      else if (u_effect_mode == 5) {
+        vec2 layer1 = uv + mouseNorm * 0.02;
+        vec2 layer2 = uv + mouseNorm * 0.05;
+        vec2 layer3 = uv + mouseNorm * 0.09;
+
+        float ring1 = smoothstep(0.01, 0.0, abs(length(layer1) - 0.15));
+        float ring2 = smoothstep(0.01, 0.0, abs(length(layer2) - 0.28));
+        float ring3 = smoothstep(0.01, 0.0, abs(length(layer3) - 0.40));
+
+        fx += vec3(0.1, 0.4, 0.8) * ring1 * 2.0;
+        fx += cyan * ring2 * 2.5;
+        fx += white * ring3 * 3.0;
+      }
+      // 7. Chromatic Thin-Film Interference
+      else if (u_effect_mode == 6) {
+        float d = length(uv);
+        float angle = atan(uv.y, uv.x);
+        float noiseVal = sin(d * 30.0 - u_time * 3.0 + sin(angle * 5.0));
+
+        vec3 iridescence = 0.5 + 0.5 * cos(u_time + d * 12.0 + vec3(0.0, 2.0, 4.0));
+        fx += iridescence * smoothstep(0.05, 0.0, abs(noiseVal)) * smoothstep(0.5, 0.0, d) * 1.8;
+      }
+      // 8. Matrix Data Stream
+      else if (u_effect_mode == 7) {
+        vec2 mUV = uv * vec2(40.0, 15.0);
+        float colIndex = floor(mUV.x);
+        float speed = 2.0 + hash12(vec2(colIndex, 1.0)) * 3.0;
+
+        float charPos = fract(mUV.y + u_time * speed + hash12(vec2(colIndex, 5.0)));
+        float charGlow = pow(max(charPos, 0.0), 5.0);
+        float pixelGrid = step(0.2, fract(mUV.x)) * step(0.2, fract(mUV.y));
+
+        fx += cyan * charGlow * pixelGrid * 2.5;
+      }
+      // 9. Orbital Acoustic Light Ring
+      else if (u_effect_mode == 8) {
+        float r = length(uv);
+        float a = atan(uv.y, uv.x);
+
+        float wave = sin(a * 12.0 + u_time * 4.0) * 0.03;
+        float ring1 = smoothstep(0.01, 0.0, abs(r - (0.25 + wave)));
+        float ring2 = smoothstep(0.005, 0.0, abs(r - (0.32 - wave * 0.5)));
+
+        fx += cyan * ring1 * 3.0;
+        fx += white * ring2 * 2.0;
+      }
+      // 10. Gravitational Lens Distortion
+      else if (u_effect_mode == 9) {
+        vec2 diff = uv - mouseNorm;
+        float lensDist = length(diff);
+        vec2 distortedUV = uv;
+        if (lensDist < 0.3 && lensDist > 0.0001) {
+          float warp = pow((0.3 - lensDist) / 0.3, 2.0);
+          distortedUV += normalize(diff) * warp * 0.15;
+        }
+
+        float grid = sin(distortedUV.x * 60.0) * sin(distortedUV.y * 60.0);
+        float gridLines = smoothstep(0.8, 1.0, grid);
+
+        fx += cyan * gridLines * 1.5;
+        fx += white * smoothstep(0.01, 0.0, abs(lensDist - 0.3)) * 2.0;
+      }
+      // 11. Voxel Grid Dissolve
+      else if (u_effect_mode == 10) {
+        vec2 vUV = floor(uv * 30.0) / 30.0;
+        float vHash = hash12(vUV + vec2(floor(u_time * 0.8)));
+
+        float dissolveThreshold = sin(u_time * 2.0) * 0.5 + 0.5;
+        if (vHash < dissolveThreshold && dissolveThreshold > 0.0001) {
+          vec2 localCell = fract(uv * 30.0) - 0.5;
+          float cube = smoothstep(0.4, 0.35, max(abs(localCell.x), abs(localCell.y)));
+          fx += cyan * cube * (vHash / dissolveThreshold) * 2.0;
+        }
+      }
+      // 12. Bioluminescent Neural Web
+      else if (u_effect_mode == 11) {
+        vec2 nUV = uv * 6.0;
+        float web = 0.0;
+        for (float i = 0.0; i < 3.0; i++) {
+          vec2 p = nUV + vec2(sin(u_time * 0.5 + i), cos(u_time * 0.3 + i));
+          float d = length(fract(p) - 0.5);
+          web += smoothstep(0.08, 0.0, d);
+        }
+        fx += cyan * web * 1.8;
+      }
+
+      // Preserve subtle click pulse response on u_click_time
+      float clickAge = u_time - u_click_time;
+      if (clickAge >= 0.0 && clickAge < 0.75) {
+        float clickRing = smoothstep(0.015, 0.0, abs(length(uv - mouseNorm) - clickAge * 0.75));
+        fx += white * clickRing * (1.0 - clickAge / 0.75) * 0.85;
+      }
+
+      vec3 finalColor = bg + applyHueShift(max(fx, vec3(0.0)), u_hue_shift) * u_intensity;
+      fragColor = vec4(finalColor, 1.0);
+    }
+  </script>
+
+  <!-- 02 · Advanced Holographic Showcase (showcase2) -->
+  <script id="fs-holo-showcase" type="x-shader/x-fragment">#version 300 es
+    precision highp float;
+
+    uniform vec2 u_resolution;
+    uniform float u_time;
+    uniform float u_click_time;
+    uniform vec2 u_mouse;
+    uniform int u_effect_mode;
+    uniform float u_intensity;
+    uniform float u_scale;
+    uniform float u_hue_shift;
+
+    out vec4 fragColor;
+
+    vec3 applyHueShift(vec3 col, float angleRad) {
+      if (abs(angleRad) < 0.0001) return col;
+      const vec3 k = vec3(0.57735027);
+      float c = cos(angleRad);
+      return max(col * c + cross(k, col) * sin(angleRad) + k * dot(k, col) * (1.0 - c), vec3(0.0));
+    }
+
+    float hash12(vec2 p) {
+      p = fract(p * vec2(234.34, 435.345));
+      p += dot(p, p + 34.23);
+      return fract(p.x * p.y);
+    }
+
+    vec3 hash32(vec2 p) {
+      vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+      p3 += dot(p3, p3.yzx + 33.33);
+      return fract((p3.xxx + p3.yyy) * p3.zzz);
+    }
+
+    float valueNoise(vec2 p) {
+      vec2 i = floor(p);
+      vec2 f = fract(p);
+      f = f * f * (3.0 - 2.0 * f);
+      float a = hash12(i);
+      float b = hash12(i + vec2(1.0, 0.0));
+      float c = hash12(i + vec2(0.0, 1.0));
+      float d = hash12(i + vec2(1.0, 1.0));
+      return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+    }
+
+    float fbm(vec2 p) {
+      float val = 0.0;
+      float amp = 0.5;
+      for (int i = 0; i < 4; i++) {
+        val += amp * valueNoise(p);
+        p *= 2.05;
+        amp *= 0.5;
+      }
+      return val;
+    }
+
+    void main() {
+      vec2 uv = ((gl_FragCoord.xy - 0.5 * u_resolution.xy) / max(u_resolution.y, 1.0)) / max(u_scale, 0.1);
+      vec2 mouseNorm = ((u_mouse - 0.5 * u_resolution.xy) / max(u_resolution.y, 1.0)) / max(u_scale, 0.1);
+
+      vec3 bg = vec3(0.002, 0.005, 0.01);
+      vec3 fx = vec3(0.0);
+      vec3 cyan  = vec3(0.12, 0.75, 1.0);
+      vec3 white = vec3(0.9, 0.98, 1.0);
+
+      // 1. Quantum Wave Interference
+      if (u_effect_mode == 0) {
+        vec2 p1 = vec2(-0.25 * sin(u_time * 0.8), 0.15 * cos(u_time * 0.5));
+        vec2 p2 = vec2(0.25 * cos(u_time * 0.7), -0.15 * sin(u_time * 0.9));
+
+        float w1 = sin(length(uv - p1) * 35.0 - u_time * 4.0);
+        float w2 = sin(length(uv - p2) * 35.0 - u_time * 4.0);
+        float interference = (w1 + w2) * 0.5;
+
+        float nodeLines = smoothstep(0.05, 0.0, abs(interference));
+        fx += cyan * nodeLines * 2.2;
+        fx += white * pow(max(smoothstep(0.7, 1.0, interference), 0.0), 2.0) * 1.5;
+      }
+      // 2. Holographic Volumetric Fog
+      else if (u_effect_mode == 1) {
+        vec2 fogUV = uv * 2.5 + vec2(u_time * 0.1, u_time * 0.05);
+        float density1 = fbm(fogUV);
+        float density2 = fbm(fogUV * 1.8 - vec2(u_time * 0.15));
+        float fog = pow(max(density1 * density2 * 3.2, 0.0), 2.0);
+
+        float backGlow = smoothstep(0.6, 0.0, length(uv));
+        fx += cyan * fog * backGlow * 2.5;
+        fx += vec3(0.02, 0.2, 0.4) * (1.0 - fog) * backGlow;
+      }
+      // 3. Chrono-Grid Temporal Distortion
+      else if (u_effect_mode == 2) {
+        float timeWarp = u_time + fbm(uv * 3.0 + u_time * 0.2) * 1.5;
+        vec2 warpedUV = uv + vec2(sin(timeWarp), cos(timeWarp)) * 0.03;
+
+        vec2 grid = abs(fract(warpedUV * 18.0 - 0.5) - 0.5);
+        float gridLine = smoothstep(0.03, 0.0, min(grid.x, grid.y));
+
+        fx += cyan * gridLine * 2.5;
+        fx += white * pow(max(gridLine, 0.0), 4.0) * 1.5;
+      }
+      // 4. Anisotropic Circuit Micro-Traces
+      else if (u_effect_mode == 3) {
+        vec2 gridUV = floor(uv * 20.0);
+        vec2 cellUV = fract(uv * 20.0) - 0.5;
+
+        float traceHash = hash12(gridUV);
+        float linePattern = 0.0;
+
+        if (traceHash > 0.5) {
+          linePattern = smoothstep(0.06, 0.0, abs(cellUV.x));
+        } else {
+          linePattern = smoothstep(0.06, 0.0, abs(cellUV.y));
+        }
+
+        float pulse = sin(gridUV.x * 0.5 + gridUV.y * 0.5 + u_time * 5.0) * 0.5 + 0.5;
+        pulse = pow(max(pulse, 0.0), 6.0);
+
+        fx += cyan * linePattern * 0.6;
+        fx += white * linePattern * pulse * 3.0;
+      }
+      // 5. Caustic Prismatic Edge Dispersion
+      else if (u_effect_mode == 4) {
+        float borderDist = abs(length(uv) - 0.3);
+        float rEdge = smoothstep(0.02, 0.0, abs(borderDist - 0.006));
+        float gEdge = smoothstep(0.02, 0.0, borderDist);
+        float bEdge = smoothstep(0.02, 0.0, abs(borderDist + 0.006));
+
+        fx.r += rEdge * 2.5;
+        fx.g += gEdge * 2.0;
+        fx.b += bEdge * 3.0;
+
+        float innerGlass = smoothstep(0.3, 0.0, length(uv));
+        fx += vec3(0.05, 0.2, 0.35) * innerGlass * 0.8;
+      }
+      // 6. Sub-Surface Scattering Glow
+      else if (u_effect_mode == 5) {
+        float dist = length(uv - mouseNorm);
+        float sss = exp(-dist * 4.0);
+        float core = smoothstep(0.08, 0.0, dist);
+
+        fx += cyan * sss * 2.0;
+        fx += white * core * 3.0;
+        fx += vec3(0.0, 0.3, 0.6) * exp(-dist * 1.5) * 1.0;
+      }
+      // 7. Holographic Moiré Rings
+      else if (u_effect_mode == 6) {
+        float r = length(uv);
+        float ring1 = sin(r * 120.0 + u_time * 2.0);
+
+        vec2 rotUV = vec2(uv.x * cos(0.15) - uv.y * sin(0.15), uv.x * sin(0.15) + uv.y * cos(0.15));
+        float ring2 = sin(length(rotUV) * 115.0 - u_time * 2.0);
+
+        float moire = smoothstep(0.1, 0.0, abs(ring1 * ring2));
+        fx += cyan * moire * 2.2;
+      }
+      // 8. Digital Plasma Arc Filaments
+      else if (u_effect_mode == 7) {
+        float arc = 0.0;
+        for (float i = 0.0; i < 4.0; i++) {
+          vec2 arcUV = uv * (1.5 + i * 0.5);
+          float n = fbm(arcUV * 3.0 + vec2(u_time * (2.0 + i)));
+          arc += smoothstep(0.03, 0.0, abs(uv.x - (n - 0.5) * 0.6));
+        }
+        fx += cyan * arc * 1.8;
+        fx += white * pow(max(arc, 0.0), 3.0) * 2.5;
+      }
+      // 9. Anamorphic Glare Streaks
+      else if (u_effect_mode == 8) {
+        float centerDot = smoothstep(0.05, 0.0, length(uv - mouseNorm));
+        float hStreak = exp(-abs(uv.y - mouseNorm.y) * 45.0) * smoothstep(0.8, 0.0, abs(uv.x - mouseNorm.x));
+
+        fx += white * centerDot * 3.0;
+        fx += cyan * hStreak * 3.5;
+      }
+      // 10. Cybernetic Hex-Voxel Topography
+      else if (u_effect_mode == 9) {
+        vec2 grid = abs(fract(uv * 15.0) - 0.5);
+        float cell = smoothstep(0.48, 0.42, max(grid.x, grid.y));
+
+        vec2 cellID = floor(uv * 15.0);
+        float height = sin(cellID.x * 0.5 + cellID.y * 0.5 + u_time * 3.0) * 0.5 + 0.5;
+
+        fx += cyan * cell * height * 2.2;
+        fx += white * smoothstep(0.45, 0.48, max(grid.x, grid.y)) * height * 1.5;
+      }
+      // 11. Polarized Crystal Lattice
+      else if (u_effect_mode == 10) {
+        float angle = atan(uv.y, uv.x);
+        float dist = length(uv);
+
+        float lattice = sin(angle * 8.0 + dist * 25.0 - u_time * 2.0);
+        vec3 crystalColor = 0.5 + 0.5 * cos(angle * 3.0 + u_time + vec3(0.0, 1.5, 3.0));
+
+        fx += crystalColor * smoothstep(0.1, 0.0, abs(lattice)) * smoothstep(0.5, 0.0, dist) * 2.2;
+      }
+      // 12. Holographic Dust Field
+      else if (u_effect_mode == 11) {
+        float dustAcc = 0.0;
+        for (float i = 0.0; i < 40.0; i++) {
+          vec3 p3 = hash32(vec2(i, 1.54));
+          float speed = 0.1 + p3.z * 0.2;
+
+          vec2 partPos = vec2(
+            (p3.x - 0.5) * 1.2,
+            fract(p3.y + u_time * speed) - 0.5
+          );
+
+          float d = length(uv - partPos);
+          float glint = sin(u_time * 5.0 + i) * 0.5 + 0.5;
+          dustAcc += smoothstep(0.008, 0.0, d) * glint;
+        }
+
+        fx += white * dustAcc * 2.5;
+        fx += cyan * dustAcc * 1.5;
+      }
+
+      float clickAge = u_time - u_click_time;
+      if (clickAge >= 0.0 && clickAge < 0.75) {
+        float clickRing = smoothstep(0.015, 0.0, abs(length(uv - mouseNorm) - clickAge * 0.75));
+        fx += white * clickRing * (1.0 - clickAge / 0.75) * 0.85;
+      }
+
+      vec3 finalColor = bg + applyHueShift(max(fx, vec3(0.0)), u_hue_shift) * u_intensity;
+      fragColor = vec4(finalColor, 1.0);
+    }
+  </script>
+
+  <!-- 03 · Polarized Light & Birefringence (showcase3) -->
+  <script id="fs-polarized" type="x-shader/x-fragment">#version 300 es
+    precision highp float;
+
+    uniform vec2 u_resolution;
+    uniform float u_time;
+    uniform vec2 u_mouse;
+    uniform int u_effect_mode;
+    uniform float u_intensity;
+    uniform float u_scale;
+    uniform float u_polarizer;
+    uniform float u_retardation;
+    uniform float u_hue_shift;
+
+    out vec4 fragColor;
+
+    vec3 applyHueShift(vec3 col, float angleRad) {
+      if (abs(angleRad) < 0.0001) return col;
+      const vec3 k = vec3(0.57735027);
+      float c = cos(angleRad);
+      return max(col * c + cross(k, col) * sin(angleRad) + k * dot(k, col) * (1.0 - c), vec3(0.0));
+    }
+
+    vec2 hash22(vec2 p) {
+      p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
+      return fract(sin(p) * 43758.5453123);
+    }
+
+    vec3 spectralPalette(float t) {
+      return 0.5 + 0.5 * cos(6.28318 * (t * vec3(1.0, 1.0, 1.0) + vec3(0.0, 0.33, 0.67)));
+    }
+
+    vec3 renderSpherulites(vec2 uv) {
+      vec2 st = uv * 4.5;
+      vec2 i_st = floor(st);
+      vec2 f_st = fract(st);
+
+      float minDist = 10.0;
+      vec2 closestSeedOffset = vec2(0.0);
+
+      for (int y = -1; y <= 1; y++) {
+        for (int x = -1; x <= 1; x++) {
+          vec2 neighbor = vec2(float(x), float(y));
+          vec2 seedPoint = hash22(i_st + neighbor);
+          seedPoint = 0.5 + 0.4 * sin(u_time * 0.3 + 6.2831 * seedPoint);
+          vec2 diff = neighbor + seedPoint - f_st;
+          float d = length(diff);
+          if (d < minDist) {
+            minDist = d;
+            closestSeedOffset = diff;
+          }
+        }
+      }
+
+      float angle = atan(closestSeedOffset.y, closestSeedOffset.x);
+      float crossAngle = angle + u_time * 0.1 + u_polarizer;
+      float extinction = pow(max(abs(sin(2.0 * crossAngle)), 0.0), 1.2);
+
+      float r = minDist * 12.0 * u_retardation - u_time * 0.5;
+      vec3 interferenceColor = 0.5 + 0.5 * cos(r + vec3(0.0, 2.0, 4.0));
+
+      float fibril = sin(angle * 32.0 + minDist * 40.0) * 0.15 + 0.85;
+
+      vec3 deepNavy = vec3(0.05, 0.08, 0.35);
+      vec3 hotPink  = vec3(1.0, 0.4, 0.6);
+      vec3 gold     = vec3(1.0, 0.8, 0.4);
+
+      vec3 baseCol = mix(deepNavy, hotPink, extinction);
+      baseCol = mix(baseCol, gold, pow(max(extinction, 0.0), 3.0));
+      baseCol *= interferenceColor * fibril;
+
+      return baseCol * 1.4;
+    }
+
+    vec3 renderStressBands(vec2 uv) {
+      vec2 p = uv * 2.2;
+
+      float ribs = sin(p.x * 24.0) * cos(p.y * 12.0);
+      float rimStress = pow(max(length(p), 0.0), 3.0) * 0.8;
+
+      vec2 mouseNorm = (((u_mouse - 0.5 * u_resolution.xy) / max(u_resolution.y, 1.0)) / max(u_scale, 0.1)) * 2.2;
+      float pointLoad = 0.3 / (length(p - mouseNorm) + 0.15);
+
+      float stress = ribs * 0.4 + rimStress + pointLoad + sin(p.x * 6.0 + p.y * 6.0 + u_time) * 0.3;
+
+      float fringePhase = stress * 4.0 * u_retardation - u_time * 0.4 + u_polarizer * 0.5;
+      vec3 fringeColor = spectralPalette(fringePhase);
+
+      float extinction = pow(max(abs(sin(fringePhase * 3.14159)), 0.0), 0.6);
+      float glassSpecular = pow(max(0.0, 1.0 - length(uv * 1.5)), 2.0) * 0.2;
+
+      return fringeColor * extinction + vec3(glassSpecular);
+    }
+
+    void main() {
+      vec2 uv = ((gl_FragCoord.xy - 0.5 * u_resolution.xy) / max(u_resolution.y, 1.0)) / max(u_scale, 0.1);
+
+      vec3 col = (u_effect_mode == 0) ? renderSpherulites(uv) : renderStressBands(uv);
+      col = applyHueShift(max(col, vec3(0.0)), u_hue_shift) * u_intensity;
+
+      fragColor = vec4(col, 1.0);
+    }
+  </script>
+
+  <!-- 04 · Iridescent & Optical Materials Laboratory (showcase4) -->
+  <script id="fs-iridescent" type="x-shader/x-fragment">#version 300 es
+    precision highp float;
+
+    uniform vec2 u_resolution;
+    uniform float u_time;
+    uniform vec2 u_mouse;
+    uniform int u_mode;
+    uniform float u_light_angle;
+    uniform float u_roughness;
+    uniform float u_film_scale;
+    uniform float u_exposure;
+    uniform float u_hue_shift;
+
+    out vec4 fragColor;
+
+    #define PI 3.14159265359
+    #define TWO_PI 6.28318530718
+
+    vec3 applyHueShift(vec3 col, float angleRad) {
+      if (abs(angleRad) < 0.0001) return col;
+      const vec3 k = vec3(0.57735027);
+      float c = cos(angleRad);
+      return max(col * c + cross(k, col) * sin(angleRad) + k * dot(k, col) * (1.0 - c), vec3(0.0));
+    }
+
+    mat2 rot2D(float a) {
+      float s = sin(a), c = cos(a);
+      return mat2(c, -s, s, c);
+    }
+
+    vec3 hash33(vec3 p) {
+      p = vec3(dot(p, vec3(127.1, 311.7, 74.7)),
+               dot(p, vec3(269.5, 183.3, 246.1)),
+               dot(p, vec3(113.5, 271.9, 124.6)));
+      return fract(sin(p) * 43758.5453123);
+    }
+
+    float sineOctaves(vec2 p, float time) {
+      float val = 0.0;
+      float amp = 0.5;
+      mat2 m = mat2(0.8, 0.6, -0.6, 0.8);
+      for (int i = 0; i < 4; i++) {
+        val += amp * (sin(p.x + time) * cos(p.y - time * 0.7));
+        p = m * p * 2.03;
+        amp *= 0.5;
+      }
+      return val;
+    }
+
+    vec3 thinFilmInterference(float thickness, float cosTheta, float n_film) {
+      vec3 wavelengths = vec3(650.0, 510.0, 475.0);
+      vec3 delta = (4.0 * PI * n_film * (thickness * u_film_scale) * cosTheta) / wavelengths;
+      return 0.5 + 0.5 * cos(delta);
+    }
+
+    // 1. Opalite
+    vec3 shadeOpalite(vec3 N, vec3 V, vec3 L) {
+      float NdotL = max(dot(N, L), 0.0);
+      float VdotL = dot(-V, L);
+      float NdotV = max(dot(N, V), 0.0);
+
+      float rayleigh = 1.0 + pow(clamp(1.0 - NdotV, 0.0, 1.0), 3.0);
+      vec3 scatteredBlue = vec3(0.4, 0.75, 1.0) * rayleigh * 1.8;
+
+      float mie = pow(max(0.0, VdotL * 0.5 + 0.5), 6.0);
+      vec3 transmittedWarm = vec3(1.0, 0.55, 0.25) * mie * 2.2;
+
+      vec3 coreGlow = mix(scatteredBlue, transmittedWarm, 0.4 + 0.6 * VdotL);
+
+      vec3 H = normalize(L + V);
+      float spec = pow(max(dot(N, H), 0.0), 64.0 / max(u_roughness, 0.01));
+      vec3 specular = vec3(1.0) * spec * 0.8;
+
+      return coreGlow * (0.6 + 0.4 * NdotL) + specular;
+    }
+
+    // 2. CD-ROM
+    vec3 shadeCDROM(vec3 N, vec3 V, vec3 L) {
+      vec3 trackTangent = cross(N, vec3(0.0, 0.0, 1.0));
+      float lenT = length(trackTangent);
+      trackTangent = (lenT < 0.001) ? vec3(1.0, 0.0, 0.0) : (trackTangent / lenT);
+
+      vec3 H = normalize(L + V);
+      float projH = dot(H, trackTangent);
+
+      float trackSpacing = 1600.0 * u_film_scale;
+      vec3 rainbow = 0.5 + 0.5 * cos((projH * trackSpacing * 0.02) + vec3(0.0, 2.05, 4.1));
+
+      float diffStreak = exp(-pow(projH * 18.0 / max(u_roughness, 0.01), 2.0));
+      vec3 iridescentSpec = rainbow * diffStreak * 2.5;
+
+      float NdotL = max(dot(N, L), 0.1);
+      vec3 base = vec3(0.05, 0.07, 0.1) * NdotL;
+
+      return base + iridescentSpec;
+    }
+
+    // 3. Oil Slick
+    vec3 shadeOilSlick(vec3 N, vec3 V, vec3 L, vec3 pos) {
+      vec2 st = pos.xy * 2.5;
+      float w1 = sineOctaves(st + vec2(u_time * 0.1), u_time * 0.2);
+      float w2 = sineOctaves(st * 1.8 + vec2(w1 * 0.8), u_time * 0.15);
+      float thickness = 380.0 + w2 * 320.0;
+
+      float cosTheta = max(dot(N, V), 0.1);
+      vec3 iridescence = thinFilmInterference(thickness, cosTheta, 1.4);
+
+      float NdotL = max(dot(N, L), 0.05);
+      vec3 darkBase = vec3(0.02, 0.03, 0.04) * NdotL;
+
+      vec3 H = normalize(L + V);
+      float spec = pow(max(dot(N, H), 0.0), 32.0 / max(u_roughness, 0.01));
+
+      return darkBase + iridescence * 0.85 + vec3(spec * 0.4);
+    }
+
+    // 4. Soap Bubble
+    vec3 shadeSoapBubble(vec3 N, vec3 V, vec3 L, vec3 pos) {
+      float NdotV = max(dot(N, V), 0.0);
+      float cosTheta = sqrt(max(1.0 - (1.0 - NdotV * NdotV) / (1.33 * 1.33), 0.0));
+
+      float noisePattern = sineOctaves(pos.xy * 3.0, u_time * 0.3);
+      float thickness = 280.0 + noisePattern * 240.0;
+
+      vec3 iridescence = thinFilmInterference(thickness, cosTheta, 1.33);
+
+      float fresnel = pow(max(1.0 - NdotV, 0.0), 3.0);
+      vec3 bubbleSpec = iridescence * (fresnel * 2.2 + 0.15);
+
+      vec3 H = normalize(L + V);
+      float spec = pow(max(dot(N, H), 0.0), 128.0 / max(u_roughness, 0.01));
+
+      return bubbleSpec + vec3(spec * 1.5);
+    }
+
+    // 5. Anodized Aluminum
+    vec3 shadeAnodizedAluminum(vec3 N, vec3 V, vec3 L) {
+      vec3 brushDir = cross(N, vec3(0.0, 1.0, 0.0));
+      float lenB = length(brushDir);
+      brushDir = (lenB < 0.001) ? vec3(1.0, 0.0, 0.0) : (brushDir / lenB);
+
+      float cosTheta = max(dot(N, V), 0.1);
+      vec3 oxideIridescence = thinFilmInterference(420.0, cosTheta, 2.2);
+
+      vec3 H = normalize(L + V);
+      float dotHT = dot(H, brushDir);
+      float anisoSpec = exp(-pow(dotHT / max(u_roughness * 0.4, 0.004), 2.0));
+
+      float NdotL = max(dot(N, L), 0.1);
+      vec3 metallicBase = vec3(0.25, 0.28, 0.32) * oxideIridescence;
+
+      return metallicBase * (0.3 + 0.7 * NdotL) + oxideIridescence * anisoSpec * 1.8;
+    }
+
+    // 6. Holo Foil
+    vec3 shadeHoloFoil(vec3 N, vec3 V, vec3 L, vec3 pos) {
+      vec3 st = pos * 6.0;
+      vec3 cellId = floor(st);
+      vec3 cellUV = fract(st) - 0.5;
+
+      float minD = 10.0;
+      vec3 flakeNormal = N;
+      vec3 flakeHash = vec3(0.0);
+
+      for (int z = -1; z <= 1; z++) {
+        for (int y = -1; y <= 1; y++) {
+          for (int x = -1; x <= 1; x++) {
+            vec3 neighbor = vec3(float(x), float(y), float(z));
+            vec3 rnd = hash33(cellId + neighbor);
+            vec3 point = neighbor + rnd - 0.5;
+            float d = length(cellUV - point);
+            if (d < minD) {
+              minD = d;
+              flakeHash = rnd;
+              flakeNormal = normalize(N + (rnd - 0.5) * 0.8);
+            }
+          }
+        }
+      }
+
+      vec3 H = normalize(L + V);
+      float specFlash = pow(max(dot(flakeNormal, H), 0.0), 16.0 / max(u_roughness, 0.01));
+
+      vec3 spectralColor = 0.5 + 0.5 * cos(flakeHash.x * 20.0 + dot(flakeNormal, V) * 12.0 * u_film_scale + vec3(0.0, 2.0, 4.0));
+
+      float NdotL = max(dot(N, L), 0.1);
+      vec3 baseDark = vec3(0.08, 0.08, 0.1) * NdotL;
+
+      return baseDark + spectralColor * specFlash * 3.5;
+    }
+
+    // 7. Labradorite
+    vec3 shadeLabradorite(vec3 N, vec3 V, vec3 L, vec3 pos) {
+      float lamellae = sin(pos.y * 35.0 + pos.x * 20.0) * cos(pos.z * 25.0);
+
+      vec3 opticAxis = normalize(vec3(0.4, 0.8, 0.3));
+      float schillerAngle = dot(reflect(-V, N), opticAxis);
+      float schillerFlash = pow(max(0.0, schillerAngle), 8.0 / max(u_roughness, 0.01));
+
+      vec3 schillerColor = mix(vec3(0.0, 0.5, 1.0), vec3(1.0, 0.75, 0.1), lamellae * 0.5 + 0.5);
+
+      float NdotL = max(dot(N, L), 0.15);
+      vec3 darkSilicate = vec3(0.06, 0.08, 0.09) * NdotL;
+
+      vec3 H = normalize(L + V);
+      float surfaceSpec = pow(max(dot(N, H), 0.0), 48.0);
+
+      return darkSilicate + schillerColor * schillerFlash * 3.0 + vec3(surfaceSpec * 0.5);
+    }
+
+    float hitSphereT(vec3 ro, vec3 rd, vec3 center, float radius) {
+      vec3 oc = ro - center;
+      float b = dot(oc, rd);
+      float c = dot(oc, oc) - radius * radius;
+      float h = b * b - c;
+      if (h < 0.0) return -1.0;
+      float t = -b - sqrt(h);
+      return (t > 0.0) ? t : -1.0;
+    }
+
+    vec3 shadeSphere(vec3 pos, vec3 rd, vec3 center, int matID, vec3 lightDir) {
+      vec3 N = normalize(pos - center);
+      vec3 V = -rd;
+      if (matID == 0) return shadeOpalite(N, V, lightDir);
+      if (matID == 1) return shadeCDROM(N, V, lightDir);
+      if (matID == 2) return shadeOilSlick(N, V, lightDir, pos - center);
+      if (matID == 3) return shadeSoapBubble(N, V, lightDir, pos - center);
+      if (matID == 4) return shadeAnodizedAluminum(N, V, lightDir);
+      if (matID == 5) return shadeHoloFoil(N, V, lightDir, pos - center);
+      return shadeLabradorite(N, V, lightDir, pos - center);
+    }
+
+    void main() {
+      vec2 uv = (gl_FragCoord.xy - 0.5 * u_resolution.xy) / max(u_resolution.y, 1.0);
+
+      vec3 lightDir = normalize(vec3(cos(u_light_angle), 0.8, sin(u_light_angle)));
+
+      vec2 orbit = (u_mouse / max(u_resolution, vec2(1.0)) - 0.5) * vec2(TWO_PI, PI);
+      vec3 ro = vec3(0.0, 0.0, 3.8);
+
+      mat2 rotX = rot2D(-orbit.y * 0.7);
+      mat2 rotY = rot2D(-orbit.x);
+      ro.yz = rotX * ro.yz;
+      ro.xz = rotY * ro.xz;
+
+      vec3 ta = vec3(0.0);
+      vec3 ww = normalize(ta - ro);
+      vec3 uu = normalize(cross(ww, vec3(0.0, 1.0, 0.0)));
+      vec3 vv = normalize(cross(uu, ww));
+      vec3 rd = normalize(uv.x * uu + uv.y * vv + 1.5 * ww);
+
+      vec3 finalColor = vec3(0.02, 0.03, 0.06);
+      bool hitAny = false;
+
+      if (u_mode >= 0) {
+        float t = hitSphereT(ro, rd, vec3(0.0), 1.15);
+        if (t > 0.0) {
+          finalColor = shadeSphere(ro + rd * t, rd, vec3(0.0), u_mode, lightDir);
+          hitAny = true;
+        }
+      } else {
+        vec3 positions[7] = vec3[7](
+          vec3(-1.25,  0.85, 0.0),
+          vec3( 1.25,  0.85, 0.0),
+          vec3(-1.65, -0.35, 0.0),
+          vec3( 0.0,   0.0,  0.0),
+          vec3( 1.65, -0.35, 0.0),
+          vec3(-0.95, -1.35, 0.0),
+          vec3( 0.95, -1.35, 0.0)
+        );
+
+        float minT = 1e6;
+        int hitID = -1;
+        vec3 hitCenter = vec3(0.0);
+        for (int i = 0; i < 7; i++) {
+          float t = hitSphereT(ro, rd, positions[i], 0.62);
+          if (t > 0.0 && t < minT) {
+            minT = t;
+            hitID = i;
+            hitCenter = positions[i];
+          }
+        }
+        if (hitID >= 0) {
+          finalColor = shadeSphere(ro + rd * minT, rd, hitCenter, hitID, lightDir);
+          hitAny = true;
+        }
+      }
+
+      if (hitAny) {
+        finalColor = applyHueShift(max(finalColor, vec3(0.0)), u_hue_shift) * u_exposure;
+      }
+
+      finalColor = finalColor / (1.0 + finalColor * 0.3);
+      finalColor = pow(max(finalColor, vec3(0.0)), vec3(1.0 / 2.2));
+
+      fragColor = vec4(finalColor, 1.0);
+    }
+  </script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const DEG_TO_RAD = Math.PI / 180;
+      const KEY_SEQUENCE_12 = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '='];
+
+      const LABS = {
+        'holo-fx': {
+          id: 'holo-fx',
+          indexLabel: '01',
+          name: 'Holo FX',
+          vsId: 'vs-quad',
+          fsId: 'fs-holo-fx',
+          modeGroupTitle: 'FX Modes',
+          modeKeyHint: 'Keys 1–=',
+          interactionHint: 'Hover canvas to steer Parallax & Lens Warp. Click to emit a pulse ring. Keys [1–9, 0, -, =] or [←/→] switch modes. Space toggles playback.',
+          defaultMode: 0,
+          defaultSpeed: 1.0,
+          orbit: false,
+          modes: [
+            { value: 0, key: '1', short: 'Laser Sweep', title: 'Laser Scanline Sweep', desc: 'Sweeping laser plane with trailing grid overlay.' },
+            { value: 1, key: '2', short: 'RGB Glitch', title: 'Glitch RGB Aberration', desc: 'Randomized horizontal slices with split Red and Blue channels.' },
+            { value: 2, key: '3', short: 'Fresnel Rim', title: 'Fresnel Edge Refraction', desc: 'Simulates internal refraction and edge-lighting.' },
+            { value: 3, key: '4', short: 'Caustics', title: 'Digital Caustics', desc: 'Interlocking wave fields generating flowing energy fluid.' },
+            { value: 4, key: '5', short: 'Hex Shield', title: 'Forcefield Hex Grid', desc: 'Micro-hexagonal shield mesh glowing with a continuous pulse.' },
+            { value: 5, key: '6', short: 'Parallax', title: 'Pseudo-3D Parallax', desc: 'Pointer movement offsets concentric layers in depth space.' },
+            { value: 6, key: '7', short: 'Thin-Film', title: 'Chromatic Thin-Film', desc: 'Iridescent oil-slick color shifting interference waves.' },
+            { value: 7, key: '8', short: 'Data Stream', title: 'Matrix Data Stream', desc: 'Falling digital code columns drifting through holographic space.' },
+            { value: 8, key: '9', short: 'Acoustic Ring', title: 'Orbital Acoustic Ring', desc: 'Concentric rings pulsing like an audio visualizer core.' },
+            { value: 9, key: '0', short: 'Lens Warp', title: 'Gravitational Lens Warp', desc: 'Spatial distortion field bending background light around pointer.' },
+            { value: 10, key: '-', short: 'Voxel Dissolve', title: 'Voxel Grid Dissolve', desc: '3D pixel grid dissolving into floating cubic fragments.' },
+            { value: 11, key: '=', short: 'Neural Web', title: 'Bioluminescent Neural Web', desc: 'Organic energy filaments drifting across layered cells.' }
+          ],
+          params: [
+            { key: 'intensity', label: 'Intensity', min: 0.25, max: 2.0, step: 0.05, default: 1.0, format: (v) => v.toFixed(2) + '×' },
+            { key: 'scale', label: 'Pattern Scale', min: 0.5, max: 2.0, step: 0.05, default: 1.0, format: (v) => v.toFixed(2) + '×' },
+            { key: 'hueShift', label: 'Hue Shift', min: -180, max: 180, step: 1, default: 0, format: (v) => Math.round(v) + '°' }
+          ],
+          uniformNames: ['u_resolution', 'u_time', 'u_click_time', 'u_mouse', 'u_effect_mode', 'u_intensity', 'u_scale', 'u_hue_shift'],
+          bindUniforms(gl, locs, ctx) {
+            gl.uniform2f(locs.u_resolution, ctx.width, ctx.height);
+            gl.uniform1f(locs.u_time, ctx.simTime);
+            gl.uniform1f(locs.u_click_time, ctx.lastClickTime);
+            gl.uniform2f(locs.u_mouse, ctx.mouseX, ctx.mouseY);
+            gl.uniform1i(locs.u_effect_mode, ctx.modeValue);
+            gl.uniform1f(locs.u_intensity, ctx.values.intensity);
+            gl.uniform1f(locs.u_scale, ctx.values.scale);
+            gl.uniform1f(locs.u_hue_shift, ctx.values.hueShift * DEG_TO_RAD);
+          }
+        },
+
+        'holo-showcase': {
+          id: 'holo-showcase',
+          indexLabel: '02',
+          name: 'Holo Showcase',
+          vsId: 'vs-quad',
+          fsId: 'fs-holo-showcase',
+          modeGroupTitle: 'Showcase Modes',
+          modeKeyHint: 'Keys 1–=',
+          interactionHint: 'Hover canvas to steer SSS Glow & Anamorphic Glare. Click to emit a pulse ring. Keys [1–9, 0, -, =] or [←/→] switch modes. Space toggles playback.',
+          defaultMode: 0,
+          defaultSpeed: 1.0,
+          orbit: false,
+          modes: [
+            { value: 0, key: '1', short: 'Quantum Wave', title: 'Quantum Wave Interference', desc: 'Concentric overlapping ripple nodes creating interference patterns.' },
+            { value: 1, key: '2', short: 'Volumetric Fog', title: 'Holographic Volumetric Fog', desc: 'Wisps of glowing light-smoke trapped inside the glass plane.' },
+            { value: 2, key: '3', short: 'Chrono-Grid', title: 'Chrono-Grid Temporal Distortion', desc: 'Warped grid lines expanding and snapping in localized time waves.' },
+            { value: 3, key: '4', short: 'Circuit Traces', title: 'Anisotropic Circuit Traces', desc: 'Micro-fine geometric circuit pathways lighting up with data pulses.' },
+            { value: 4, key: '5', short: 'Edge Dispersion', title: 'Caustic Edge Dispersion', desc: 'Prismatic RGB color-splitting fringing around the glass border.' },
+            { value: 5, key: '6', short: 'SSS Glow', title: 'Sub-Surface Scattering Glow', desc: 'Light diffusing through translucent acrylic and glass material.' },
+            { value: 6, key: '7', short: 'Moiré Rings', title: 'Holographic Moiré Rings', desc: 'High-frequency concentric rings creating optical interference patterns.' },
+            { value: 7, key: '8', short: 'Plasma Arcs', title: 'Digital Plasma Arc Filaments', desc: 'Crackling electric arc tendrils crawling across the glass.' },
+            { value: 8, key: '9', short: 'Anamorphic', title: 'Anamorphic Glare Streaks', desc: 'Cinematic horizontal blue flare streaks reacting to light sources.' },
+            { value: 9, key: '0', short: 'Voxel Topo', title: 'Cybernetic Voxel Topography', desc: 'Tactile 3D height-map grid pulsing like an equalizer.' },
+            { value: 10, key: '-', short: 'Crystal Lattice', title: 'Polarized Crystal Lattice', desc: 'Synthetic crystalline geometry with cross-polarized light shifts.' },
+            { value: 11, key: '=', short: 'Dust Field', title: 'Holographic Dust Field', desc: 'Microscopic floating specs catching prismatic glints in space.' }
+          ],
+          params: [
+            { key: 'intensity', label: 'Intensity', min: 0.25, max: 2.0, step: 0.05, default: 1.0, format: (v) => v.toFixed(2) + '×' },
+            { key: 'scale', label: 'Pattern Scale', min: 0.5, max: 2.0, step: 0.05, default: 1.0, format: (v) => v.toFixed(2) + '×' },
+            { key: 'hueShift', label: 'Hue Shift', min: -180, max: 180, step: 1, default: 0, format: (v) => Math.round(v) + '°' }
+          ],
+          uniformNames: ['u_resolution', 'u_time', 'u_click_time', 'u_mouse', 'u_effect_mode', 'u_intensity', 'u_scale', 'u_hue_shift'],
+          bindUniforms(gl, locs, ctx) {
+            gl.uniform2f(locs.u_resolution, ctx.width, ctx.height);
+            gl.uniform1f(locs.u_time, ctx.simTime);
+            gl.uniform1f(locs.u_click_time, ctx.lastClickTime);
+            gl.uniform2f(locs.u_mouse, ctx.mouseX, ctx.mouseY);
+            gl.uniform1i(locs.u_effect_mode, ctx.modeValue);
+            gl.uniform1f(locs.u_intensity, ctx.values.intensity);
+            gl.uniform1f(locs.u_scale, ctx.values.scale);
+            gl.uniform1f(locs.u_hue_shift, ctx.values.hueShift * DEG_TO_RAD);
+          }
+        },
+
+        'polarized': {
+          id: 'polarized',
+          indexLabel: '03',
+          name: 'Polarized',
+          vsId: 'vs-quad',
+          fsId: 'fs-polarized',
+          modeGroupTitle: 'Optic Modes',
+          modeKeyHint: 'Keys 1–2',
+          interactionHint: 'Hover canvas in Stress Bands mode to apply a localized point load. Keys [1, 2] or [←/→] switch modes. Space toggles playback.',
+          defaultMode: 0,
+          defaultSpeed: 1.0,
+          orbit: false,
+          modes: [
+            { value: 0, key: '1', short: 'Spherulites', title: 'Polarized Spherulite Crystallites', desc: 'Radial crystal growth with Maltese-cross extinction arms and interference color bands.' },
+            { value: 1, key: '2', short: 'Stress Bands', title: 'Photoelastic Stress Bands', desc: 'Molded plastic stress concentration fringes under cross-polarized light.' }
+          ],
+          params: [
+            { key: 'polarizer', label: 'Polarizer Angle', min: 0, max: 180, step: 1, default: 0, format: (v) => Math.round(v) + '°' },
+            { key: 'retardation', label: 'Retardation', min: 0.4, max: 2.5, step: 0.05, default: 1.0, format: (v) => v.toFixed(2) + '×' },
+            { key: 'intensity', label: 'Intensity', min: 0.25, max: 2.0, step: 0.05, default: 1.0, format: (v) => v.toFixed(2) + '×' },
+            { key: 'scale', label: 'Pattern Scale', min: 0.5, max: 2.0, step: 0.05, default: 1.0, format: (v) => v.toFixed(2) + '×' },
+            { key: 'hueShift', label: 'Hue Shift', min: -180, max: 180, step: 1, default: 0, format: (v) => Math.round(v) + '°' }
+          ],
+          uniformNames: ['u_resolution', 'u_time', 'u_mouse', 'u_effect_mode', 'u_intensity', 'u_scale', 'u_polarizer', 'u_retardation', 'u_hue_shift'],
+          bindUniforms(gl, locs, ctx) {
+            gl.uniform2f(locs.u_resolution, ctx.width, ctx.height);
+            gl.uniform1f(locs.u_time, ctx.simTime);
+            gl.uniform2f(locs.u_mouse, ctx.mouseX, ctx.mouseY);
+            gl.uniform1i(locs.u_effect_mode, ctx.modeValue);
+            gl.uniform1f(locs.u_intensity, ctx.values.intensity);
+            gl.uniform1f(locs.u_scale, ctx.values.scale);
+            gl.uniform1f(locs.u_polarizer, ctx.values.polarizer * DEG_TO_RAD);
+            gl.uniform1f(locs.u_retardation, ctx.values.retardation);
+            gl.uniform1f(locs.u_hue_shift, ctx.values.hueShift * DEG_TO_RAD);
+          }
+        },
+
+        'iridescent': {
+          id: 'iridescent',
+          indexLabel: '04',
+          name: 'Iridescent',
+          vsId: 'vs-quad',
+          fsId: 'fs-iridescent',
+          modeGroupTitle: 'Materials',
+          modeKeyHint: 'G or 1–7',
+          interactionHint: 'Drag canvas (mouse or touch) to orbit camera. Keys [G] for Grid View, [1–7] for materials, or [←/→] to cycle. Space toggles playback.',
+          defaultMode: 0,
+          defaultSpeed: 1.0,
+          orbit: true,
+          modes: [
+            {
+              value: -1,
+              key: 'G',
+              short: 'Grid View',
+              title: 'Overview Grid Mode',
+              sub: 'Select a material to inspect optics & shader math',
+              desc: 'Displaying all 7 optical and iridescent material phenomena simultaneously. Drag to orbit or select a material to isolate its GLSL equations.',
+              math: 'Mode: Multi-Object Raytracer Pass — Depth-Sorted Interference & Scattering'
+            },
+            {
+              value: 0,
+              key: '1',
+              short: 'Opalite',
+              title: 'Opalite (Opalescent Glass)',
+              sub: 'Rayleigh & Mie Sub-Surface Volumetric Scattering',
+              desc: 'Opalite features synthetic opalescence created by microscopic glass spheres. Shorter wavelengths (blue) scatter widely via Rayleigh scattering, while transmitted light shifts to warm orange/pink due to Mie forward scattering.',
+              math: 'I_scattered = I_0 · (1 + cos²θ) / λ⁴  ·  Tyndall Volumetric Transmission'
+            },
+            {
+              value: 1,
+              key: '2',
+              short: 'CD-ROM',
+              title: 'CD-ROM (Diffraction Grating)',
+              sub: 'Radial Micro-Track Wave Interference',
+              desc: 'Concentric microscopic tracks (1.6 µm pitch) act as a circular reflection diffraction grating. Incident white light splits into sharp rainbow streaks aligned perpendicularly to the track tangents.',
+              math: 'd · (sin θ_m - sin θ_i) = m · λ  ·  Radial Tangent Projection: H · T_track'
+            },
+            {
+              value: 2,
+              key: '3',
+              short: 'Oil Slick',
+              title: 'Oil Slick (Fluid Thin-Film)',
+              sub: 'Domain-Warped Airy Phase Retardation',
+              desc: 'A thin hydrocarbon layer floating on water creates variable thickness (300–800 nm). Fluid dynamics distort the film, causing light reflecting from top and bottom boundaries to interfere constructively and destructively.',
+              math: 'δ = (4π · n_film · d(uv) · cos θ_refract) / λ  ·  I = 0.5 + 0.5 · cos(δ)'
+            },
+            {
+              value: 3,
+              key: '4',
+              short: 'Soap Bubble',
+              title: 'Soap Bubble (Ultra-Thin Film Membrane)',
+              sub: 'Fresnel-Modulated Translucent Interference',
+              desc: 'An ultra-thin liquid soap wall enclosed by air interfaces. Displays high transparency at the core with vivid spectral interference fringes at glancing Fresnel angles.',
+              math: 'R_fresnel = R_0 + (1 - R_0)(1 - cos θ)³  ·  d ≈ 280–520 nm'
+            },
+            {
+              value: 4,
+              key: '5',
+              short: 'Anodized Al',
+              title: 'Anodized Aluminum (Oxide Layer)',
+              sub: 'Anisotropic Surface Stretch + Thin-Film Oxide',
+              desc: 'Electrolytic oxidation forms a controlled micro-thin metal-oxide coating (~420 nm). Micro-brushed metal grooves stretch specular highlights along tangents while oxide interference adds subtle iridescent color.',
+              math: 'Specular_aniso = exp(-(H · T_brush / α)²)  ·  d = 420 nm, n = 2.2'
+            },
+            {
+              value: 5,
+              key: '6',
+              short: 'Holo Foil',
+              title: 'Holo Foil (Crystal Fragment Flakes)',
+              sub: 'Micro-Facet Voronoi Diffraction Flakes',
+              desc: 'Randomized crystalline micro-stamping creates thousands of microscopic facets per square millimeter. Each flake possesses an independent normal vector and grating phase, flashing distinct spectral colors at specific view vectors.',
+              math: 'N_flake = normalize(N_base + Hash3D(CellID) · γ)  ·  (N_flake · H)^(16 / r)'
+            },
+            {
+              value: 6,
+              key: '7',
+              short: 'Labradorite',
+              title: 'Labradorite (Labradorescence)',
+              sub: 'Sub-Surface Exsolution Lamellae Interference',
+              desc: 'An intermediate plagioclase feldspar crystal. Light penetrates the dark silicate surface and reflects off internal microscopic lamellar intergrowths, flashing iridescent peacock blues and golds at specific angles (Schiller effect).',
+              math: 'I_schiller = (R_view · Axis_optic)^k · Lamellae(xyz)  ·  Pitch ≈ 150–300 nm'
+            }
+          ],
+          params: [
+            { key: 'lightAngle', label: 'Light Angle', min: 0, max: 6.28, step: 0.05, default: 1.2, format: (v) => v.toFixed(2) + ' rad' },
+            { key: 'roughness', label: 'Roughness', min: 0.01, max: 1.0, step: 0.01, default: 0.15, format: (v) => v.toFixed(2) },
+            { key: 'filmScale', label: 'Film Scale', min: 0.5, max: 2.0, step: 0.05, default: 1.0, format: (v) => v.toFixed(2) + '×' },
+            { key: 'exposure', label: 'Exposure', min: 0.5, max: 2.0, step: 0.05, default: 1.0, format: (v) => v.toFixed(2) + '×' },
+            { key: 'hueShift', label: 'Hue Shift', min: -180, max: 180, step: 1, default: 0, format: (v) => Math.round(v) + '°' }
+          ],
+          uniformNames: ['u_resolution', 'u_time', 'u_mouse', 'u_mode', 'u_light_angle', 'u_roughness', 'u_film_scale', 'u_exposure', 'u_hue_shift'],
+          bindUniforms(gl, locs, ctx) {
+            gl.uniform2f(locs.u_resolution, ctx.width, ctx.height);
+            gl.uniform1f(locs.u_time, ctx.simTime);
+            gl.uniform2f(locs.u_mouse, ctx.orbitX, ctx.orbitY);
+            gl.uniform1i(locs.u_mode, ctx.modeValue);
+            gl.uniform1f(locs.u_light_angle, ctx.values.lightAngle);
+            gl.uniform1f(locs.u_roughness, ctx.values.roughness);
+            gl.uniform1f(locs.u_film_scale, ctx.values.filmScale);
+            gl.uniform1f(locs.u_exposure, ctx.values.exposure);
+            gl.uniform1f(locs.u_hue_shift, ctx.values.hueShift * DEG_TO_RAD);
+          }
+        }
+      };
+
+      const TAB_ORDER = ['holo-fx', 'holo-showcase', 'polarized', 'iridescent'];
+
+      // State per lab (preserves each tab's settings while switching tabs)
+      const labStates = {};
+      TAB_ORDER.forEach((id) => {
+        const lab = LABS[id];
+        const values = {};
+        lab.params.forEach((p) => { values[p.key] = p.default; });
+        labStates[id] = {
+          modeIndex: lab.defaultMode,
+          speed: lab.defaultSpeed,
+          values,
+          simTime: 2.5,
+          lastClickTime: -10.0,
+          orbitNormX: 0.5,
+          orbitNormY: 0.5,
+          targetOrbitNormX: 0.5,
+          targetOrbitNormY: 0.5
+        };
+      });
+
+      // DOM refs
+      const appShell = document.getElementById('appShell');
+      const tabButtons = Array.from(document.querySelectorAll('.tab-btn'));
+      const stagePanel = document.getElementById('stage-panel');
+      const canvas = document.getElementById('glcanvas');
+      const sidebarToggleBtn = document.getElementById('sidebarToggleBtn');
+      const drawerBackdrop = document.getElementById('drawerBackdrop');
+      const btnPlayPause = document.getElementById('btnPlayPause');
+      const btnReset = document.getElementById('btnReset');
+      const playbackStatus = document.getElementById('playbackStatus');
+      const motionNotice = document.getElementById('motionNotice');
+      const speedControlMount = document.getElementById('speedControlMount');
+      const modeGroupTitle = document.getElementById('modeGroupTitle');
+      const modeCounter = document.getElementById('modeCounter');
+      const modeKeyHint = document.getElementById('modeKeyHint');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const presetGrid = document.getElementById('presetGrid');
+      const paramsMount = document.getElementById('paramsMount');
+      const interactionHint = document.getElementById('interactionHint');
+      const stageBadgeIdx = document.getElementById('stageBadgeIdx');
+      const stageBadgeTitle = document.getElementById('stageBadgeTitle');
+      const stageInfoSub = document.getElementById('stageInfoSub');
+      const stageInfoDesc = document.getElementById('stageInfoDesc');
+      const stageInfoMath = document.getElementById('stageInfoMath');
+      const glError = document.getElementById('glError');
+      const glErrorTitle = document.getElementById('glErrorTitle');
+      const glErrorMsg = document.getElementById('glErrorMsg');
+
+      // Playback & motion preferences
+      const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let isPlaying = !reducedMotionQuery.matches;
+      let activeTabId = resolveInitialTab();
+      let rafId = null;
+      let lastFrameTimestamp = null;
+      let pointerNormX = 0.5;
+      let pointerNormY = 0.5;
+      let isDraggingOrbit = false;
+      let activeDragPointerId = null;
+      let lastDragClientX = 0;
+      let lastDragClientY = 0;
+      let contextLost = false;
+
+      // WebGL 2 shared context & lazy program cache
+      const gl = canvas.getContext('webgl2', { antialias: false, preserveDrawingBuffer: false });
+      const programs = new Map();
+      let quadVao = null;
+      let quadBuffer = null;
+
+      function showGlError(title, msg) {
+        glErrorTitle.textContent = title;
+        glErrorMsg.textContent = msg;
+        glError.classList.add('visible');
+      }
+
+      function hideGlError() {
+        glError.classList.remove('visible');
+      }
+
+      function initSharedGeometry() {
+        if (!gl) {
+          showGlError('WebGL 2 Unavailable', 'This workbench requires a WebGL 2 capable browser and hardware/software graphics context.');
+          return false;
+        }
+        quadBuffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+          -1, -1,  1, -1, -1,  1,
+          -1,  1,  1, -1,  1,  1
+        ]), gl.STATIC_DRAW);
+
+        quadVao = gl.createVertexArray();
+        gl.bindVertexArray(quadVao);
+        gl.enableVertexAttribArray(0);
+        gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+        gl.bindVertexArray(null);
+        return true;
+      }
+
+      function compileShader(type, source) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          const log = gl.getShaderInfoLog(shader) || 'Unknown GLSL compile error.';
+          gl.deleteShader(shader);
+          return { shader: null, error: log };
+        }
+        return { shader, error: null };
+      }
+
+      function getLabProgram(labId) {
+        if (!gl || contextLost) return null;
+        if (programs.has(labId)) {
+          return programs.get(labId);
+        }
+
+        const lab = LABS[labId];
+        const vsEl = document.getElementById(lab.vsId);
+        const fsEl = document.getElementById(lab.fsId);
+        if (!vsEl || !fsEl) {
+          showGlError('Shader Source Missing', 'Could not locate shader script for tab: ' + lab.name);
+          return null;
+        }
+
+        const vsRes = compileShader(gl.VERTEX_SHADER, vsEl.text.trim());
+        if (!vsRes.shader) {
+          showGlError('Vertex Shader Error', vsRes.error);
+          return null;
+        }
+
+        const fsRes = compileShader(gl.FRAGMENT_SHADER, fsEl.text.trim());
+        if (!fsRes.shader) {
+          gl.deleteShader(vsRes.shader);
+          showGlError('Fragment Shader Error (' + lab.name + ')', fsRes.error);
+          return null;
+        }
+
+        const program = gl.createProgram();
+        gl.bindAttribLocation(program, 0, 'a_position');
+        gl.attachShader(program, vsRes.shader);
+        gl.attachShader(program, fsRes.shader);
+        gl.linkProgram(program);
+
+        gl.deleteShader(vsRes.shader);
+        gl.deleteShader(fsRes.shader);
+
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+          const log = gl.getProgramInfoLog(program) || 'Unknown GLSL link error.';
+          gl.deleteProgram(program);
+          showGlError('Shader Link Error (' + lab.name + ')', log);
+          return null;
+        }
+
+        const locs = {};
+        lab.uniformNames.forEach((name) => {
+          locs[name] = gl.getUniformLocation(program, name);
+        });
+
+        const entry = { program, locs };
+        programs.set(labId, entry);
+        return entry;
+      }
+
+      function resolveInitialTab() {
+        const hash = (window.location.hash || '').replace(/^#/, '').toLowerCase().trim();
+        if (LABS[hash]) return hash;
+        const params = new URLSearchParams(window.location.search);
+        const qTab = (params.get('tab') || '').toLowerCase().trim();
+        if (LABS[qTab]) return qTab;
+        return TAB_ORDER[0];
+      }
+
+      function createRangeControl(config, initialValue, onChange) {
+        const row = document.createElement('div');
+        row.className = 'lab-control';
+
+        const top = document.createElement('div');
+        top.className = 'lab-control-top';
+
+        const inputId = 'ctrl-' + config.key;
+        const label = document.createElement('label');
+        label.setAttribute('for', inputId);
+        label.textContent = config.label;
+
+        const readout = document.createElement('span');
+        readout.className = 'lab-readout';
+        readout.textContent = config.format(initialValue);
+
+        top.appendChild(label);
+        top.appendChild(readout);
+
+        const slider = document.createElement('input');
+        slider.type = 'range';
+        slider.id = inputId;
+        slider.className = 'lab-slider';
+        slider.min = String(config.min);
+        slider.max = String(config.max);
+        slider.step = String(config.step);
+        slider.value = String(initialValue);
+
+        slider.addEventListener('input', () => {
+          const num = parseFloat(slider.value);
+          readout.textContent = config.format(num);
+          onChange(num);
+        });
+
+        row.appendChild(top);
+        row.appendChild(slider);
+        return { row, slider, readout };
+      }
+
+      let speedCtrl = null;
+      const paramCtrls = new Map();
+
+      function buildSpeedControl() {
+        speedControlMount.replaceChildren();
+        const state = labStates[activeTabId];
+        speedCtrl = createRangeControl(
+          { key: 'speed', label: 'Speed', min: 0, max: 3, step: 0.05, format: (v) => v.toFixed(2) + '×' },
+          state.speed,
+          (val) => {
+            labStates[activeTabId].speed = val;
+            syncPlaybackUI();
+            drawFrame();
+          }
+        );
+        speedControlMount.appendChild(speedCtrl.row);
+      }
+
+      function buildLabControls(labId) {
+        const lab = LABS[labId];
+        const state = labStates[labId];
+
+        modeGroupTitle.textContent = lab.modeGroupTitle;
+        modeKeyHint.textContent = lab.modeKeyHint;
+        interactionHint.textContent = lab.interactionHint;
+
+        if (speedCtrl) {
+          speedCtrl.slider.value = String(state.speed);
+          speedCtrl.readout.textContent = state.speed.toFixed(2) + '×';
+        }
+
+        // Preset buttons
+        presetGrid.replaceChildren();
+        lab.modes.forEach((mode, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preset-btn';
+          btn.dataset.modeIdx = String(idx);
+          btn.title = mode.title;
+
+          const keySpan = document.createElement('span');
+          keySpan.className = 'preset-key';
+          keySpan.textContent = mode.key;
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'preset-name';
+          nameSpan.textContent = mode.short;
+
+          btn.appendChild(keySpan);
+          btn.appendChild(nameSpan);
+          btn.addEventListener('click', () => setModeIndex(idx));
+          presetGrid.appendChild(btn);
+        });
+
+        // Parameter sliders
+        paramsMount.replaceChildren();
+        paramCtrls.clear();
+        paramsMount.style.display = 'flex';
+        paramsMount.style.flexDirection = 'column';
+        paramsMount.style.gap = '10px';
+
+        lab.params.forEach((param) => {
+          const ctrl = createRangeControl(param, state.values[param.key], (val) => {
+            labStates[activeTabId].values[param.key] = val;
+            if (!isLoopActive()) {
+              drawFrame();
+            }
+          });
+          paramCtrls.set(param.key, { ctrl, param });
+          paramsMount.appendChild(ctrl.row);
+        });
+
+        canvas.classList.toggle('is-orbit', Boolean(lab.orbit));
+        syncModeUI();
+      }
+
+      function syncModeUI() {
+        const lab = LABS[activeTabId];
+        const state = labStates[activeTabId];
+        const mode = lab.modes[state.modeIndex];
+        const totalStr = String(lab.modes.length).padStart(2, '0');
+        const idxStr = String(state.modeIndex + 1).padStart(2, '0');
+        const counterText = idxStr + ' / ' + totalStr;
+
+        modeCounter.textContent = counterText;
+        stageBadgeIdx.textContent = counterText;
+        stageBadgeTitle.textContent = mode.title;
+        stageInfoSub.textContent = mode.sub || '';
+        stageInfoDesc.textContent = mode.desc || '';
+        stageInfoMath.textContent = mode.math || '';
+
+        Array.from(presetGrid.querySelectorAll('.preset-btn')).forEach((btn) => {
+          const active = parseInt(btn.dataset.modeIdx, 10) === state.modeIndex;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+      }
+
+      function setModeIndex(nextIndex) {
+        const lab = LABS[activeTabId];
+        const state = labStates[activeTabId];
+        state.modeIndex = (nextIndex + lab.modes.length) % lab.modes.length;
+        syncModeUI();
+        drawFrame();
+      }
+
+      function resetActiveLab() {
+        const lab = LABS[activeTabId];
+        const state = labStates[activeTabId];
+        state.modeIndex = lab.defaultMode;
+        state.speed = lab.defaultSpeed;
+        lab.params.forEach((p) => {
+          state.values[p.key] = p.default;
+          const entry = paramCtrls.get(p.key);
+          if (entry) {
+            entry.ctrl.slider.value = String(p.default);
+            entry.ctrl.readout.textContent = p.format(p.default);
+          }
+        });
+        if (speedCtrl) {
+          speedCtrl.slider.value = String(state.speed);
+          speedCtrl.readout.textContent = state.speed.toFixed(2) + '×';
+        }
+        state.simTime = 2.5;
+        state.lastClickTime = -10.0;
+        state.orbitNormX = 0.5;
+        state.orbitNormY = 0.5;
+        state.targetOrbitNormX = 0.5;
+        state.targetOrbitNormY = 0.5;
+        pointerNormX = 0.5;
+        pointerNormY = 0.5;
+        syncModeUI();
+        syncPlaybackUI();
+        drawFrame();
+      }
+
+      function isLoopActive() {
+        return isPlaying && !document.hidden && !contextLost && Boolean(gl);
+      }
+
+      function syncPlaybackUI() {
+        const speed = labStates[activeTabId].speed;
+        const effectivelyPaused = !isPlaying || speed === 0;
+        btnPlayPause.textContent = isPlaying ? 'Pause' : 'Play';
+        btnPlayPause.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
+        btnPlayPause.classList.toggle('is-active', isPlaying && speed > 0);
+        btnPlayPause.classList.toggle('is-paused', effectivelyPaused);
+
+        if (!isPlaying) {
+          playbackStatus.textContent = 'PAUSED';
+        } else if (speed === 0) {
+          playbackStatus.textContent = 'HOLD 0.00×';
+        } else {
+          playbackStatus.textContent = 'LIVE';
+        }
+
+        motionNotice.classList.toggle('visible', reducedMotionQuery.matches && !isPlaying);
+      }
+
+      function stopLoop() {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        lastFrameTimestamp = null;
+      }
+
+      function startLoop() {
+        if (rafId !== null || !isLoopActive()) return;
+        lastFrameTimestamp = null;
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function syncLoop() {
+        syncPlaybackUI();
+        if (isLoopActive()) {
+          startLoop();
+        } else {
+          stopLoop();
+          drawFrame();
+        }
+      }
+
+      function setPlaying(nextPlaying) {
+        isPlaying = Boolean(nextPlaying);
+        syncLoop();
+      }
+
+      function resizeCanvas() {
+        if (!gl) return false;
+        const rect = stagePanel.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(1, Math.round(rect.width * dpr));
+        const h = Math.max(1, Math.round(rect.height * dpr));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+          gl.viewport(0, 0, w, h);
+          return true;
+        }
+        return false;
+      }
+
+      function drawFrame() {
+        if (!gl || contextLost || !quadVao) return;
+        resizeCanvas();
+        const lab = LABS[activeTabId];
+        const state = labStates[activeTabId];
+        const entry = getLabProgram(activeTabId);
+        if (!entry) return;
+
+        hideGlError();
+        gl.useProgram(entry.program);
+        gl.bindVertexArray(quadVao);
+
+        const w = canvas.width;
+        const h = canvas.height;
+        lab.bindUniforms(gl, entry.locs, {
+          width: w,
+          height: h,
+          simTime: state.simTime,
+          lastClickTime: state.lastClickTime,
+          mouseX: pointerNormX * w,
+          mouseY: pointerNormY * h,
+          orbitX: state.orbitNormX * w,
+          orbitY: state.orbitNormY * h,
+          modeValue: lab.modes[state.modeIndex].value,
+          values: state.values
+        });
+
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      }
+
+      function tick(timestamp) {
+        if (!isLoopActive()) {
+          rafId = null;
+          lastFrameTimestamp = null;
+          return;
+        }
+
+        if (lastFrameTimestamp === null) {
+          lastFrameTimestamp = timestamp;
+        }
+        const dt = Math.min((timestamp - lastFrameTimestamp) * 0.001, 0.1);
+        lastFrameTimestamp = timestamp;
+
+        const state = labStates[activeTabId];
+        state.simTime += dt * state.speed;
+
+        if (LABS[activeTabId].orbit) {
+          const smooth = 1.0 - Math.exp(-dt * 10.0);
+          state.orbitNormX += (state.targetOrbitNormX - state.orbitNormX) * smooth;
+          state.orbitNormY += (state.targetOrbitNormY - state.orbitNormY) * smooth;
+        }
+
+        drawFrame();
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function activateTab(tabId, options) {
+        const opts = options || {};
+        if (!LABS[tabId]) return;
+        activeTabId = tabId;
+
+        tabButtons.forEach((btn) => {
+          const selected = btn.dataset.tab === tabId;
+          btn.setAttribute('aria-selected', selected ? 'true' : 'false');
+          btn.setAttribute('tabindex', selected ? '0' : '-1');
+          if (selected) {
+            stagePanel.setAttribute('aria-labelledby', btn.id);
+            if (opts.focusTab) btn.focus();
+            btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          }
+        });
+
+        if (opts.updateHash !== false) {
+          const targetHash = '#' + tabId;
+          if (window.location.hash !== targetHash && window.history && window.history.replaceState) {
+            window.history.replaceState(null, '', targetHash);
+          }
+        }
+
+        buildLabControls(tabId);
+        syncPlaybackUI();
+        drawFrame();
+      }
+
+      // Sidebar collapse state (collapsed by default on mobile <= 768px)
+      function setSidebarCollapsed(collapsed) {
+        appShell.classList.toggle('sidebar-collapsed', collapsed);
+        sidebarToggleBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        requestAnimationFrame(() => {
+          resizeCanvas();
+          drawFrame();
+        });
+      }
+
+      sidebarToggleBtn.addEventListener('click', () => {
+        setSidebarCollapsed(!appShell.classList.contains('sidebar-collapsed'));
+      });
+
+      drawerBackdrop.addEventListener('click', () => {
+        setSidebarCollapsed(true);
+      });
+
+      // Tab bar clicks & ARIA keyboard navigation
+      tabButtons.forEach((btn, idx) => {
+        btn.addEventListener('click', () => {
+          activateTab(btn.dataset.tab, { updateHash: true });
+        });
+        btn.addEventListener('keydown', (e) => {
+          let targetIdx = null;
+          if (e.key === 'ArrowRight') targetIdx = (idx + 1) % tabButtons.length;
+          else if (e.key === 'ArrowLeft') targetIdx = (idx - 1 + tabButtons.length) % tabButtons.length;
+          else if (e.key === 'Home') targetIdx = 0;
+          else if (e.key === 'End') targetIdx = tabButtons.length - 1;
+          if (targetIdx !== null) {
+            e.preventDefault();
+            e.stopPropagation();
+            activateTab(tabButtons[targetIdx].dataset.tab, { updateHash: true, focusTab: true });
+          }
+        });
+      });
+
+      window.addEventListener('hashchange', () => {
+        const next = (window.location.hash || '').replace(/^#/, '').toLowerCase().trim();
+        if (LABS[next] && next !== activeTabId) {
+          activateTab(next, { updateHash: false });
+        }
+      });
+
+      // Playback & Mode buttons
+      btnPlayPause.addEventListener('click', () => setPlaying(!isPlaying));
+      btnReset.addEventListener('click', resetActiveLab);
+      btnPrev.addEventListener('click', () => setModeIndex(labStates[activeTabId].modeIndex - 1));
+      btnNext.addEventListener('click', () => setModeIndex(labStates[activeTabId].modeIndex + 1));
+
+      // Global shortcuts (skip when user is typing in an input or navigating tabs)
+      window.addEventListener('keydown', (e) => {
+        const target = e.target;
+        const tag = target && target.tagName ? target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if (target && target.getAttribute && target.getAttribute('role') === 'tab') return;
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+        const lab = LABS[activeTabId];
+        if (e.key === ' ') {
+          if (tag === 'button' || tag === 'a') return;
+          e.preventDefault();
+          setPlaying(!isPlaying);
+          return;
+        }
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          setModeIndex(labStates[activeTabId].modeIndex + 1);
+          return;
+        }
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          setModeIndex(labStates[activeTabId].modeIndex - 1);
+          return;
+        }
+
+        const keyUpper = e.key.toUpperCase();
+        const keyLower = e.key.toLowerCase();
+        if (activeTabId === 'iridescent') {
+          if (keyLower === 'g') {
+            setModeIndex(0);
+          } else if (e.key >= '1' && e.key <= '7') {
+            setModeIndex(parseInt(e.key, 10));
+          }
+          return;
+        }
+
+        const matchIdx = lab.modes.findIndex((m) => m.key.toUpperCase() === keyUpper);
+        if (matchIdx !== -1) {
+          setModeIndex(matchIdx);
+        } else if (KEY_SEQUENCE_12.includes(e.key)) {
+          const seqIdx = KEY_SEQUENCE_12.indexOf(e.key);
+          if (seqIdx < lab.modes.length) {
+            setModeIndex(seqIdx);
+          }
+        }
+      });
+
+      // Pointer handling (accurate rect-relative coordinates + smooth orbit for Iridescent)
+      function updatePointerNorm(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        pointerNormX = (clientX - rect.left) / rect.width;
+        pointerNormY = 1.0 - (clientY - rect.top) / rect.height;
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        updatePointerNorm(e.clientX, e.clientY);
+        const state = labStates[activeTabId];
+
+        if (LABS[activeTabId].orbit) {
+          isDraggingOrbit = true;
+          activeDragPointerId = e.pointerId;
+          lastDragClientX = e.clientX;
+          lastDragClientY = e.clientY;
+          try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        } else {
+          state.lastClickTime = state.simTime;
+          if (!isLoopActive()) drawFrame();
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        updatePointerNorm(e.clientX, e.clientY);
+        const lab = LABS[activeTabId];
+        const state = labStates[activeTabId];
+
+        if (lab.orbit) {
+          if (isDraggingOrbit && e.pointerId === activeDragPointerId) {
+            const rect = canvas.getBoundingClientRect();
+            const dx = (e.clientX - lastDragClientX) / Math.max(rect.width, 1);
+            const dy = (e.clientY - lastDragClientY) / Math.max(rect.height, 1);
+            lastDragClientX = e.clientX;
+            lastDragClientY = e.clientY;
+            const gain = e.pointerType === 'touch' ? 2.0 : 1.5;
+            state.targetOrbitNormX += dx * gain;
+            state.targetOrbitNormY += dy * gain;
+            if (!isLoopActive()) {
+              state.orbitNormX = state.targetOrbitNormX;
+              state.orbitNormY = state.targetOrbitNormY;
+              drawFrame();
+            }
+          }
+        } else if (!isLoopActive()) {
+          drawFrame();
+        }
+      });
+
+      function endOrbitDrag(e) {
+        if (activeDragPointerId === null || (e && e.pointerId !== activeDragPointerId)) return;
+        const pid = activeDragPointerId;
+        activeDragPointerId = null;
+        isDraggingOrbit = false;
+        try {
+          if (canvas.hasPointerCapture && canvas.hasPointerCapture(pid)) {
+            canvas.releasePointerCapture(pid);
+          }
+        } catch (_) {}
+      }
+
+      canvas.addEventListener('pointerup', endOrbitDrag);
+      canvas.addEventListener('pointercancel', endOrbitDrag);
+      canvas.addEventListener('lostpointercapture', endOrbitDrag);
+
+      // Resize handling
+      if (typeof ResizeObserver === 'function') {
+        const ro = new ResizeObserver(() => {
+          if (resizeCanvas()) {
+            drawFrame();
+          }
+        });
+        ro.observe(stagePanel);
+      }
+      window.addEventListener('resize', () => {
+        if (resizeCanvas()) {
+          drawFrame();
+        }
+      });
+
+      // Visibility & motion changes
+      document.addEventListener('visibilitychange', syncLoop);
+      reducedMotionQuery.addEventListener('change', () => {
+        if (reducedMotionQuery.matches) {
+          isPlaying = false;
+        }
+        syncLoop();
+      });
+
+      // WebGL context loss/restore hygiene
+      canvas.addEventListener('webglcontextlost', (e) => {
+        e.preventDefault();
+        contextLost = true;
+        stopLoop();
+        showGlError('WebGL Context Lost', 'The graphics context was interrupted. Waiting for restoration.');
+      });
+
+      canvas.addEventListener('webglcontextrestored', () => {
+        contextLost = false;
+        programs.clear();
+        hideGlError();
+        if (initSharedGeometry()) {
+          resizeCanvas();
+          syncLoop();
+        }
+      });
+
+      // Bootstrap
+      buildSpeedControl();
+      if (window.innerWidth <= 768) {
+        appShell.classList.add('sidebar-collapsed');
+        sidebarToggleBtn.setAttribute('aria-expanded', 'false');
+      }
+      initSharedGeometry();
+      activateTab(activeTabId, { updateHash: false });
+      syncLoop();
+    })();
+  </script>
+  <script src="../../../assets/js/standalone-nav.js" defer></script>
+</body>
+</html>

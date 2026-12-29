@@ -1,0 +1,293 @@
+{
+  "generatedAt": "2026-12-29T23:43:24+00:00",
+  "count": 16,
+  "tools": [
+    {
+      "id": "applets-audio-lyric-sync-studio",
+      "title": "Lyric-Sync Studio",
+      "filename": "lyric-sync-studio.html",
+      "path": "applets/audio/lyric-sync-studio.html",
+      "category": "applets/audio",
+      "url": "tools/applets/audio/lyric-sync-studio.html",
+      "viewerUrl": "tools/view.html?file=applets/audio/lyric-sync-studio.html",
+      "updatedAt": "2026-12-29T04:19:39-06:00",
+      "sizeBytes": 105811,
+      "keywords": [
+        "Audio",
+        "Lyrics",
+        "LRC",
+        "ID3"
+      ]
+    },
+    {
+      "id": "applets-audio-orbital-loop-studio",
+      "title": "Orbital Loop Studio",
+      "filename": "orbital-loop-studio.html",
+      "path": "applets/audio/orbital-loop-studio.html",
+      "category": "applets/audio",
+      "url": "tools/applets/audio/orbital-loop-studio.html",
+      "viewerUrl": "tools/view.html?file=applets/audio/orbital-loop-studio.html",
+      "updatedAt": "2026-12-29T04:19:39-06:00",
+      "sizeBytes": 107320,
+      "keywords": [
+        "Audio",
+        "DSP",
+        "Synth",
+        "Loop"
+      ]
+    },
+    {
+      "id": "applets-audio-wavefold-synth",
+      "title": "Wavefold Synth Lab \u00b7 Interactive Wavefolder & FFT Scope",
+      "filename": "wavefold-synth.html",
+      "path": "applets/audio/wavefold-synth.html",
+      "category": "applets/audio",
+      "url": "tools/applets/audio/wavefold-synth.html",
+      "viewerUrl": "tools/view.html?file=applets/audio/wavefold-synth.html",
+      "updatedAt": "2026-12-29T04:19:39-06:00",
+      "sizeBytes": 101982,
+      "keywords": [
+        "Audio",
+        "DSP",
+        "Synth",
+        "Wavefolder",
+        "FFT",
+        "Oscilloscope"
+      ]
+    },
+    {
+      "id": "applets-dev-code-inbox",
+      "title": "Code Inbox \u00b7 Local-First Snippet Scratchpad",
+      "filename": "code-inbox.html",
+      "path": "applets/dev/code-inbox.html",
+      "category": "applets/dev",
+      "url": "tools/applets/dev/code-inbox.html",
+      "viewerUrl": "tools/view.html?file=applets/dev/code-inbox.html",
+      "updatedAt": "2026-12-29T04:19:39-06:00",
+      "sizeBytes": 42133,
+      "keywords": [
+        "Dev",
+        "Code",
+        "Scratchpad",
+        "Notes",
+        "Snippets",
+        "Offline",
+        "Utility"
+      ]
+    },
+    {
+      "id": "applets-eda-logicforge",
+      "title": "LogicForge EDA",
+      "filename": "logicforge.html",
+      "path": "applets/eda/logicforge.html",
+      "category": "applets/eda",
+      "url": "tools/applets/eda/logicforge.html",
+      "viewerUrl": "tools/view.html?file=applets/eda/logicforge.html",
+      "updatedAt": "2026-12-29T04:19:39-06:00",
+      "sizeBytes": 99032,
+      "keywords": [
+        "EDA",
+        "Logic",
+        "FSM",
+        "Verilog",
+        "Hardware"
+      ]
+    },
+    {
+      "id": "applets-games-brickbreak",
+      "title": "Breaker",
+      "filename": "brickbreak.html",
+      "path": "applets/games/brickbreak.html",
+      "category": "applets/games",
+      "url": "tools/applets/games/brickbreak.html",
+      "viewerUrl": "tools/view.html?file=applets/games/brickbreak.html",
+      "updatedAt": "2026-12-29T04:19:39-06:00",
+      "sizeBytes": 34333,
+      "keywords": [
+        "Games",
+        "Arcade",
+        "Canvas"
+      ]
+    },
+    {
+      "id": "applets-games-pong",
+      "title": "Pong",
+      "filename": "pong.html",
+      "path": "applets/games/pong.html",
+      "category": "applets/games",
+      "url": "tools/applets/games/pong.html",
+      "viewerUrl": "tools/view.html?file=applets/games/pong.html",
+      "updatedAt": "2026-12-29T04:19:39-06:00",
+      "sizeBytes": 30593,
+      "keywords": [
+        "Games",
+        "Arcade",
+        "Canvas"
+      ]
+    },
+    {
+      "id": "applets-games-snake",
+      "title": "Snake",
+      "filename": "snake.html",
+      "path": "applets/games/snake.html",
+      "category": "applets/games",
+      "url": "tools/applets/games/snake.html",
+      "viewerUrl": "tools/view.html?file=applets/games/snake.html",
+      "updatedAt": "2026-12-29T04:19:39-06:00",
+      "sizeBytes": 29984,
+      "keywords": [
+        "Games",
+        "Arcade",
+        "Canvas"
+      ]
+    },
+    {
+      "id": "applets-games-sudoku",
+      "title": "Process Sudoku",
+      "filename": "sudoku.html",
+      "path": "applets/games/sudoku.html",
+      "category": "applets/games",
+      "url": "tools/applets/games/sudoku.html",
+      "viewerUrl": "tools/view.html?file=applets/games/sudoku.html",
+      "updatedAt": "2026-12-29T04:19:39-06:00",
+      "sizeBytes": 37245,
+      "keywords": [
+        "Games",
+        "Puzzle",
+        "Canvas"
+      ]
+    },
+    {
+      "id": "applets-image-glitch-studio",
+      "title": "Glitch Studio \u00b7 Client-Side Image Glitch & Displacement",
+      "filename": "glitch-studio.html",
+      "path": "applets/image/glitch-studio.html",
+      "category": "applets/image",
+      "url": "tools/applets/image/glitch-studio.html",
+      "viewerUrl": "tools/view.html?file=applets/image/glitch-studio.html",
+      "updatedAt": "2026-12-29T04:19:39-06:00",
+      "sizeBytes": 92243,
+      "keywords": [
+        "Image",
+        "Glitch",
+        "Canvas",
+        "Effects",
+        "PNG",
+        "Creative"
+      ]
+    },
+    {
+      "id": "applets-image-image-caliper",
+      "title": "Image Caliper \u00b7 Client-Side Pixel Ruler & Measurement Tool",
+      "filename": "image-caliper.html",
+      "path": "applets/image/image-caliper.html",
+      "category": "applets/image",
+      "url": "tools/applets/image/image-caliper.html",
+      "viewerUrl": "tools/view.html?file=applets/image/image-caliper.html",
+      "updatedAt": "2026-12-29T04:19:39-06:00",
+      "sizeBytes": 107300,
+      "keywords": [
+        "Image",
+        "Metrology",
+        "Ruler",
+        "Measurement",
+        "Canvas",
+        "Utility"
+      ]
+    },
+    {
+      "id": "applets-math-fourier-epicycles",
+      "title": "Fourier Epicycles Lab \u00b7 Interactive DFT Drawing Workbench",
+      "filename": "fourier-epicycles.html",
+      "path": "applets/math/fourier-epicycles.html",
+      "category": "applets/math",
+      "url": "tools/applets/math/fourier-epicycles.html",
+      "viewerUrl": "tools/view.html?file=applets/math/fourier-epicycles.html",
+      "updatedAt": "2026-12-29T04:19:39-06:00",
+      "sizeBytes": 95175,
+      "keywords": [
+        "Math",
+        "Fourier",
+        "DFT",
+        "Epicycles",
+        "Canvas",
+        "Audio"
+      ]
+    },
+    {
+      "id": "applets-math-spinor-visualizer",
+      "title": "Spinor Visualizer \u00b7 SU(2), 720\u00b0 Rotation & Bloch Sphere",
+      "filename": "spinor-visualizer.html",
+      "path": "applets/math/spinor-visualizer.html",
+      "category": "applets/math",
+      "url": "tools/applets/math/spinor-visualizer.html",
+      "viewerUrl": "tools/view.html?file=applets/math/spinor-visualizer.html",
+      "updatedAt": "2026-12-29T04:19:39-06:00",
+      "sizeBytes": 76967,
+      "keywords": [
+        "Math",
+        "Physics",
+        "Spinor",
+        "SU2",
+        "Quaternion",
+        "Bloch",
+        "3D"
+      ]
+    },
+    {
+      "id": "applets-physics-bezier-optics",
+      "title": "B\u00e9zier Optics Lab \u00b7 Interactive Ray Reflection & Refraction",
+      "filename": "bezier-optics.html",
+      "path": "applets/physics/bezier-optics.html",
+      "category": "applets/physics",
+      "url": "tools/applets/physics/bezier-optics.html",
+      "viewerUrl": "tools/view.html?file=applets/physics/bezier-optics.html",
+      "updatedAt": "2026-12-29T04:19:39-06:00",
+      "sizeBytes": 93385,
+      "keywords": [
+        "Physics",
+        "Optics",
+        "Bezier",
+        "Raytracing",
+        "Refraction",
+        "Canvas"
+      ]
+    },
+    {
+      "id": "applets-physics-fluid-sim",
+      "title": "Fluid Sim \u00b7 Real-Time 2D Navier-Stokes Lab",
+      "filename": "fluid-sim.html",
+      "path": "applets/physics/fluid-sim.html",
+      "category": "applets/physics",
+      "url": "tools/applets/physics/fluid-sim.html",
+      "viewerUrl": "tools/view.html?file=applets/physics/fluid-sim.html",
+      "updatedAt": "2026-12-29T04:19:39-06:00",
+      "sizeBytes": 99669,
+      "keywords": [
+        "Physics",
+        "Fluid",
+        "Simulation",
+        "WebGL",
+        "Navier-Stokes",
+        "Canvas"
+      ]
+    },
+    {
+      "id": "applets-shaders-shader-lab",
+      "title": "Shader Lab",
+      "filename": "shader-lab.html",
+      "path": "applets/shaders/shader-lab.html",
+      "category": "applets/shaders",
+      "url": "tools/applets/shaders/shader-lab.html",
+      "viewerUrl": "tools/view.html?file=applets/shaders/shader-lab.html",
+      "updatedAt": "2026-12-29T04:19:39-06:00",
+      "sizeBytes": 94354,
+      "keywords": [
+        "Shaders",
+        "GLSL",
+        "WebGL",
+        "Optics"
+      ]
+    }
+  ]
+}

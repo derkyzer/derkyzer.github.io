@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Allo · Local-First Agent Runtime · Kyzer Weber</title>
+  <meta name="description" content="Allo is a local-first, headless Python agent runtime built around policy gates, deterministic checks, and append-only logs, with separate mobile and visual clients." />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
+  <meta property="og:title" content="Allo · Local-First Agent Runtime" />
+  <meta property="og:description" content="Allo is a local-first, headless Python agent runtime built around policy gates, deterministic checks, and append-only logs, with separate mobile and visual clients." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://derkyzer.com/projects/allo/" />
+  <meta property="og:image" content="https://derkyzer.com/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Allo · Local-First Agent Runtime" />
+  <meta name="twitter:description" content="Allo is a local-first, headless Python agent runtime built around policy gates, deterministic checks, and append-only logs, with separate mobile and visual clients." />
+  <meta name="twitter:image" content="https://derkyzer.com/og-image.png" />
+  <script>
+    try {
+      var saved = localStorage.getItem("allo-theme");
+      if (saved === "light" || saved === "dark") {
+        document.documentElement.setAttribute("data-theme", saved);
+      }
+    } catch (_) {}
+  </script>
+  <link rel="stylesheet" href="./allo.css" />
+</head>
+<body>
+
+  <!-- =======================================================================
+       38px STICKY COMMAND BAR (Scoped Allo Shell + derkyzer.com Bridge)
+       ======================================================================= -->
+  <header class="cmd-bar">
+    <div class="cmd-left">
+      <div class="site-bridge site-bridge-group mono">
+        <a class="site-bridge-link" href="../" title="Return to Projects">← Projects</a>
+        <span class="site-bridge-sep" aria-hidden="true">·</span>
+        <a class="site-bridge-link site-bridge-subtle" href="../../" title="Return to derkyzer.com">derkyzer.com</a>
+      </div>
+      <span class="cmd-divider" aria-hidden="true"></span>
+      <a class="brand" href="#top">
+        <img src="./icon.svg" alt="" class="brand-icon" width="18" height="18" />
+        <span>ALLO</span>
+      </a>
+    </div>
+
+    <nav class="cmd-center cmd-nav" aria-label="Allo sections">
+      <a href="#stack">Ecosystem</a>
+      <a href="#architecture">Flow</a>
+      <a href="#stage">Stage</a>
+      <a href="#progress">Status</a>
+    </nav>
+
+    <div class="cmd-right">
+      <button id="themeToggle" class="cmd-btn mono" type="button" aria-label="Switch to light theme">
+        <span id="themeLabel">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       HERO SECTION (WebGL2 Liquid Shader + Woven Emblem Card)
+       ======================================================================= -->
+  <section id="top" class="hero">
+    <div class="hero-fallback" aria-hidden="true"></div>
+    <canvas id="heroShader" aria-hidden="true"></canvas>
+    <div class="hero-vignette" aria-hidden="true"></div>
+
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="hero-pills">
+            <span class="pill pill-orchid mono"><span class="pill-dot"></span>Local-First Runtime</span>
+            <span class="pill pill-mint mono"><span class="pill-dot"></span>711 Tests Passing</span>
+            <span class="pill pill-amber mono"><span class="pill-dot"></span>Zero UI Imports</span>
+          </div>
+
+          <h1 class="serif">One headless kernel.<br />Many human surfaces.</h1>
+
+          <p class="hero-sub">
+            A Python agent runtime built around policy gates, local verification, and structured run logs, keeping its core separate from mobile and visual clients.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#architecture" class="btn-hero btn-hero-primary">Explore flow</a>
+            <a href="#progress" class="btn-hero">Status</a>
+          </div>
+        </div>
+
+        <!-- Woven Allo Core Emblem Card -->
+        <aside class="hero-emblem-card" aria-label="Allo core summary">
+          <div class="emblem-head mono">
+            <span>ALLO · CORE</span>
+            <span class="txt-mint">BOUNDARY CHECKED</span>
+          </div>
+
+          <div class="emblem-stage">
+            <svg class="emblem-wires-svg" viewBox="0 0 420 260" aria-hidden="true">
+              <g fill="none" stroke-width="1.35" stroke-linecap="round">
+                <path class="emblem-wire" d="M 12 82 C 62 82, 86 108, 134 108" stroke="var(--accent-orchid)" stroke-opacity="0.65" />
+                <path class="emblem-wire" d="M 12 136 C 62 136, 86 130, 134 130" stroke="var(--accent-orange)" stroke-opacity="0.72" />
+                <path class="emblem-wire" d="M 12 194 C 66 194, 88 154, 134 154" stroke="var(--accent-mint)" stroke-opacity="0.55" />
+
+                <path class="emblem-wire" d="M 286 108 C 334 108, 358 70, 408 70" stroke="var(--accent-orchid)" stroke-opacity="0.65" />
+                <path class="emblem-wire" d="M 286 130 C 334 130, 358 130, 408 130" stroke="var(--accent-orange)" stroke-opacity="0.85" />
+                <path class="emblem-wire" d="M 286 154 C 334 154, 358 190, 408 190" stroke="var(--accent-mint)" stroke-opacity="0.65" />
+              </g>
+              <g>
+                <circle cx="12" cy="82" r="3" fill="var(--accent-orchid)" />
+                <circle cx="12" cy="136" r="3" fill="var(--accent-orange)" />
+                <circle cx="12" cy="194" r="3" fill="var(--accent-mint)" />
+                <circle cx="408" cy="70" r="3" fill="var(--accent-orchid)" />
+                <circle cx="408" cy="130" r="3" fill="var(--accent-orange)" />
+                <circle cx="408" cy="190" r="3" fill="var(--accent-mint)" />
+              </g>
+            </svg>
+            <img src="./icon.svg" alt="Allo logo mark" class="emblem-logo-img" width="168" height="168" />
+          </div>
+
+          <div class="emblem-meta mono">
+            <div class="emblem-stat">
+              <span class="emblem-stat-label">Core</span>
+              <span class="emblem-stat-val">22 modules</span>
+            </div>
+            <div class="emblem-stat">
+              <span class="emblem-stat-label">Replay Gate</span>
+              <span class="emblem-stat-val txt-mint">28 / 28 pass</span>
+            </div>
+            <div class="emblem-stat">
+              <span class="emblem-stat-label">Clients</span>
+              <span class="emblem-stat-val">Alloy + CLI</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       SECTION 1: ECOSYSTEM (Allo core + supporting clients)
+       ======================================================================= -->
+  <section id="stack" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker mono">01 · ECOSYSTEM</div>
+          <h2 class="serif">One core. Supporting surfaces.</h2>
+        </div>
+        <p>
+          Allo owns execution and verification. Separate thin clients handle terminal use, remote control, and visual inspection.
+        </p>
+      </div>
+
+      <div class="pillars-grid">
+        <article class="pillar">
+          <div class="pillar-top">
+            <span class="pillar-num mono">01 · CORE</span>
+            <span class="pill pill-mint mono">BUILT</span>
+          </div>
+          <h3 class="serif">Allo</h3>
+          <p>
+            Pure-Python runtime owning tool dispatch, module import boundaries, policy gates, structured logs, and local checks.
+          </p>
+          <div class="pillar-foot mono">Headless control plane · Includes CLI runner</div>
+        </article>
+
+        <article class="pillar">
+          <div class="pillar-top">
+            <span class="pillar-num mono">02 · CLIENT</span>
+            <span class="pill pill-orange mono">BUILT</span>
+          </div>
+          <h3 class="serif">Alloy</h3>
+          <p>
+            Mobile web console for reading run summaries, approving sensitive edits, and steering tasks away from a desk.
+          </p>
+          <div class="pillar-foot mono">Remote supervision · Private network</div>
+        </article>
+
+        <article class="pillar">
+          <div class="pillar-top">
+            <span class="pillar-num mono">03 · LENSES</span>
+            <span class="pill pill-orchid mono">PLANNED</span>
+          </div>
+          <h3 class="serif">Allotrope</h3>
+          <p>
+            Attachable visual instruments for code, spatial graphs, 3D math, and standalone browser explorables opened when geometry helps.
+          </p>
+          <div class="pillar-foot mono">On-demand visual workbench · Concept</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       SECTION 2: PLAYABLE 4-LAYER REQUEST FLOW (Desktop SVG + Mobile Stack)
+       ======================================================================= -->
+  <section id="architecture" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker mono">02 · REQUEST FLOW</div>
+          <h2 class="serif">How a turn moves through Allo.</h2>
+        </div>
+        <p>
+          Follow a request across runtime trust boundaries, or select any node to inspect what it guarantees.
+        </p>
+      </div>
+
+      <div class="sim-shell" role="region" aria-label="Interactive Allo request flow">
+        <div class="sim-topbar">
+          <div class="sim-scenarios" role="group" aria-label="Flow scenarios">
+            <button class="sim-btn active mono" data-scenario="verified" type="button" aria-pressed="true">1. Verified Turn</button>
+            <button class="sim-btn mono" data-scenario="blocked" type="button" aria-pressed="false">2. Policy Block</button>
+          </div>
+          <div class="sim-scenarios">
+            <span id="simStepBadge" class="pill pill-orchid mono">STEP 1 / 6</span>
+            <button id="simPlayPauseBtn" class="cmd-btn mono" type="button" aria-label="Play flow animation">Play</button>
+            <button id="simReplayBtn" class="cmd-btn mono" type="button">Replay</button>
+          </div>
+        </div>
+
+        <div class="sim-body">
+          <!-- Left: Desktop SVG (>720px) + Mobile Stacked Flow (<=720px) -->
+          <div class="sim-stage">
+            <div class="sim-svg-wrap">
+              <svg id="simSvg" viewBox="0 0 640 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="4-Layer Allo Request Flow Topology">
+                <defs>
+                  <marker id="arrNeutral" markerUnits="userSpaceOnUse" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto">
+                    <path d="M 0 0.8 L 7.2 4 L 0 7.2 z" fill="var(--ink-muted)" />
+                  </marker>
+                  <marker id="arrOrange" markerUnits="userSpaceOnUse" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto">
+                    <path d="M 0 0.8 L 7.2 4 L 0 7.2 z" fill="var(--accent-orange)" />
+                  </marker>
+                  <marker id="arrMint" markerUnits="userSpaceOnUse" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto">
+                    <path d="M 0 0.8 L 7.2 4 L 0 7.2 z" fill="var(--accent-mint)" />
+                  </marker>
+                  <marker id="arrAmber" markerUnits="userSpaceOnUse" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto">
+                    <path d="M 0 0.8 L 7.2 4 L 0 7.2 z" fill="var(--accent-amber)" />
+                  </marker>
+                </defs>
+
+                <!-- Layer 1 Band -->
+                <text x="16" y="21" fill="var(--ink-muted)" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11" letter-spacing="0.06em">L1 · THIN CLIENTS</text>
+                <!-- Boundary 1 -> 2 -->
+                <line x1="14" y1="92" x2="626" y2="92" stroke="var(--accent-orchid)" stroke-opacity="0.45" stroke-dasharray="5 4" />
+                <text x="622" y="86" text-anchor="end" fill="var(--accent-orchid)" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">IPC BOUNDARY</text>
+
+                <!-- Layer 2 Band -->
+                <text x="16" y="110" fill="var(--ink-muted)" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11" letter-spacing="0.06em">L2 · GATEWAY</text>
+                <!-- Boundary 2 -> 3 -->
+                <line x1="14" y1="190" x2="626" y2="190" stroke="var(--accent-amber)" stroke-opacity="0.5" stroke-dasharray="4 4" />
+                <text x="622" y="184" text-anchor="end" fill="var(--accent-amber)" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">TRUST BOUNDARY</text>
+
+                <!-- Layer 3 Band -->
+                <text x="16" y="208" fill="var(--ink-muted)" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11" letter-spacing="0.06em">L3 · CORE RUNTIME</text>
+                <!-- Boundary 3 -> 4 -->
+                <line x1="14" y1="312" x2="626" y2="312" stroke="var(--accent-mint)" stroke-opacity="0.45" stroke-dasharray="4 4" />
+                <text x="622" y="306" text-anchor="end" fill="var(--accent-mint)" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">PACK CONTRACT</text>
+
+                <!-- Layer 4 Band -->
+                <text x="16" y="330" fill="var(--ink-muted)" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11" letter-spacing="0.06em">L4 · CAPABILITY PACKS</text>
+
+                <!-- Connecting Edges (pulled back 1.5px from rect borders for crisp tips) -->
+                <g fill="none" stroke="var(--border-strong)" stroke-opacity="0.75" stroke-width="1.5">
+                  <path id="edge-c-b" class="sim-edge" d="M 320 76 L 320 116.5" marker-end="url(#arrNeutral)" />
+                  <path id="edge-b-e" class="sim-edge" d="M 244 170 L 123 216.5" marker-end="url(#arrNeutral)" />
+                  <path id="edge-e-l" class="sim-edge" d="M 218 254 L 236.5 254" marker-end="url(#arrNeutral)" />
+                  <path id="edge-l-p" class="sim-edge" d="M 320 290 L 320 340.5" marker-end="url(#arrNeutral)" />
+                  <path id="edge-p-w" class="sim-edge" d="M 378 342 C 378 316, 518 324, 518 291.5" marker-end="url(#arrNeutral)" />
+                </g>
+
+                <!-- L1 Node: Clients -->
+                <g class="sim-node selected active-step" data-node="clients" tabindex="0" role="button" aria-pressed="true" aria-label="Inspect Thin Clients">
+                  <rect x="164" y="30" width="312" height="46" rx="5" fill="var(--bg-card)" stroke="var(--border-strong)" stroke-width="1.2" />
+                  <text x="320" y="50" text-anchor="middle" fill="var(--ink-primary)" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12" font-weight="600">Alloy · CLI · Visual Lenses</text>
+                  <text x="320" y="67" text-anchor="middle" fill="var(--ink-muted)" font-size="11">Submits task + unique request ID</text>
+                </g>
+
+                <!-- L2 Node: Gateway -->
+                <g class="sim-node" data-node="bridge" tabindex="0" role="button" aria-pressed="false" aria-label="Inspect Network Gateway">
+                  <rect x="164" y="118" width="312" height="52" rx="5" fill="var(--bg-card)" stroke="var(--border-strong)" stroke-width="1.2" />
+                  <text x="320" y="140" text-anchor="middle" fill="var(--ink-primary)" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12" font-weight="600">Network Gateway</text>
+                  <text x="320" y="158" text-anchor="middle" fill="var(--ink-muted)" font-size="11">Auth · Duplicate-safe retries · Stream</text>
+                </g>
+
+                <!-- L3 Nodes: Core Runtime -->
+                <g class="sim-node" data-node="escrow" tabindex="0" role="button" aria-pressed="false" aria-label="Inspect Policy Gate">
+                  <rect x="26" y="218" width="192" height="72" rx="5" fill="var(--bg-card)" stroke="var(--border-strong)" stroke-width="1.2" />
+                  <text x="40" y="241" fill="var(--ink-primary)" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12" font-weight="600">Policy Gate</text>
+                  <text x="40" y="259" fill="var(--ink-muted)" font-size="11">Trusted vs. data input</text>
+                  <text x="40" y="277" fill="var(--accent-amber)" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">Approval for writes</text>
+                </g>
+
+                <g class="sim-node" data-node="loop" tabindex="0" role="button" aria-pressed="false" aria-label="Inspect Turn Loop">
+                  <rect x="238" y="218" width="164" height="72" rx="5" fill="var(--bg-card)" stroke="var(--border-strong)" stroke-width="1.2" />
+                  <text x="252" y="241" fill="var(--ink-primary)" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12" font-weight="600">Turn Loop</text>
+                  <text x="252" y="259" fill="var(--ink-muted)" font-size="11">Stable prompt prefix</text>
+                  <text x="252" y="277" fill="var(--accent-orchid)" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">Paged · Budgeted</text>
+                </g>
+
+                <g class="sim-node" data-node="ledger" tabindex="0" role="button" aria-pressed="false" aria-label="Inspect Trace Log">
+                  <rect x="422" y="218" width="192" height="72" rx="5" fill="var(--bg-card)" stroke="var(--border-strong)" stroke-width="1.2" />
+                  <text x="436" y="241" fill="var(--ink-primary)" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12" font-weight="600">Trace Log</text>
+                  <text x="436" y="259" fill="var(--ink-muted)" font-size="11">Pre-write intent log</text>
+                  <text x="436" y="277" fill="var(--accent-mint)" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">Structured receipt</text>
+                </g>
+
+                <!-- L4 Nodes: Capability Packs -->
+                <g class="sim-node" data-node="pack_code" tabindex="0" role="button" aria-pressed="false" aria-label="Inspect Edit Pack">
+                  <rect x="26" y="342" width="182" height="66" rx="5" fill="var(--bg-card)" stroke="var(--border-strong)" stroke-width="1.2" />
+                  <text x="40" y="364" fill="var(--ink-primary)" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5" font-weight="600">Edit Pack</text>
+                  <text x="40" y="381" fill="var(--ink-muted)" font-size="11">Scoped diffs &amp; undo</text>
+                  <text x="40" y="397" fill="var(--accent-mint)" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">Isolated snapshots</text>
+                </g>
+
+                <g class="sim-node" data-node="pack_verify" tabindex="0" role="button" aria-pressed="false" aria-label="Inspect Verify Pack">
+                  <rect x="229" y="342" width="182" height="66" rx="5" fill="var(--bg-card)" stroke="var(--border-strong)" stroke-width="1.2" />
+                  <text x="243" y="364" fill="var(--ink-primary)" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5" font-weight="600">Verify Pack</text>
+                  <text x="243" y="381" fill="var(--ink-muted)" font-size="11">Local symbolic checks</text>
+                  <text x="243" y="397" fill="var(--accent-mint)" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">$0 local proof</text>
+                </g>
+
+                <g class="sim-node" data-node="pack_swarm" tabindex="0" role="button" aria-pressed="false" aria-label="Inspect Worker Pack">
+                  <rect x="432" y="342" width="182" height="66" rx="5" fill="var(--bg-card)" stroke="var(--border-strong)" stroke-width="1.2" />
+                  <text x="446" y="364" fill="var(--ink-primary)" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5" font-weight="600">Worker Pack</text>
+                  <text x="446" y="381" fill="var(--ink-muted)" font-size="11">Isolated parallel jobs</text>
+                  <text x="446" y="397" fill="var(--accent-mint)" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">Compact summaries</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Mobile Stacked Vertical Flow (<= 720px) -->
+            <div class="sim-mobile-flow" aria-label="Mobile request flow diagram">
+              <div class="sim-m-layer mono">L1 · Thin Clients</div>
+              <button class="sim-m-node selected active-step" data-node="clients" type="button" aria-pressed="true">
+                <span class="sim-m-title mono">Alloy · CLI · Visual Lenses</span>
+                <span class="sim-m-sub">Submits task with unique request ID</span>
+              </button>
+
+              <div class="sim-m-boundary sim-m-b-orchid mono">↓ IPC Boundary</div>
+
+              <div class="sim-m-layer mono">L2 · Gateway</div>
+              <button class="sim-m-node" data-node="bridge" type="button" aria-pressed="false">
+                <span class="sim-m-title mono">Network Gateway</span>
+                <span class="sim-m-sub">Auth · Duplicate-safe retries · Live stream</span>
+              </button>
+
+              <div class="sim-m-boundary sim-m-b-amber mono">↓ Trust Boundary</div>
+
+              <div class="sim-m-layer mono">L3 · Core Runtime</div>
+              <div class="sim-m-group">
+                <button class="sim-m-node" data-node="escrow" type="button" aria-pressed="false">
+                  <span class="sim-m-title mono">Policy Gate</span>
+                  <span class="sim-m-sub">Trusted vs. data input · Write approvals</span>
+                </button>
+                <button class="sim-m-node" data-node="loop" type="button" aria-pressed="false">
+                  <span class="sim-m-title mono">Turn Loop</span>
+                  <span class="sim-m-sub">Stable prompt prefix · Paged &amp; budgeted</span>
+                </button>
+                <button class="sim-m-node" data-node="ledger" type="button" aria-pressed="false">
+                  <span class="sim-m-title mono">Trace Log</span>
+                  <span class="sim-m-sub">Pre-write intent log · Structured receipt</span>
+                </button>
+              </div>
+
+              <div class="sim-m-boundary sim-m-b-mint mono">↓ Pack Contract · ↑ Return to Trace Log</div>
+
+              <div class="sim-m-layer mono">L4 · Capability Packs</div>
+              <div class="sim-m-group">
+                <button class="sim-m-node" data-node="pack_code" type="button" aria-pressed="false">
+                  <span class="sim-m-title mono">Edit Pack</span>
+                  <span class="sim-m-sub">Scoped diffs, rollback &amp; snapshots</span>
+                </button>
+                <button class="sim-m-node" data-node="pack_verify" type="button" aria-pressed="false">
+                  <span class="sim-m-title mono">Verify Pack</span>
+                  <span class="sim-m-sub">Local symbolic checks · $0 proof</span>
+                  <span class="sim-m-return mono">↺ Returns result to Trace Log</span>
+                </button>
+                <button class="sim-m-node" data-node="pack_swarm" type="button" aria-pressed="false">
+                  <span class="sim-m-title mono">Worker Pack</span>
+                  <span class="sim-m-sub">Isolated parallel jobs · Compact summaries</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="sim-caption" aria-live="off">
+              <span id="simCaptionTag" class="pill pill-orange mono">STEP 1</span>
+              <span id="simCaptionText">Client sends a task request tagged with a unique ID over IPC.</span>
+            </div>
+          </div>
+
+          <!-- Right: Node Inspector + Illustrative Trace Specimen -->
+          <div class="sim-side">
+            <div class="inspector-card" id="nodeInspector" aria-live="off">
+              <span class="inspector-kicker mono">L1 · THIN CLIENTS</span>
+              <h3>Alloy · CLI · Visual Lenses</h3>
+              <p>
+                Clients stay lightweight and disposable. They connect over IPC, send a unique request ID with each task, and display concise summaries or interactive previews.
+              </p>
+              <div class="inspector-chips mono">
+                <span class="chip">IPC Connected</span>
+                <span class="chip">Unique Request ID</span>
+                <span class="chip">No Core Coupling</span>
+              </div>
+            </div>
+
+            <div class="receipt-specimen" aria-label="Illustrative trace receipt">
+              <div class="receipt-head">
+                <span class="receipt-kicker mono">ILLUSTRATIVE TRACE</span>
+                <span id="receiptStatusPill" class="pill pill-orchid mono"><span class="pill-dot"></span>IN FLIGHT</span>
+              </div>
+
+              <div class="receipt-metrics mono">
+                <div class="r-metric">
+                  <div class="r-metric-label">Cache Hit</div>
+                  <div id="recCache" class="r-metric-val">-</div>
+                </div>
+                <div class="r-metric">
+                  <div class="r-metric-label">Local Check</div>
+                  <div id="recLocalChecks" class="r-metric-val">-</div>
+                </div>
+                <div class="r-metric">
+                  <div class="r-metric-label">Turn Cost</div>
+                  <div id="recCost" class="r-metric-val">-</div>
+                </div>
+              </div>
+
+              <pre id="receiptLog" class="receipt-log mono">{"req":"9f4c","stage":"dispatch","status":"in_flight"}</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       SECTION 3: INTERACTIVE STAGE PREVIEW (Allotrope Concept)
+       ======================================================================= -->
+  <section id="stage" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker mono">03 · STAGE PREVIEW</div>
+          <h2 class="serif">An attachable visual lens.</h2>
+        </div>
+        <p>
+          Interactive concept mock for Allotrope: toggle panes, scrub parameters, or drag the 3D surface to orbit.
+        </p>
+      </div>
+
+      <div class="stage-shell" role="region" aria-label="Interactive Allotrope stage concept">
+        <div class="stage-topbar">
+          <div class="stage-group mono">
+            <span class="stage-label">PANES</span>
+            <button class="stage-toggle" data-pane="code" type="button" aria-pressed="true">Code</button>
+            <button class="stage-toggle" data-pane="spatial" type="button" aria-pressed="false">Graph</button>
+            <button class="stage-toggle" data-pane="math" type="button" aria-pressed="true">3D Stage</button>
+          </div>
+          <span class="pill pill-orchid mono"><span class="pill-dot"></span>CONCEPT MOCK</span>
+        </div>
+
+        <div class="stage-panes">
+          <!-- Code Pane -->
+          <div id="pane-code" class="stage-pane code-pane" aria-label="Source snippet">
+            <div class="pane-head mono">
+              <span><strong>damped_wave.py</strong></span>
+              <span>linked params</span>
+            </div>
+            <div class="code-body mono">
+              <div class="code-line"><span class="ln">1</span><span class="code-txt"><span class="kw">import</span> math</span></div>
+              <div class="code-line"><span class="ln">2</span><span class="code-txt"></span></div>
+              <div class="code-line"><span class="ln">3</span><span class="code-txt"><span class="kw">def</span> <span class="fn">wave_height</span>(r, t):</span></div>
+              <div class="code-line"><span class="ln">4</span><span class="code-txt">    zeta  = <span class="live-tok" id="codeZeta">0.28</span></span></div>
+              <div class="code-line"><span class="ln">5</span><span class="code-txt">    freq  = <span class="live-tok" id="codeFreq">2.10</span></span></div>
+              <div class="code-line"><span class="ln">6</span><span class="code-txt">    decay = <span class="live-tok" id="codeDecay">0.24</span></span></div>
+              <div class="code-line"><span class="ln">7</span><span class="code-txt">    env   = math.exp(-(zeta + decay) * r)</span></div>
+              <div class="code-line"><span class="ln">8</span><span class="code-txt">    <span class="kw">return</span> env * math.cos(freq * r - t)</span></div>
+            </div>
+          </div>
+
+          <!-- Node Graph Pane -->
+          <div id="pane-spatial" class="stage-pane spatial-pane hidden" aria-label="Linked parameter graph">
+            <div class="pane-head mono">
+              <span><strong>Parameter Graph</strong></span>
+              <span>4 nodes</span>
+            </div>
+            <svg class="spatial-svg" viewBox="0 0 420 260" role="img" aria-label="Live parameter flow into 3D stage">
+              <path d="M134 66 C172 66, 172 130, 206 130" fill="none" stroke="var(--accent-orchid)" stroke-width="1.6" />
+              <path d="M134 194 C172 194, 172 130, 206 130" fill="none" stroke="var(--accent-orange)" stroke-width="1.6" />
+              <path d="M312 130 L338 130" fill="none" stroke="var(--accent-mint)" stroke-width="1.6" />
+
+              <rect x="16" y="38" width="118" height="56" rx="4" fill="var(--bg-card)" stroke="var(--border-strong)" />
+              <text x="26" y="61" fill="var(--ink-primary)" font-size="11" font-family="JetBrains Mono, ui-monospace, monospace">wave_height()</text>
+              <text x="26" y="79" fill="var(--ink-muted)" font-size="11" font-family="JetBrains Mono, ui-monospace, monospace">source fn</text>
+              <circle cx="134" cy="66" r="4" fill="var(--accent-orchid)" />
+
+              <rect x="16" y="166" width="118" height="56" rx="4" fill="var(--bg-card)" stroke="var(--accent-orange-border)" />
+              <text x="26" y="189" fill="var(--accent-orange)" font-size="11" font-family="JetBrains Mono, ui-monospace, monospace">zeta</text>
+              <text id="nodeZeta" x="26" y="207" fill="var(--ink-primary)" font-size="11.5" font-weight="600" font-family="JetBrains Mono, ui-monospace, monospace">0.28</text>
+              <circle cx="134" cy="194" r="4" fill="var(--accent-orange)" />
+
+              <rect x="206" y="100" width="106" height="60" rx="4" fill="var(--bg-card)" stroke="var(--border-strong)" />
+              <text x="218" y="125" fill="var(--ink-primary)" font-size="11" font-family="JetBrains Mono, ui-monospace, monospace">Evaluate</text>
+              <text x="218" y="143" fill="var(--ink-muted)" font-size="11" font-family="JetBrains Mono, ui-monospace, monospace">radial grid</text>
+              <circle cx="206" cy="130" r="4" fill="var(--accent-orchid)" />
+              <circle cx="312" cy="130" r="4" fill="var(--accent-mint)" />
+
+              <rect x="338" y="100" width="66" height="60" rx="4" fill="var(--accent-mint-soft)" stroke="var(--accent-mint-border)" />
+              <text x="351" y="126" fill="var(--accent-mint)" font-size="11" font-weight="600" font-family="JetBrains Mono, ui-monospace, monospace">3D</text>
+              <text x="348" y="144" fill="var(--ink-primary)" font-size="11" font-family="JetBrains Mono, ui-monospace, monospace">Stage</text>
+              <circle cx="338" cy="130" r="4" fill="var(--accent-mint)" />
+            </svg>
+          </div>
+
+          <!-- 3D Math Canvas Pane -->
+          <div id="pane-math" class="stage-pane math-pane" aria-label="Interactive 3D damped radial wave">
+            <div class="pane-head mono">
+              <span><strong>3D Stage</strong> · damped radial wave</span>
+              <span>drag to orbit</span>
+            </div>
+            <canvas id="mathCanvas"></canvas>
+            <div class="canvas-legend mono">
+              <span class="legend-chip"><span class="legend-swatch swatch-orange"></span>active</span>
+              <span class="legend-chip"><span class="legend-swatch swatch-orchid"></span>critical (ζ=1.0)</span>
+              <span class="legend-chip"><span class="legend-swatch swatch-mint"></span>overdamped</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="scrub-dock">
+          <div class="stage-faders">
+            <label class="stage-fader mono">
+              <span class="stage-fader-top"><span>zeta</span><strong id="valZeta">0.28</strong></span>
+              <input id="sliderZeta" class="scrub" type="range" min="0.10" max="2.20" step="0.01" value="0.28" />
+            </label>
+            <label class="stage-fader mono">
+              <span class="stage-fader-top"><span>freq</span><strong id="valFreq">2.10</strong></span>
+              <input id="sliderFreq" class="scrub" type="range" min="0.50" max="4.00" step="0.05" value="2.10" />
+            </label>
+            <label class="stage-fader mono">
+              <span class="stage-fader-top"><span>decay</span><strong id="valDecay">0.24</strong></span>
+              <input id="sliderDecay" class="scrub" type="range" min="0.05" max="0.80" step="0.01" value="0.24" />
+            </label>
+          </div>
+
+          <div class="stage-metrics mono">
+            <div class="stage-metric">
+              <span class="stage-metric-label">Peak</span>
+              <span class="stage-metric-val" id="metPeak">1.40</span>
+            </div>
+            <div class="stage-metric">
+              <span class="stage-metric-label">Overshoot</span>
+              <span class="stage-metric-val" id="metOver">40.1%</span>
+            </div>
+            <div class="stage-metric">
+              <span class="stage-metric-label">Settle t</span>
+              <span class="stage-metric-val" id="metSettle">8.14s</span>
+            </div>
+            <div class="stage-metric stage-metric-regime">
+              <span class="stage-metric-label">Regime</span>
+              <span class="pill pill-orange" id="metStatus">Underdamped</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       SECTION 4: STATUS LOG (SHIPPED / ACTIVE / PLANNED)
+       ======================================================================= -->
+  <section id="progress" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker mono">04 · STATUS</div>
+          <h2 class="serif">Built today vs. planned.</h2>
+          <p>What runs and passes checks right now, and what is still ahead.</p>
+        </div>
+        <div class="filter-bar" role="group" aria-label="Filter status items">
+          <button class="filter-btn active mono" data-filter="all" type="button" aria-pressed="true">All</button>
+          <button class="filter-btn mono" data-filter="shipped" type="button" aria-pressed="false">Shipped</button>
+          <button class="filter-btn mono" data-filter="active" type="button" aria-pressed="false">Active</button>
+          <button class="filter-btn mono" data-filter="planned" type="button" aria-pressed="false">Planned</button>
+        </div>
+      </div>
+
+      <div class="progress-grid">
+        <article class="progress-card" data-status="shipped">
+          <div class="progress-top">
+            <h3>Isolated Python Core</h3>
+            <span class="pill pill-mint mono"><span class="pill-dot"></span>SHIPPED</span>
+          </div>
+          <p>
+            Modular runtime enforcing module import boundaries, pre-write intent logging, and separate policy gates for trusted instructions vs. external data.
+          </p>
+        </article>
+
+        <article class="progress-card" data-status="shipped">
+          <div class="progress-top">
+            <h3>Prefix Caching &amp; Replay Checks</h3>
+            <span class="pill pill-mint mono"><span class="pill-dot"></span>SHIPPED</span>
+          </div>
+          <p>
+            Stable prompt ordering, deduplicated oversized tool outputs, and repeatable offline regression checks keep costs visible and predictable.
+          </p>
+        </article>
+
+        <article class="progress-card" data-status="shipped">
+          <div class="progress-top">
+            <h3>Alloy Mobile Console</h3>
+            <span class="pill pill-mint mono"><span class="pill-dot"></span>SHIPPED</span>
+          </div>
+          <p>
+            Lightweight web control surface with duplicate-safe retries, live job updates, and mobile approval prompts over a local tailnet.
+          </p>
+        </article>
+
+        <article class="progress-card" data-status="active">
+          <div class="progress-top">
+            <h3>Local Verification &amp; Tool Graduation</h3>
+            <span class="pill pill-orchid mono"><span class="pill-dot"></span>ACTIVE</span>
+          </div>
+          <p>
+            Turning repeated cloud tasks into small, locally tested deterministic Python utilities behind human sign-off.
+          </p>
+        </article>
+
+        <article class="progress-card" data-status="planned">
+          <div class="progress-top">
+            <h3>Artifact Cost Accounting</h3>
+            <span class="pill pill-amber mono"><span class="pill-dot"></span>PLANNED</span>
+          </div>
+          <p>
+            Pairing raw call ledgers with paired before/after runs to separate real verified savings from rough estimates.
+          </p>
+        </article>
+
+        <article class="progress-card" data-status="planned">
+          <div class="progress-top">
+            <h3>Desktop Visual Lenses (Allotrope)</h3>
+            <span class="pill pill-amber mono"><span class="pill-dot"></span>PLANNED</span>
+          </div>
+          <p>
+            Thin native 3D math, spatial canvas, and shareable single-file browser explorables connected over IPC.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       SECTION 5: BUILT SNAPSHOTS
+       ======================================================================= -->
+  <section id="receipts" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker mono">05 · SNAPSHOTS</div>
+          <h2 class="serif">What runs today.</h2>
+        </div>
+        <p>
+          Simplified schematics for components already operating locally.
+        </p>
+      </div>
+
+      <div class="receipts-grid receipts-grid-2">
+        <article class="receipt-tile">
+          <div class="tile-visual" aria-hidden="true">
+            <div class="mini-phone">
+              <div class="mini-phone-top mono"><span class="mini-dot"></span>Live</div>
+              <div class="mini-phone-card">
+                <div class="mini-bar mini-bar-lg"></div>
+                <div class="mini-bar mini-bar-sm"></div>
+              </div>
+              <div class="mini-phone-actions">
+                <span class="mini-btn-ok"></span>
+                <span class="mini-btn-no"></span>
+              </div>
+            </div>
+          </div>
+          <div class="tile-body">
+            <div class="tile-meta mono">
+              <span>ALLOY · MOBILE</span>
+              <span class="txt-mint">BUILT</span>
+            </div>
+            <h3>Remote Approvals</h3>
+            <p>
+              Review diffs, inspect run summaries, and stop runaway tasks from a phone away from your desk.
+            </p>
+          </div>
+        </article>
+
+        <article class="receipt-tile">
+          <div class="tile-visual tile-chart" aria-hidden="true">
+            <svg viewBox="0 0 240 84" class="mini-spark-svg">
+              <line x1="8" y1="74" x2="232" y2="74" stroke="var(--border-hairline)" />
+              <line x1="8" y1="42" x2="232" y2="42" stroke="var(--border-hairline)" stroke-dasharray="3 3" />
+              <path d="M 10 66 L 54 58 L 98 48 L 142 35 L 186 24 L 228 14" fill="none" stroke="var(--accent-orchid)" stroke-width="2.2" />
+              <path d="M 10 66 L 54 58 L 98 48 L 142 35 L 186 24 L 228 14 L 228 74 L 10 74 Z" fill="var(--accent-orchid-soft)" />
+              <circle cx="10" cy="66" r="3" fill="var(--ink-muted)" />
+              <circle cx="142" cy="35" r="3" fill="var(--accent-orange)" />
+              <circle cx="228" cy="14" r="4" fill="var(--accent-mint)" />
+            </svg>
+            <div class="tile-chart-labels mono">
+              <span>Earlier: 436</span>
+              <span class="txt-mint">Now: 711 passing</span>
+            </div>
+          </div>
+          <div class="tile-body">
+            <div class="tile-meta mono">
+              <span>TEST SUITE</span>
+              <span class="txt-orange">BUILT</span>
+            </div>
+            <h3>Automated Check Growth</h3>
+            <p>
+              Core boundaries, policy gates, and replay fixtures grew from 436 to 711 passing automated checks with zero UI imports.
+            </p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       FOOTER
+       ======================================================================= -->
+  <footer>
+    <div class="footer-inner">
+      <div class="brand">
+        <img src="./icon.svg" alt="" class="brand-icon" width="18" height="18" />
+        <span>ALLO</span>
+        <span class="footer-route mono">derkyzer.com/projects/allo</span>
+      </div>
+      <div class="footer-links">
+        <a href="../">← Projects</a>
+        <a href="../../">derkyzer.com</a>
+        <a href="#top">Top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./allo.js"></script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+{
+  "schema": "neobyte-visuals/v1",
+  "shaderModes": [
+    {
+      "id": "ribbons",
+      "mode": 0,
+      "label": "Oscilloscope Ribbons",
+      "params": { "speed": 1.0, "intensity": 0.65 }
+    },
+    {
+      "id": "caustics",
+      "mode": 1,
+      "label": "Interference Caustics",
+      "params": { "speed": 1.0, "intensity": 0.62 }
+    },
+    {
+      "id": "cryo",
+      "mode": 2,
+      "label": "Cryogenic Drift",
+      "params": { "speed": 1.0, "intensity": 0.68 }
+    },
+    {
+      "id": "horizon",
+      "mode": 3,
+      "label": "Phosphor Horizon Grid",
+      "params": { "speed": 0.9, "intensity": 0.62 }
+    },
+    {
+      "id": "warp",
+      "mode": 4,
+      "label": "Domain-Warp Flow",
+      "params": { "speed": 0.75, "intensity": 0.62 }
+    },
+    {
+      "id": "sonar",
+      "mode": 5,
+      "label": "Spectral Sonar Rings",
+      "params": { "speed": 0.9, "intensity": 0.64 }
+    },
+    {
+      "id": "iridescent",
+      "mode": 6,
+      "label": "Iridescent Thin-Film",
+      "params": { "speed": 0.7, "intensity": 0.56 }
+    },
+    {
+      "id": "hex",
+      "mode": 7,
+      "label": "Micro-Hex Lattice",
+      "params": { "speed": 0.8, "intensity": 0.52 }
+    },
+    {
+      "id": "polarized",
+      "mode": 8,
+      "label": "Polarized Stress Bands",
+      "params": { "speed": 0.55, "intensity": 0.50 }
+    },
+    {
+      "id": "smoke",
+      "mode": 9,
+      "label": "Ambient Smoke",
+      "params": { "speed": 0.65, "intensity": 0.60 }
+    }
+  ],
+  "ribbonPresets": [
+    {
+      "id": "ref-neg3",
+      "label": "Möbius -3π (Default)",
+      "config": {
+        "corners": { "TL": -1, "BL": -1, "TR": -1, "BR": -1 },
+        "eyeDir": 1,
+        "twistAngleDeg": 180,
+        "glassFill": 0.34,
+        "bloom": 1.4
+      }
+    },
+    {
+      "id": "flat-glass",
+      "label": "Flat Glass Loop",
+      "config": {
+        "twistAngleDeg": 0,
+        "glassFill": 0.48,
+        "bloom": 1.1
+      }
+    },
+    {
+      "id": "high-bloom",
+      "label": "High Bloom Overdrive",
+      "config": {
+        "corners": { "TL": 1, "BL": 1, "TR": -1, "BR": -1 },
+        "twistAngleDeg": 180,
+        "glassFill": 0.28,
+        "bloom": 1.85,
+        "reactivity": 2.0
+      }
+    }
+  ]
+}

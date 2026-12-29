@@ -1,0 +1,2649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="keywords" content="Image, Glitch, Canvas, Effects, PNG, Creative">
+  <title>Glitch Studio — Client-Side Image Glitch &amp; Displacement</title>
+  <style>
+    :root {
+      --bg: #07090d;
+      --surface: #0c1016;
+      --surface-alt: #11161f;
+      --stage-bg: #040609;
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --cyan: #00ffff;
+      --cyan-rgb: 0, 255, 255;
+      --magenta: #ff00ff;
+      --magenta-rgb: 255, 0, 255;
+      --yellow: #ffff00;
+      --yellow-rgb: 255, 255, 0;
+      --text: #d8e1ea;
+      --text-muted: #8b9bad;
+      --text-dim: #627285;
+      --heading: #f2f6fa;
+      --btn-active-fg: #05070a;
+      --overlay-bg: rgba(7, 9, 13, 0.82);
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      --sidebar-w: 320px;
+      --topbar-h: 46px;
+      --checker-a: #121720;
+      --checker-b: #0b0e14;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f0f2f5;
+      --surface: #ffffff;
+      --surface-alt: #e6eaef;
+      --stage-bg: #dce2ea;
+      --border: rgba(15, 23, 42, 0.14);
+      --border-strong: rgba(15, 23, 42, 0.28);
+      --cyan: #007a8a;
+      --cyan-rgb: 0, 122, 138;
+      --magenta: #b8008a;
+      --magenta-rgb: 184, 0, 138;
+      --yellow: #9a6700;
+      --yellow-rgb: 154, 103, 0;
+      --text: #1e293b;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --heading: #0f172a;
+      --btn-active-fg: #ffffff;
+      --overlay-bg: rgba(255, 255, 255, 0.88);
+      --checker-a: #d8dee6;
+      --checker-b: #e8edf2;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+      border-radius: 0;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      max-width: 100vw;
+      overflow: hidden;
+    }
+
+    /* Top Bar */
+    .topbar {
+      flex: 0 0 auto;
+      height: var(--topbar-h);
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      z-index: 40;
+      min-width: 0;
+    }
+
+    .brand-slot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      border-right: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--heading);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-pip {
+      width: 7px;
+      height: 7px;
+      background: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .topbar-presets {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: stretch;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      min-width: 0;
+    }
+
+    .topbar-presets::-webkit-scrollbar {
+      display: none;
+    }
+
+    .preset-tab {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 13px;
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--border);
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .preset-tab:hover {
+      color: var(--heading);
+      background: rgba(var(--cyan-rgb), 0.04);
+    }
+
+    .preset-tab.active {
+      color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.08);
+      border-bottom-color: var(--cyan);
+    }
+
+    .preset-tab:focus-visible {
+      outline-offset: -2px;
+    }
+
+    .preset-idx {
+      color: var(--text-dim);
+      font-weight: 500;
+      font-size: 10px;
+    }
+
+    .preset-tab.active .preset-idx {
+      color: var(--cyan);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: stretch;
+      flex-shrink: 0;
+      border-left: 1px solid var(--border);
+    }
+
+    .icon-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 12px;
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .icon-action-btn:last-child {
+      border-right: none;
+    }
+
+    .icon-action-btn:hover {
+      color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.06);
+    }
+
+    .icon-action-btn.is-active {
+      color: var(--magenta);
+      background: rgba(var(--magenta-rgb), 0.1);
+    }
+
+    .icon-action-btn[aria-expanded="true"] {
+      color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.08);
+    }
+
+    .icon-action-btn:focus-visible {
+      outline-offset: -2px;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      position: relative;
+      flex: 1 1 auto;
+      display: flex;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    /* Left Control Sidebar */
+    .control-sidebar {
+      flex: 0 0 var(--sidebar-w);
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      z-index: 30;
+    }
+
+    .app-shell.sidebar-collapsed .control-sidebar {
+      display: none;
+    }
+
+    .sidebar-scroll {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+    }
+
+    .sidebar-group {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-group:last-child {
+      border-bottom: none;
+      padding-bottom: 8px;
+    }
+
+    .group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .group-title {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .group-meta {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      color: var(--cyan);
+      letter-spacing: 0.04em;
+    }
+
+    /* Buttons & Inputs */
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .btn-row.tri {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .lab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 30px;
+      padding: 5px 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.12s ease, color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .lab-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.08);
+    }
+
+    .lab-btn:active {
+      transform: scale(0.98);
+    }
+
+    .lab-btn.is-active {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: var(--btn-active-fg);
+    }
+
+    .lab-btn.is-active:hover {
+      background: var(--cyan);
+      color: var(--btn-active-fg);
+      opacity: 0.9;
+    }
+
+    .lab-btn.is-magenta {
+      border-color: rgba(var(--magenta-rgb), 0.55);
+      color: var(--magenta);
+      background: rgba(var(--magenta-rgb), 0.08);
+    }
+
+    .lab-btn.is-magenta:hover {
+      border-color: var(--magenta);
+      background: rgba(var(--magenta-rgb), 0.16);
+    }
+
+    .lab-btn.is-danger:hover {
+      border-color: var(--magenta);
+      color: var(--magenta);
+      background: rgba(var(--magenta-rgb), 0.08);
+    }
+
+    .seed-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .seed-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .lab-input, .lab-select {
+      height: 30px;
+      padding: 0 8px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      color: var(--heading);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      min-width: 0;
+    }
+
+    .lab-select {
+      width: 100%;
+      cursor: pointer;
+    }
+
+    /* Dropzone */
+    .dropzone-compact {
+      border: 1px dashed var(--border-strong);
+      background: var(--surface-alt);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .dropzone-compact:hover,
+    .dropzone-compact.drag-over {
+      border-color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.08);
+    }
+
+    .dropzone-text {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      line-height: 1.4;
+    }
+
+    .dropzone-text strong {
+      color: var(--cyan);
+    }
+
+    /* Effect Cards (Collapsible / Toggleable) */
+    .fx-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .fx-card.enabled {
+      border-color: rgba(var(--cyan-rgb), 0.45);
+    }
+
+    .fx-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-bottom: 1px solid transparent;
+    }
+
+    .fx-card.enabled .fx-head {
+      border-bottom-color: var(--border);
+      background: rgba(var(--cyan-rgb), 0.05);
+    }
+
+    .fx-toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .fx-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .fx-checkbox:checked {
+      background: var(--cyan);
+      border-color: var(--cyan);
+    }
+
+    .fx-checkbox:checked::after {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 1px;
+      width: 5px;
+      height: 8px;
+      border: solid var(--btn-active-fg);
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    .fx-name {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fx-card.enabled .fx-name {
+      color: var(--heading);
+    }
+
+    .fx-badge {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      flex-shrink: 0;
+    }
+
+    .fx-card.enabled .fx-badge {
+      color: var(--cyan);
+    }
+
+    .fx-body {
+      padding: 9px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .fx-card.enabled .fx-body {
+      display: flex;
+    }
+
+    /* Sliders */
+    .lab-control {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .lab-control-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .lab-control label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .lab-readout {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      color: var(--cyan);
+      white-space: nowrap;
+    }
+
+    input[type="range"].lab-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 16px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"].lab-slider::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 2px;
+      background: var(--border-strong);
+      border-radius: 0;
+    }
+
+    input[type="range"].lab-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 10px;
+      height: 13px;
+      margin-top: -5.5px;
+      background: var(--cyan);
+      border: 1px solid var(--bg);
+      border-radius: 0;
+    }
+
+    input[type="range"].lab-slider:hover::-webkit-slider-thumb {
+      background: var(--heading);
+      border-color: var(--cyan);
+    }
+
+    input[type="range"].lab-slider::-moz-range-track {
+      width: 100%;
+      height: 2px;
+      background: var(--border-strong);
+      border: none;
+      border-radius: 0;
+    }
+
+    input[type="range"].lab-slider::-moz-range-thumb {
+      width: 10px;
+      height: 13px;
+      background: var(--cyan);
+      border: 1px solid var(--bg);
+      border-radius: 0;
+    }
+
+    .inline-check {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    /* Stage Panel */
+    .stage-panel {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 0;
+      background: var(--stage-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 28px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .stage-panel.drag-over::after {
+      content: "DROP IMAGE TO LOAD (100% LOCAL)";
+      position: absolute;
+      inset: 12px;
+      border: 2px dashed var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--cyan);
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    .canvas-frame {
+      position: relative;
+      display: inline-flex;
+      max-width: 100%;
+      max-height: 100%;
+      border: 1px solid var(--border-strong);
+      background-image:
+        linear-gradient(45deg, var(--checker-a) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--checker-a) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--checker-a) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--checker-a) 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      background-color: var(--checker-b);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+      touch-action: none;
+    }
+
+    #outputCanvas {
+      display: block;
+      max-width: 100%;
+      max-height: calc(100dvh - var(--topbar-h) - 56px);
+      width: auto;
+      height: auto;
+      cursor: crosshair;
+    }
+
+    /* Overlay Canvas for Regions & Split Handle */
+    #overlayCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* Stage Top-Left Badge */
+    .stage-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      max-width: calc(100% - 24px);
+      padding: 6px 10px;
+      background: var(--overlay-bg);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--heading);
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .badge-accent {
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .badge-sep {
+      color: var(--border-strong);
+    }
+
+    .badge-muted {
+      color: var(--text-muted);
+    }
+
+    /* Stage Bottom-Left Mode Hint */
+    .stage-hint {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      max-width: min(520px, calc(100% - 310px));
+      padding: 6px 10px;
+      background: var(--overlay-bg);
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--cyan);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .stage-hint strong {
+      color: var(--heading);
+    }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 7px 12px;
+      background: var(--overlay-bg);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      z-index: 30;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.error {
+      border-color: var(--magenta);
+      color: var(--magenta);
+    }
+
+    .drawer-backdrop {
+      display: none;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .sidebar-note {
+      font-family: var(--mono);
+      font-size: 9px;
+      line-height: 1.45;
+      color: var(--text-dim);
+      letter-spacing: 0.03em;
+    }
+
+    /* Mobile Collapsible Sidebar */
+    @media (max-width: 900px) {
+      .brand-slot {
+        display: none;
+      }
+      .stage-hint {
+        max-width: calc(100% - 24px);
+        bottom: 58px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      :root {
+        --topbar-h: 44px;
+        --sidebar-w: min(312px, 90vw);
+      }
+
+      .stage-panel {
+        padding: 16px 12px;
+      }
+
+      #outputCanvas {
+        max-height: calc(100dvh - var(--topbar-h) - 108px);
+      }
+
+      .control-sidebar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: var(--sidebar-w);
+        box-shadow: 12px 0 36px rgba(0, 0, 0, 0.72);
+        z-index: 35;
+      }
+
+      .sidebar-scroll {
+        padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .app-shell:not(.sidebar-collapsed) .drawer-backdrop {
+        display: block;
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 32;
+      }
+
+      .icon-action-btn {
+        padding: 0 9px;
+        font-size: 10px;
+      }
+
+      .preset-tab {
+        padding: 0 10px;
+        font-size: 10px;
+      }
+
+      .stage-badge {
+        top: 8px;
+        left: 8px;
+        font-size: 9px;
+        padding: 4px 8px;
+      }
+    }
+
+    @media (max-width: 460px) {
+      .hide-xs {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .preset-tab,
+      .icon-action-btn,
+      .lab-btn,
+      .toast {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <header class="topbar">
+      <div class="brand-slot">
+        <span class="brand-pip" aria-hidden="true"></span>
+        <span>GLITCH STUDIO</span>
+      </div>
+
+      <nav class="topbar-presets" aria-label="Glitch presets" id="presetBar">
+        <button type="button" class="preset-tab active" data-preset="signal-loss">
+          <span class="preset-idx">01</span><span>Signal Loss</span>
+        </button>
+        <button type="button" class="preset-tab" data-preset="vhs-tracking">
+          <span class="preset-idx">02</span><span>VHS Tracking</span>
+        </button>
+        <button type="button" class="preset-tab" data-preset="datamosh-lite">
+          <span class="preset-idx">03</span><span>Data Moshing Lite</span>
+        </button>
+        <button type="button" class="preset-tab" data-preset="chromatic-drift">
+          <span class="preset-idx">04</span><span>Chromatic Drift</span>
+        </button>
+        <button type="button" class="preset-tab" data-preset="clean">
+          <span class="preset-idx">05</span><span>Clean</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" class="icon-action-btn" id="animateBtn" aria-pressed="false" title="Toggle animated glitch burst">
+          <span>&#9654;</span><span class="hide-xs">Burst</span>
+        </button>
+        <button type="button" class="icon-action-btn" id="compareBtn" aria-pressed="false" title="Toggle Before/After split slider">
+          <span>&#9703;</span><span class="hide-xs">Split</span>
+        </button>
+        <button type="button" class="icon-action-btn" id="sidebarToggleBtn" aria-expanded="true" aria-controls="controlSidebar">
+          <span>&#9776;</span><span class="hide-xs">Controls</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="control-sidebar" id="controlSidebar" aria-label="Glitch controls">
+        <div class="sidebar-scroll">
+
+          <!-- Source Image -->
+          <section class="sidebar-group">
+            <div class="group-header">
+              <span class="group-title">Source Image</span>
+              <span class="group-meta" id="dimMeta">—</span>
+            </div>
+            <input type="file" id="fileInput" accept="image/*" class="sr-only">
+            <div class="dropzone-compact" id="dropzone" role="button" tabindex="0" aria-label="Load local image file">
+              <div class="dropzone-text"><strong>Drop image</strong> or click to browse</div>
+              <div class="dropzone-text">100% client-side &middot; zero uploads</div>
+            </div>
+            <div class="btn-row tri">
+              <button type="button" class="lab-btn is-active" data-demo="grid">Grid</button>
+              <button type="button" class="lab-btn" data-demo="prism">Prism</button>
+              <button type="button" class="lab-btn" data-demo="signal">Signal</button>
+            </div>
+          </section>
+
+          <!-- Seed & Region Tools -->
+          <section class="sidebar-group">
+            <div class="group-header">
+              <span class="group-title">Seed &amp; Regions</span>
+              <span class="group-meta" id="regionMeta">0 REGIONS</span>
+            </div>
+            <div class="seed-row">
+              <label for="seedInput" class="seed-label">Seed</label>
+              <input type="number" id="seedInput" class="lab-input" value="1337" step="1">
+              <button type="button" class="lab-btn" id="randomSeedBtn">Rand</button>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="lab-btn is-active" id="modeRegionBtn" title="Drag on canvas to add localized glitch region">Draw Region</button>
+              <button type="button" class="lab-btn" id="clearRegionsBtn">Clear (<span id="regionCountInline">0</span>)</button>
+            </div>
+            <div class="lab-control" id="splitControlWrap" style="display:none;">
+              <div class="lab-control-top">
+                <label for="splitSlider">Before / After Split</label>
+                <span class="lab-readout" id="splitVal">50%</span>
+              </div>
+              <input type="range" id="splitSlider" class="lab-slider" min="0" max="100" value="50">
+            </div>
+            <p class="sidebar-note">Drag a box on the image to concentrate strip displacement &amp; RGB split inside that region. Drag near the split line when Split view is active.</p>
+          </section>
+
+          <!-- Effects Stack -->
+          <section class="sidebar-group">
+            <div class="group-header">
+              <span class="group-title">Effects Stack</span>
+              <span class="group-meta" id="fxActiveMeta">0 ACTIVE</span>
+            </div>
+
+            <!-- 1. Strip / Block Displacement -->
+            <div class="fx-card" data-fx="strips">
+              <div class="fx-head">
+                <label class="fx-toggle-wrap">
+                  <input type="checkbox" class="fx-checkbox" id="fxStrips">
+                  <span class="fx-name">Strip Displacement</span>
+                </label>
+                <span class="fx-badge">CORE</span>
+              </div>
+              <div class="fx-body">
+                <div class="lab-control">
+                  <div class="lab-control-top">
+                    <label for="stripsCount">Strip Count</label>
+                    <span class="lab-readout" id="stripsCountVal">12</span>
+                  </div>
+                  <input type="range" id="stripsCount" class="lab-slider" min="1" max="60" value="12">
+                </div>
+                <div class="lab-control">
+                  <div class="lab-control-top">
+                    <label for="stripsOffset">Max Offset</label>
+                    <span class="lab-readout" id="stripsOffsetVal">42 px</span>
+                  </div>
+                  <input type="range" id="stripsOffset" class="lab-slider" min="2" max="160" value="42">
+                </div>
+                <div class="lab-control">
+                  <div class="lab-control-top">
+                    <label for="stripsSize">Max Thickness</label>
+                    <span class="lab-readout" id="stripsSizeVal">34 px</span>
+                  </div>
+                  <input type="range" id="stripsSize" class="lab-slider" min="4" max="120" value="34">
+                </div>
+                <div class="lab-control">
+                  <div class="lab-control-top">
+                    <label for="stripsAxis">Axis</label>
+                  </div>
+                  <select id="stripsAxis" class="lab-select">
+                    <option value="h">Horizontal Strips</option>
+                    <option value="v">Vertical Strips</option>
+                    <option value="both">Mixed H + V Blocks</option>
+                  </select>
+                </div>
+                <label class="inline-check">
+                  <input type="checkbox" class="fx-checkbox" id="stripsGhost">
+                  <span>Red / Cyan Ghosting</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 2. RGB Chromatic Split -->
+            <div class="fx-card" data-fx="rgb">
+              <div class="fx-head">
+                <label class="fx-toggle-wrap">
+                  <input type="checkbox" class="fx-checkbox" id="fxRgb">
+                  <span class="fx-name">RGB Chromatic Split</span>
+                </label>
+                <span class="fx-badge">OPTIC</span>
+              </div>
+              <div class="fx-body">
+                <div class="lab-control">
+                  <div class="lab-control-top">
+                    <label for="rgbAmount">Shift Amount</label>
+                    <span class="lab-readout" id="rgbAmountVal">10 px</span>
+                  </div>
+                  <input type="range" id="rgbAmount" class="lab-slider" min="0" max="60" value="10">
+                </div>
+                <div class="lab-control">
+                  <div class="lab-control-top">
+                    <label for="rgbAngle">Angle</label>
+                    <span class="lab-readout" id="rgbAngleVal">0&deg;</span>
+                  </div>
+                  <input type="range" id="rgbAngle" class="lab-slider" min="-180" max="180" value="0">
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Pixel Sorting -->
+            <div class="fx-card" data-fx="sort">
+              <div class="fx-head">
+                <label class="fx-toggle-wrap">
+                  <input type="checkbox" class="fx-checkbox" id="fxSort">
+                  <span class="fx-name">Pixel Sorting</span>
+                </label>
+                <span class="fx-badge">LUMA</span>
+              </div>
+              <div class="fx-body">
+                <div class="lab-control">
+                  <div class="lab-control-top">
+                    <label for="sortLow">Low Threshold</label>
+                    <span class="lab-readout" id="sortLowVal">65</span>
+                  </div>
+                  <input type="range" id="sortLow" class="lab-slider" min="0" max="240" value="65">
+                </div>
+                <div class="lab-control">
+                  <div class="lab-control-top">
+                    <label for="sortHigh">High Threshold</label>
+                    <span class="lab-readout" id="sortHighVal">220</span>
+                  </div>
+                  <input type="range" id="sortHigh" class="lab-slider" min="15" max="255" value="220">
+                </div>
+                <div class="lab-control">
+                  <div class="lab-control-top">
+                    <label for="sortDir">Direction</label>
+                  </div>
+                  <select id="sortDir" class="lab-select">
+                    <option value="h">Horizontal (Left → Right)</option>
+                    <option value="v">Vertical (Top → Bottom)</option>
+                  </select>
+                </div>
+                <label class="inline-check">
+                  <input type="checkbox" class="fx-checkbox" id="sortInvert">
+                  <span>Reverse Sort Order</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 4. Wave Tear -->
+            <div class="fx-card" data-fx="wave">
+              <div class="fx-head">
+                <label class="fx-toggle-wrap">
+                  <input type="checkbox" class="fx-checkbox" id="fxWave">
+                  <span class="fx-name">Wave Tear</span>
+                </label>
+                <span class="fx-badge">SYNC</span>
+              </div>
+              <div class="fx-body">
+                <div class="lab-control">
+                  <div class="lab-control-top">
+                    <label for="waveAmp">Amplitude</label>
+                    <span class="lab-readout" id="waveAmpVal">14 px</span>
+                  </div>
+                  <input type="range" id="waveAmp" class="lab-slider" min="1" max="80" value="14">
+                </div>
+                <div class="lab-control">
+                  <div class="lab-control-top">
+                    <label for="waveFreq">Frequency</label>
+                    <span class="lab-readout" id="waveFreqVal">12</span>
+                  </div>
+                  <input type="range" id="waveFreq" class="lab-slider" min="1" max="60" value="12">
+                </div>
+                <div class="lab-control">
+                  <div class="lab-control-top">
+                    <label for="wavePhase">Phase</label>
+                    <span class="lab-readout" id="wavePhaseVal">0&deg;</span>
+                  </div>
+                  <input type="range" id="wavePhase" class="lab-slider" min="0" max="360" value="0">
+                </div>
+              </div>
+            </div>
+
+            <!-- 5. Bit-Crush / Posterize -->
+            <div class="fx-card" data-fx="crush">
+              <div class="fx-head">
+                <label class="fx-toggle-wrap">
+                  <input type="checkbox" class="fx-checkbox" id="fxCrush">
+                  <span class="fx-name">Bit-Crush / Posterize</span>
+                </label>
+                <span class="fx-badge">BITS</span>
+              </div>
+              <div class="fx-body">
+                <div class="lab-control">
+                  <div class="lab-control-top">
+                    <label for="crushLevels">Color Levels</label>
+                    <span class="lab-readout" id="crushLevelsVal">6</span>
+                  </div>
+                  <input type="range" id="crushLevels" class="lab-slider" min="2" max="24" value="6">
+                </div>
+                <div class="lab-control">
+                  <div class="lab-control-top">
+                    <label for="crushPixel">Block Size</label>
+                    <span class="lab-readout" id="crushPixelVal">1 px</span>
+                  </div>
+                  <input type="range" id="crushPixel" class="lab-slider" min="1" max="24" value="1">
+                </div>
+              </div>
+            </div>
+
+            <!-- 6. Scanlines & CRT Vignette -->
+            <div class="fx-card" data-fx="crt">
+              <div class="fx-head">
+                <label class="fx-toggle-wrap">
+                  <input type="checkbox" class="fx-checkbox" id="fxCrt">
+                  <span class="fx-name">Scanlines &amp; CRT</span>
+                </label>
+                <span class="fx-badge">TUBE</span>
+              </div>
+              <div class="fx-body">
+                <div class="lab-control">
+                  <div class="lab-control-top">
+                    <label for="crtScan">Scanline Depth</label>
+                    <span class="lab-readout" id="crtScanVal">35%</span>
+                  </div>
+                  <input type="range" id="crtScan" class="lab-slider" min="0" max="90" value="35">
+                </div>
+                <div class="lab-control">
+                  <div class="lab-control-top">
+                    <label for="crtSpace">Line Spacing</label>
+                    <span class="lab-readout" id="crtSpaceVal">3 px</span>
+                  </div>
+                  <input type="range" id="crtSpace" class="lab-slider" min="2" max="8" value="3">
+                </div>
+                <div class="lab-control">
+                  <div class="lab-control-top">
+                    <label for="crtVignette">Vignette</label>
+                    <span class="lab-readout" id="crtVignetteVal">42%</span>
+                  </div>
+                  <input type="range" id="crtVignette" class="lab-slider" min="0" max="100" value="42">
+                </div>
+              </div>
+            </div>
+
+            <!-- 7. Digital Noise / Dropout -->
+            <div class="fx-card" data-fx="noise">
+              <div class="fx-head">
+                <label class="fx-toggle-wrap">
+                  <input type="checkbox" class="fx-checkbox" id="fxNoise">
+                  <span class="fx-name">Noise / Dropout</span>
+                </label>
+                <span class="fx-badge">STAT</span>
+              </div>
+              <div class="fx-body">
+                <div class="lab-control">
+                  <div class="lab-control-top">
+                    <label for="noiseAmount">Grain Intensity</label>
+                    <span class="lab-readout" id="noiseAmountVal">24</span>
+                  </div>
+                  <input type="range" id="noiseAmount" class="lab-slider" min="0" max="100" value="24">
+                </div>
+                <div class="lab-control">
+                  <div class="lab-control-top">
+                    <label for="noiseDropout">Line Dropout</label>
+                    <span class="lab-readout" id="noiseDropoutVal">12%</span>
+                  </div>
+                  <input type="range" id="noiseDropout" class="lab-slider" min="0" max="60" value="12">
+                </div>
+                <label class="inline-check">
+                  <input type="checkbox" class="fx-checkbox" id="noiseColor" checked>
+                  <span>Chromatic Static</span>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <!-- Export -->
+          <section class="sidebar-group">
+            <div class="group-header">
+              <span class="group-title">Export</span>
+              <span class="group-meta">LOCAL BLOB</span>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="lab-btn is-active" id="exportPngBtn">Save PNG</button>
+              <button type="button" class="lab-btn" id="exportJpgBtn">Save JPEG</button>
+            </div>
+            <div class="lab-control">
+              <div class="lab-control-top">
+                <label for="jpgQuality">JPEG Quality</label>
+                <span class="lab-readout" id="jpgQualityVal">92%</span>
+              </div>
+              <input type="range" id="jpgQuality" class="lab-slider" min="40" max="100" value="92">
+            </div>
+          </section>
+
+        </div>
+      </aside>
+
+      <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+
+      <main class="stage-panel" id="stagePanel">
+        <div class="stage-badge" id="stageBadge">
+          <span class="badge-accent" id="badgePreset">SIGNAL LOSS</span>
+          <span class="badge-sep">/</span>
+          <span class="badge-muted" id="badgeDims">960&times;600</span>
+          <span class="badge-sep">/</span>
+          <span class="badge-muted" id="badgeSeed">SEED 1337</span>
+        </div>
+
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+        <div class="canvas-frame" id="canvasFrame">
+          <canvas id="outputCanvas" width="960" height="600" aria-label="Glitched image preview canvas"></canvas>
+          <canvas id="overlayCanvas" width="960" height="600" aria-hidden="true"></canvas>
+        </div>
+
+        <div class="stage-hint" id="stageHint">
+          <strong>Drag on canvas</strong> to glitch a region &middot; <strong>Drop any image</strong> anywhere &middot; <strong>Space</strong> to toggle burst
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- Theme Messaging ----------
+      window.addEventListener('message', (event) => {
+        if (event.origin !== window.location.origin) return;
+        const data = event.data;
+        if (!data || data.type !== 'kyzer-theme') return;
+        document.documentElement.setAttribute('data-theme', data.theme === 'light' ? 'light' : 'dark');
+      });
+
+      // ---------- Constants ----------
+      const MAX_WORKING_DIM = 1400;
+      const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      // ---------- DOM References ----------
+      const appShell = document.getElementById('appShell');
+      const sidebarToggleBtn = document.getElementById('sidebarToggleBtn');
+      const drawerBackdrop = document.getElementById('drawerBackdrop');
+      const stagePanel = document.getElementById('stagePanel');
+      const outputCanvas = document.getElementById('outputCanvas');
+      const overlayCanvas = document.getElementById('overlayCanvas');
+      const outCtx = outputCanvas.getContext('2d', { willReadFrequently: true });
+      const ovlCtx = overlayCanvas.getContext('2d');
+
+      const dropzone = document.getElementById('dropzone');
+      const fileInput = document.getElementById('fileInput');
+      const dimMeta = document.getElementById('dimMeta');
+      const badgePreset = document.getElementById('badgePreset');
+      const badgeDims = document.getElementById('badgeDims');
+      const badgeSeed = document.getElementById('badgeSeed');
+      const fxActiveMeta = document.getElementById('fxActiveMeta');
+      const regionMeta = document.getElementById('regionMeta');
+      const regionCountInline = document.getElementById('regionCountInline');
+      const stageHint = document.getElementById('stageHint');
+      const toastEl = document.getElementById('toast');
+
+      const seedInput = document.getElementById('seedInput');
+      const randomSeedBtn = document.getElementById('randomSeedBtn');
+      const modeRegionBtn = document.getElementById('modeRegionBtn');
+      const clearRegionsBtn = document.getElementById('clearRegionsBtn');
+      const animateBtn = document.getElementById('animateBtn');
+      const compareBtn = document.getElementById('compareBtn');
+      const splitControlWrap = document.getElementById('splitControlWrap');
+      const splitSlider = document.getElementById('splitSlider');
+      const splitVal = document.getElementById('splitVal');
+      const exportPngBtn = document.getElementById('exportPngBtn');
+      const exportJpgBtn = document.getElementById('exportJpgBtn');
+      const jpgQuality = document.getElementById('jpgQuality');
+      const jpgQualityVal = document.getElementById('jpgQualityVal');
+
+      // Working buffers (kept offscreen to avoid re-allocating every frame)
+      const sourceCanvas = document.createElement('canvas');
+      const srcCtx = sourceCanvas.getContext('2d', { willReadFrequently: true });
+      const fxCanvas = document.createElement('canvas');
+      const fxCtx = fxCanvas.getContext('2d', { willReadFrequently: true });
+
+      let sourceImageData = null;
+      let workWidth = 960;
+      let workHeight = 600;
+      let currentSourceName = 'glitch-studio-grid';
+      let currentDemo = 'grid';
+
+      // Interactive regions stored in normalized [0..1] coords
+      let regions = [];
+      let dragState = null; // { mode: 'region' | 'split', startX, startY, curX, curY }
+      let compareEnabled = false;
+      let splitPos = 0.5;
+      let animating = false;
+      let animTimer = null;
+      let animFrameOffset = 0;
+      let renderScheduled = false;
+      let toastTimeout = null;
+      let activePresetName = 'Signal Loss';
+
+      // Effect control refs
+      const ctrl = {
+        fxStrips: document.getElementById('fxStrips'),
+        stripsCount: document.getElementById('stripsCount'),
+        stripsOffset: document.getElementById('stripsOffset'),
+        stripsSize: document.getElementById('stripsSize'),
+        stripsAxis: document.getElementById('stripsAxis'),
+        stripsGhost: document.getElementById('stripsGhost'),
+
+        fxRgb: document.getElementById('fxRgb'),
+        rgbAmount: document.getElementById('rgbAmount'),
+        rgbAngle: document.getElementById('rgbAngle'),
+
+        fxSort: document.getElementById('fxSort'),
+        sortLow: document.getElementById('sortLow'),
+        sortHigh: document.getElementById('sortHigh'),
+        sortDir: document.getElementById('sortDir'),
+        sortInvert: document.getElementById('sortInvert'),
+
+        fxWave: document.getElementById('fxWave'),
+        waveAmp: document.getElementById('waveAmp'),
+        waveFreq: document.getElementById('waveFreq'),
+        wavePhase: document.getElementById('wavePhase'),
+
+        fxCrush: document.getElementById('fxCrush'),
+        crushLevels: document.getElementById('crushLevels'),
+        crushPixel: document.getElementById('crushPixel'),
+
+        fxCrt: document.getElementById('fxCrt'),
+        crtScan: document.getElementById('crtScan'),
+        crtSpace: document.getElementById('crtSpace'),
+        crtVignette: document.getElementById('crtVignette'),
+
+        fxNoise: document.getElementById('fxNoise'),
+        noiseAmount: document.getElementById('noiseAmount'),
+        noiseDropout: document.getElementById('noiseDropout'),
+        noiseColor: document.getElementById('noiseColor'),
+      };
+
+      const PRESETS = {
+        'signal-loss': {
+          label: 'Signal Loss',
+          fxStrips: true, stripsCount: 16, stripsOffset: 48, stripsSize: 32, stripsAxis: 'h', stripsGhost: true,
+          fxRgb: true, rgbAmount: 10, rgbAngle: 0,
+          fxSort: false, sortLow: 65, sortHigh: 220, sortDir: 'h', sortInvert: false,
+          fxWave: false, waveAmp: 8, waveFreq: 16, wavePhase: 0,
+          fxCrush: false, crushLevels: 6, crushPixel: 1,
+          fxCrt: true, crtScan: 34, crtSpace: 3, crtVignette: 42,
+          fxNoise: true, noiseAmount: 22, noiseDropout: 12, noiseColor: true,
+        },
+        'vhs-tracking': {
+          label: 'VHS Tracking',
+          fxStrips: true, stripsCount: 10, stripsOffset: 34, stripsSize: 18, stripsAxis: 'h', stripsGhost: false,
+          fxRgb: true, rgbAmount: 7, rgbAngle: 2,
+          fxSort: false, sortLow: 80, sortHigh: 230, sortDir: 'h', sortInvert: false,
+          fxWave: true, waveAmp: 14, waveFreq: 10, wavePhase: 40,
+          fxCrush: false, crushLevels: 8, crushPixel: 1,
+          fxCrt: true, crtScan: 48, crtSpace: 2, crtVignette: 55,
+          fxNoise: true, noiseAmount: 30, noiseDropout: 20, noiseColor: false,
+        },
+        'datamosh-lite': {
+          label: 'Data Moshing Lite',
+          fxStrips: true, stripsCount: 22, stripsOffset: 62, stripsSize: 44, stripsAxis: 'both', stripsGhost: false,
+          fxRgb: true, rgbAmount: 5, rgbAngle: 12,
+          fxSort: true, sortLow: 55, sortHigh: 215, sortDir: 'h', sortInvert: false,
+          fxWave: false, waveAmp: 6, waveFreq: 12, wavePhase: 0,
+          fxCrush: true, crushLevels: 5, crushPixel: 2,
+          fxCrt: false, crtScan: 20, crtSpace: 3, crtVignette: 30,
+          fxNoise: false, noiseAmount: 15, noiseDropout: 6, noiseColor: true,
+        },
+        'chromatic-drift': {
+          label: 'Chromatic Drift',
+          fxStrips: false, stripsCount: 6, stripsOffset: 18, stripsSize: 24, stripsAxis: 'h', stripsGhost: true,
+          fxRgb: true, rgbAmount: 24, rgbAngle: 18,
+          fxSort: false, sortLow: 90, sortHigh: 240, sortDir: 'v', sortInvert: true,
+          fxWave: true, waveAmp: 8, waveFreq: 6, wavePhase: 120,
+          fxCrush: false, crushLevels: 10, crushPixel: 1,
+          fxCrt: true, crtScan: 22, crtSpace: 4, crtVignette: 28,
+          fxNoise: false, noiseAmount: 10, noiseDropout: 4, noiseColor: true,
+        },
+        'clean': {
+          label: 'Clean',
+          fxStrips: false, stripsCount: 8, stripsOffset: 24, stripsSize: 24, stripsAxis: 'h', stripsGhost: false,
+          fxRgb: false, rgbAmount: 0, rgbAngle: 0,
+          fxSort: false, sortLow: 65, sortHigh: 220, sortDir: 'h', sortInvert: false,
+          fxWave: false, waveAmp: 10, waveFreq: 12, wavePhase: 0,
+          fxCrush: false, crushLevels: 8, crushPixel: 1,
+          fxCrt: false, crtScan: 30, crtSpace: 3, crtVignette: 35,
+          fxNoise: false, noiseAmount: 16, noiseDropout: 8, noiseColor: true,
+        },
+      };
+
+      // ---------- Seeded PRNG (Mulberry32) ----------
+      function createRng(seed) {
+        let a = (seed | 0) >>> 0;
+        return function () {
+          a = (a + 0x6D2B79F5) >>> 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // ---------- Toast Notification ----------
+      function showToast(message, isError = false) {
+        toastEl.textContent = message;
+        toastEl.classList.toggle('error', isError);
+        toastEl.classList.add('visible');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toastEl.classList.remove('visible');
+        }, 2400);
+      }
+
+      // ---------- Built-in Procedural Demo Artwork ----------
+      function generateDemoArtwork(kind) {
+        const w = 960;
+        const h = 600;
+        currentDemo = kind;
+        currentSourceName = `glitch-studio-${kind}`;
+        resizeWorkingBuffers(w, h);
+        const ctx = srcCtx;
+
+        ctx.clearRect(0, 0, w, h);
+
+        if (kind === 'grid') {
+          // Deep cyber horizon gradient
+          const bg = ctx.createLinearGradient(0, 0, 0, h);
+          bg.addColorStop(0, '#070b1a');
+          bg.addColorStop(0.54, '#1b0f36');
+          bg.addColorStop(0.62, '#3d0e4a');
+          bg.addColorStop(1, '#060812');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, w, h);
+
+          // Glowing synth sun
+          const sunX = w * 0.5;
+          const sunY = h * 0.44;
+          const sunR = 148;
+          const sunGrad = ctx.createLinearGradient(sunX, sunY - sunR, sunX, sunY + sunR);
+          sunGrad.addColorStop(0, '#fff04d');
+          sunGrad.addColorStop(0.45, '#ff4d9e');
+          sunGrad.addColorStop(1, '#7c1cff');
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+          ctx.fillStyle = sunGrad;
+          ctx.fill();
+          ctx.clip();
+          ctx.fillStyle = '#1b0f36';
+          for (let i = 0; i < 7; i++) {
+            const sy = sunY + 10 + i * 20;
+            const sh = 3 + i * 2.2;
+            ctx.fillRect(sunX - sunR, sy, sunR * 2, sh);
+          }
+          ctx.restore();
+
+          // Perspective floor grid
+          const horizon = h * 0.62;
+          ctx.fillStyle = '#080a16';
+          ctx.fillRect(0, horizon, w, h - horizon);
+
+          ctx.strokeStyle = 'rgba(0, 255, 255, 0.72)';
+          ctx.lineWidth = 1.6;
+          for (let i = -16; i <= 16; i++) {
+            ctx.beginPath();
+            ctx.moveTo(w * 0.5 + i * 26, horizon);
+            ctx.lineTo(w * 0.5 + i * 155, h);
+            ctx.stroke();
+          }
+          for (let j = 0; j <= 14; j++) {
+            const t = Math.pow(j / 14, 1.9);
+            const y = horizon + t * (h - horizon);
+            ctx.strokeStyle = `rgba(255, 0, 255, ${0.28 + t * 0.6})`;
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(w, y);
+            ctx.stroke();
+          }
+
+          // Horizon glow bar
+          ctx.fillStyle = '#00ffff';
+          ctx.fillRect(0, horizon - 1, w, 2);
+
+          // Crisp geometric monolith frame
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(54, 46, w - 108, h - 92);
+
+          // Accent corners
+          ctx.fillStyle = '#00ffff';
+          ctx.fillRect(54, 46, 36, 5);
+          ctx.fillRect(54, 46, 5, 36);
+          ctx.fillStyle = '#ff00ff';
+          ctx.fillRect(w - 90, h - 51, 36, 5);
+          ctx.fillRect(w - 59, h - 82, 5, 36);
+
+          // High-contrast typography
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 84px ui-monospace, Menlo, Consolas, monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('GLITCH', w * 0.5, h * 0.42);
+          ctx.fillStyle = '#00ffff';
+          ctx.font = '700 22px ui-monospace, Menlo, Consolas, monospace';
+          ctx.fillText('SIGNAL // DISPLACEMENT // 0xFF', w * 0.5, h * 0.56);
+
+          // Subtle stars
+          const srng = createRng(404);
+          ctx.fillStyle = '#e6f7ff';
+          for (let i = 0; i < 90; i++) {
+            const x = srng() * w;
+            const y = srng() * horizon * 0.92;
+            const r = srng() > 0.88 ? 2.2 : 1.1;
+            ctx.globalAlpha = 0.35 + srng() * 0.65;
+            ctx.fillRect(x, y, r, r);
+          }
+          ctx.globalAlpha = 1;
+        } else if (kind === 'prism') {
+          const bg = ctx.createRadialGradient(w * 0.5, h * 0.48, 30, w * 0.5, h * 0.5, w * 0.65);
+          bg.addColorStop(0, '#182438');
+          bg.addColorStop(1, '#06080c');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, w, h);
+
+          // Concentric rings
+          for (let r = 260; r >= 40; r -= 32) {
+            ctx.strokeStyle = r % 64 === 0 ? 'rgba(0,255,255,0.45)' : 'rgba(255,0,255,0.35)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(w * 0.5, h * 0.5, r, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Spectrum bands
+          const colors = ['#ff0055', '#ff6600', '#ffff00', '#00ff88', '#00ffff', '#4d6dff', '#cc00ff'];
+          colors.forEach((c, i) => {
+            ctx.fillStyle = c;
+            ctx.beginPath();
+            ctx.moveTo(w * 0.5, h * 0.48);
+            ctx.lineTo(w, h * 0.16 + i * 56);
+            ctx.lineTo(w, h * 0.22 + i * 56);
+            ctx.closePath();
+            ctx.fill();
+          });
+
+          // Incoming beam
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 10;
+          ctx.beginPath();
+          ctx.moveTo(0, h * 0.58);
+          ctx.lineTo(w * 0.42, h * 0.48);
+          ctx.stroke();
+
+          // Prism triangle
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(w * 0.5, h * 0.17);
+          ctx.lineTo(w * 0.72, h * 0.8);
+          ctx.lineTo(w * 0.28, h * 0.8);
+          ctx.closePath();
+          const pg = ctx.createLinearGradient(w * 0.28, h * 0.2, w * 0.72, h * 0.8);
+          pg.addColorStop(0, 'rgba(0,255,255,0.35)');
+          pg.addColorStop(0.5, 'rgba(255,255,255,0.18)');
+          pg.addColorStop(1, 'rgba(255,0,255,0.38)');
+          ctx.fillStyle = pg;
+          ctx.fill();
+          ctx.strokeStyle = '#f8fbff';
+          ctx.lineWidth = 5;
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 20px ui-monospace, Menlo, Consolas, monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText('OPTICAL CALIBRATION / PRISM 02', 42, 46);
+        } else {
+          // Broadcast Signal Test Pattern
+          const bars = ['#e5e5e5', '#ffff00', '#00ffff', '#00ff00', '#ff00ff', '#ff0000', '#0044ff'];
+          const bw = w / bars.length;
+          bars.forEach((col, i) => {
+            ctx.fillStyle = col;
+            ctx.fillRect(i * bw, 0, Math.ceil(bw), h * 0.68);
+          });
+          const sub = ['#0044ff', '#111111', '#ff00ff', '#111111', '#00ffff', '#111111', '#e5e5e5'];
+          sub.forEach((col, i) => {
+            ctx.fillStyle = col;
+            ctx.fillRect(i * bw, h * 0.68, Math.ceil(bw), h * 0.1);
+          });
+          ctx.fillStyle = '#0b0e14';
+          ctx.fillRect(0, h * 0.78, w, h * 0.22);
+          ctx.fillStyle = '#1f2937';
+          ctx.fillRect(0, h * 0.78, w * 0.28, h * 0.22);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(w * 0.28, h * 0.78, w * 0.22, h * 0.22);
+          ctx.fillStyle = '#00ffff';
+          ctx.fillRect(w * 0.5, h * 0.78, w * 0.2, h * 0.22);
+
+          // Center reticle
+          ctx.fillStyle = 'rgba(7, 9, 13, 0.78)';
+          ctx.fillRect(w * 0.5 - 190, h * 0.5 - 64, 380, 128);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(w * 0.5 - 190, h * 0.5 - 64, 380, 128);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = '800 44px ui-monospace, Menlo, Consolas, monospace';
+          ctx.fillText('NO SIGNAL', w * 0.5, h * 0.5 - 10);
+          ctx.fillStyle = '#00ffff';
+          ctx.font = '600 15px ui-monospace, Menlo, Consolas, monospace';
+          ctx.fillText('TEST PATTERN // 960x600 // 60HZ', w * 0.5, h * 0.5 + 32);
+        }
+
+        captureSourceImageData();
+        updateDemoButtons(kind);
+        scheduleRender();
+      }
+
+      function updateDemoButtons(activeKind) {
+        document.querySelectorAll('[data-demo]').forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.demo === activeKind);
+        });
+      }
+
+      function resizeWorkingBuffers(w, h) {
+        workWidth = w;
+        workHeight = h;
+        sourceCanvas.width = w;
+        sourceCanvas.height = h;
+        fxCanvas.width = w;
+        fxCanvas.height = h;
+        outputCanvas.width = w;
+        outputCanvas.height = h;
+        overlayCanvas.width = w;
+        overlayCanvas.height = h;
+        dimMeta.textContent = `${w}\u00d7${h}`;
+        badgeDims.textContent = `${w}\u00d7${h}`;
+      }
+
+      function captureSourceImageData() {
+        sourceImageData = srcCtx.getImageData(0, 0, workWidth, workHeight);
+      }
+
+      // ---------- File Loading (Validated & Scaled) ----------
+      function loadImageFile(file) {
+        if (!file) return;
+        if (!file.type || !file.type.startsWith('image/')) {
+          showToast('Unsupported file: please choose an image', true);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            let nw = img.naturalWidth || img.width;
+            let nh = img.naturalHeight || img.height;
+            if (!nw || !nh) {
+              showToast('Could not read image dimensions', true);
+              return;
+            }
+            const maxSide = Math.max(nw, nh);
+            let scaled = false;
+            if (maxSide > MAX_WORKING_DIM) {
+              const ratio = MAX_WORKING_DIM / maxSide;
+              nw = Math.max(1, Math.round(nw * ratio));
+              nh = Math.max(1, Math.round(nh * ratio));
+              scaled = true;
+            }
+            resizeWorkingBuffers(nw, nh);
+            srcCtx.clearRect(0, 0, nw, nh);
+            srcCtx.drawImage(img, 0, 0, nw, nh);
+            captureSourceImageData();
+            currentDemo = '';
+            currentSourceName = (file.name || 'image').replace(/\.[^.]+$/, '') || 'image';
+            updateDemoButtons('');
+            regions = [];
+            updateRegionUI();
+            scheduleRender();
+            showToast(scaled ? `Loaded & scaled to ${nw}\u00d7${nh}` : `Loaded ${nw}\u00d7${nh}`);
+          };
+          img.onerror = () => showToast('Failed to decode image file', true);
+          img.src = reader.result;
+        };
+        reader.onerror = () => showToast('Failed to read file locally', true);
+        reader.readAsDataURL(file);
+      }
+
+      // ---------- Effect Implementations ----------
+      function applyPixelSort(imgData, w, h, low, high, dir, invert, bounds) {
+        const data = imgData.data;
+        const x0 = bounds ? bounds.x : 0;
+        const y0 = bounds ? bounds.y : 0;
+        const x1 = bounds ? Math.min(w, bounds.x + bounds.w) : w;
+        const y1 = bounds ? Math.min(h, bounds.y + bounds.h) : h;
+
+        const maxLen = dir === 'h' ? (x1 - x0) : (y1 - y0);
+        if (maxLen <= 1) return;
+
+        // Scratch arrays for span sorting (zero per-pixel object allocation)
+        const lumBuf = new Uint8Array(maxLen);
+        const rgbaBuf = new Uint32Array(maxLen);
+        const u32 = new Uint32Array(data.buffer);
+        const order = new Int32Array(maxLen);
+
+        function sortSpan(start, len) {
+          if (len <= 1) return;
+          for (let i = 0; i < len; i++) order[i] = i;
+          // Insertion sort is fast for small spans; simple comb/shell for larger spans
+          if (len <= 24) {
+            for (let i = 1; i < len; i++) {
+              const key = order[i];
+              const kv = lumBuf[key];
+              let j = i - 1;
+              while (j >= 0 && (invert ? lumBuf[order[j]] < kv : lumBuf[order[j]] > kv)) {
+                order[j + 1] = order[j];
+                j--;
+              }
+              order[j + 1] = key;
+            }
+          } else {
+            let gap = len >> 1;
+            while (gap > 0) {
+              for (let i = gap; i < len; i++) {
+                const key = order[i];
+                const kv = lumBuf[key];
+                let j = i;
+                while (j >= gap && (invert ? lumBuf[order[j - gap]] < kv : lumBuf[order[j - gap]] > kv)) {
+                  order[j] = order[j - gap];
+                  j -= gap;
+                }
+                order[j] = key;
+              }
+              gap >>= 1;
+            }
+          }
+          if (dir === 'h') {
+            const rowOff = start;
+            for (let i = 0; i < len; i++) {
+              u32[rowOff + i] = rgbaBuf[order[i]];
+            }
+          } else {
+            const colX = start % w;
+            const startY = (start - colX) / w;
+            for (let i = 0; i < len; i++) {
+              u32[(startY + i) * w + colX] = rgbaBuf[order[i]];
+            }
+          }
+        }
+
+        if (dir === 'h') {
+          for (let y = y0; y < y1; y++) {
+            const rowOff = y * w;
+            let inSpan = false;
+            let spanStart = x0;
+            let spanLen = 0;
+            for (let x = x0; x < x1; x++) {
+              const idx = (rowOff + x) * 4;
+              const l = (data[idx] * 77 + data[idx + 1] * 150 + data[idx + 2] * 29) >> 8;
+              if (l >= low && l <= high) {
+                if (!inSpan) {
+                  inSpan = true;
+                  spanStart = x;
+                  spanLen = 0;
+                }
+                lumBuf[spanLen] = l;
+                rgbaBuf[spanLen] = u32[rowOff + x];
+                spanLen++;
+              } else if (inSpan) {
+                sortSpan(rowOff + spanStart, spanLen);
+                inSpan = false;
+              }
+            }
+            if (inSpan) sortSpan(rowOff + spanStart, spanLen);
+          }
+        } else {
+          for (let x = x0; x < x1; x++) {
+            let inSpan = false;
+            let spanStart = y0;
+            let spanLen = 0;
+            for (let y = y0; y < y1; y++) {
+              const pxIdx = y * w + x;
+              const idx = pxIdx * 4;
+              const l = (data[idx] * 77 + data[idx + 1] * 150 + data[idx + 2] * 29) >> 8;
+              if (l >= low && l <= high) {
+                if (!inSpan) {
+                  inSpan = true;
+                  spanStart = y;
+                  spanLen = 0;
+                }
+                lumBuf[spanLen] = l;
+                rgbaBuf[spanLen] = u32[pxIdx];
+                spanLen++;
+              } else if (inSpan) {
+                sortSpan(spanStart * w + x, spanLen);
+                inSpan = false;
+              }
+            }
+            if (inSpan) sortSpan(spanStart * w + x, spanLen);
+          }
+        }
+      }
+
+      function applyRgbSplit(imgData, w, h, amount, angleDeg, bounds) {
+        if (amount <= 0) return;
+        const rad = (angleDeg * Math.PI) / 180;
+        const dx = Math.round(Math.cos(rad) * amount);
+        const dy = Math.round(Math.sin(rad) * amount);
+        if (dx === 0 && dy === 0) return;
+
+        const src = new Uint8ClampedArray(imgData.data);
+        const dst = imgData.data;
+
+        const x0 = bounds ? bounds.x : 0;
+        const y0 = bounds ? bounds.y : 0;
+        const x1 = bounds ? Math.min(w, bounds.x + bounds.w) : w;
+        const y1 = bounds ? Math.min(h, bounds.y + bounds.h) : h;
+
+        for (let y = y0; y < y1; y++) {
+          const ry = Math.max(0, Math.min(h - 1, y - dy));
+          const by = Math.max(0, Math.min(h - 1, y + dy));
+          const rowOut = y * w;
+          const rowR = ry * w;
+          const rowB = by * w;
+          for (let x = x0; x < x1; x++) {
+            const rx = Math.max(0, Math.min(w - 1, x - dx));
+            const bx = Math.max(0, Math.min(w - 1, x + dx));
+            const iOut = (rowOut + x) * 4;
+            dst[iOut] = src[(rowR + rx) * 4];
+            dst[iOut + 2] = src[(rowB + bx) * 4 + 2];
+          }
+        }
+      }
+
+      function applyWaveTear(imgData, w, h, amp, freq, phaseDeg) {
+        if (amp <= 0) return;
+        const src = new Uint8ClampedArray(imgData.data);
+        const dst = imgData.data;
+        const phase = (phaseDeg * Math.PI) / 180;
+        const omega = (Math.PI * 2 * freq) / Math.max(h, 1);
+
+        for (let y = 0; y < h; y++) {
+          const shift = Math.round(Math.sin(y * omega + phase) * amp);
+          if (shift === 0) continue;
+          const rowOff = y * w;
+          for (let x = 0; x < w; x++) {
+            let sx = x - shift;
+            if (sx < 0) sx = ((sx % w) + w) % w;
+            else if (sx >= w) sx = sx % w;
+            const iDst = (rowOff + x) * 4;
+            const iSrc = (rowOff + sx) * 4;
+            dst[iDst] = src[iSrc];
+            dst[iDst + 1] = src[iSrc + 1];
+            dst[iDst + 2] = src[iSrc + 2];
+            dst[iDst + 3] = src[iSrc + 3];
+          }
+        }
+      }
+
+      function applyStripDisplacement(ctx, w, h, count, maxOffset, maxSize, axis, ghost, rng, bounds) {
+        const bx = bounds ? bounds.x : 0;
+        const by = bounds ? bounds.y : 0;
+        const bw = bounds ? bounds.w : w;
+        const bh = bounds ? bounds.h : h;
+
+        fxCtx.clearRect(0, 0, w, h);
+        fxCtx.drawImage(ctx.canvas, 0, 0);
+
+        for (let i = 0; i < count; i++) {
+          const useVert = axis === 'v' || (axis === 'both' && rng() > 0.55);
+          if (!useVert) {
+            const sh = Math.max(2, Math.round(4 + rng() * (maxSize - 2)));
+            const sw = Math.max(16, Math.round(bw * (0.28 + rng() * 0.72)));
+            const sx = bx + Math.floor(rng() * Math.max(1, bw - sw));
+            const sy = by + Math.floor(rng() * Math.max(1, bh - sh));
+            const ox = Math.round((rng() * 2 - 1) * maxOffset);
+            const oy = Math.round((rng() * 2 - 1) * (maxOffset * 0.12));
+
+            if (ghost) {
+              // Red static tint + Cyan/Blue shifted ghost matching original main.py
+              ctx.save();
+              ctx.globalAlpha = 0.42;
+              ctx.fillStyle = '#ff0028';
+              ctx.fillRect(sx, sy, sw, sh);
+              ctx.restore();
+            }
+
+            ctx.drawImage(fxCanvas, sx, sy, sw, sh, sx + ox, sy + oy, sw, sh);
+
+            if (ghost) {
+              ctx.save();
+              ctx.globalCompositeOperation = 'screen';
+              ctx.globalAlpha = 0.36;
+              ctx.fillStyle = '#009cff';
+              ctx.fillRect(sx + ox, sy + oy, sw, sh);
+              ctx.restore();
+            }
+          } else {
+            const sw = Math.max(2, Math.round(4 + rng() * (maxSize - 2)));
+            const sh = Math.max(24, Math.round(bh * (0.25 + rng() * 0.75)));
+            const sx = bx + Math.floor(rng() * Math.max(1, bw - sw));
+            const sy = by + Math.floor(rng() * Math.max(1, bh - sh));
+            const oy = Math.round((rng() * 2 - 1) * maxOffset);
+            const ox = Math.round((rng() * 2 - 1) * (maxOffset * 0.12));
+
+            if (ghost) {
+              ctx.save();
+              ctx.globalAlpha = 0.38;
+              ctx.fillStyle = '#ff0028';
+              ctx.fillRect(sx, sy, sw, sh);
+              ctx.restore();
+            }
+
+            ctx.drawImage(fxCanvas, sx, sy, sw, sh, sx + ox, sy + oy, sw, sh);
+
+            if (ghost) {
+              ctx.save();
+              ctx.globalCompositeOperation = 'screen';
+              ctx.globalAlpha = 0.32;
+              ctx.fillStyle = '#009cff';
+              ctx.fillRect(sx + ox, sy + oy, sw, sh);
+              ctx.restore();
+            }
+          }
+        }
+      }
+
+      function applyBitCrushAndPosterize(imgData, w, h, levels, blockSize) {
+        const data = imgData.data;
+        const step = 255 / Math.max(1, levels - 1);
+
+        if (blockSize > 1) {
+          for (let by = 0; by < h; by += blockSize) {
+            const ey = Math.min(h, by + blockSize);
+            for (let bx = 0; bx < w; bx += blockSize) {
+              const ex = Math.min(w, bx + blockSize);
+              const sampleIdx = (by * w + bx) * 4;
+              const qr = Math.round(Math.round(data[sampleIdx] / step) * step);
+              const qg = Math.round(Math.round(data[sampleIdx + 1] / step) * step);
+              const qb = Math.round(Math.round(data[sampleIdx + 2] / step) * step);
+              for (let y = by; y < ey; y++) {
+                const row = y * w;
+                for (let x = bx; x < ex; x++) {
+                  const idx = (row + x) * 4;
+                  data[idx] = qr;
+                  data[idx + 1] = qg;
+                  data[idx + 2] = qb;
+                }
+              }
+            }
+          }
+        } else {
+          for (let i = 0; i < data.length; i += 4) {
+            data[i] = Math.round(Math.round(data[i] / step) * step);
+            data[i + 1] = Math.round(Math.round(data[i + 1] / step) * step);
+            data[i + 2] = Math.round(Math.round(data[i + 2] / step) * step);
+          }
+        }
+      }
+
+      function applyNoiseAndDropout(imgData, w, h, amount, dropoutPct, chromatic, rng) {
+        const data = imgData.data;
+        if (amount > 0) {
+          const amp = amount * 1.45;
+          for (let i = 0; i < data.length; i += 4) {
+            if (chromatic) {
+              data[i] = Math.min(255, Math.max(0, data[i] + (rng() - 0.5) * amp));
+              data[i + 1] = Math.min(255, Math.max(0, data[i + 1] + (rng() - 0.5) * amp));
+              data[i + 2] = Math.min(255, Math.max(0, data[i + 2] + (rng() - 0.5) * amp));
+            } else {
+              const n = (rng() - 0.5) * amp;
+              data[i] = Math.min(255, Math.max(0, data[i] + n));
+              data[i + 1] = Math.min(255, Math.max(0, data[i + 1] + n));
+              data[i + 2] = Math.min(255, Math.max(0, data[i + 2] + n));
+            }
+          }
+        }
+        if (dropoutPct > 0) {
+          const drops = Math.round((dropoutPct / 100) * 28);
+          for (let d = 0; d < drops; d++) {
+            const y = Math.floor(rng() * h);
+            const xStart = Math.floor(rng() * w * 0.75);
+            const len = Math.floor(24 + rng() * w * 0.45);
+            const bright = rng() > 0.4 ? 235 : 10;
+            const row = y * w;
+            const xEnd = Math.min(w, xStart + len);
+            for (let x = xStart; x < xEnd; x++) {
+              const idx = (row + x) * 4;
+              data[idx] = bright;
+              data[idx + 1] = bright;
+              data[idx + 2] = bright;
+            }
+          }
+        }
+      }
+
+      function applyScanlinesAndVignette(ctx, w, h, scanDepth, spacing, vignetteDepth) {
+        if (scanDepth > 0) {
+          ctx.save();
+          ctx.fillStyle = `rgba(0, 0, 0, ${(scanDepth / 100).toFixed(2)})`;
+          for (let y = 0; y < h; y += spacing) {
+            ctx.fillRect(0, y, w, Math.max(1, Math.floor(spacing / 2)));
+          }
+          ctx.restore();
+        }
+        if (vignetteDepth > 0) {
+          ctx.save();
+          const cx = w * 0.5;
+          const cy = h * 0.5;
+          const rOuter = Math.hypot(cx, cy);
+          const grad = ctx.createRadialGradient(cx, cy, rOuter * 0.35, cx, cy, rOuter);
+          grad.addColorStop(0, 'rgba(0,0,0,0)');
+          grad.addColorStop(1, `rgba(0,0,0,${(vignetteDepth / 100 * 0.85).toFixed(2)})`);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+          ctx.restore();
+        }
+      }
+
+      // ---------- Render Pipeline ----------
+      function getSeed() {
+        const base = parseInt(seedInput.value, 10);
+        return (Number.isFinite(base) ? base : 0) + animFrameOffset;
+      }
+
+      function renderOverlay() {
+        ovlCtx.clearRect(0, 0, workWidth, workHeight);
+
+        // Draw saved interactive glitch regions
+        if (regions.length > 0) {
+          ovlCtx.save();
+          ovlCtx.lineWidth = Math.max(1.5, workWidth / 640);
+          ovlCtx.setLineDash([6, 4]);
+          regions.forEach((r, idx) => {
+            const x = r.x * workWidth;
+            const y = r.y * workHeight;
+            const w = r.w * workWidth;
+            const h = r.h * workHeight;
+            ovlCtx.strokeStyle = 'rgba(0, 255, 255, 0.78)';
+            ovlCtx.strokeRect(x, y, w, h);
+            ovlCtx.fillStyle = 'rgba(0, 255, 255, 0.85)';
+            ovlCtx.font = `700 ${Math.max(10, Math.round(workWidth / 80))}px ui-monospace, Menlo, Consolas, monospace`;
+            ovlCtx.fillText(`R${idx + 1}`, x + 5, Math.max(12, y + 13));
+          });
+          ovlCtx.restore();
+        }
+
+        // Draw active region drag preview
+        if (dragState && dragState.mode === 'region') {
+          const x = Math.min(dragState.startX, dragState.curX) * workWidth;
+          const y = Math.min(dragState.startY, dragState.curY) * workHeight;
+          const w = Math.abs(dragState.curX - dragState.startX) * workWidth;
+          const h = Math.abs(dragState.curY - dragState.startY) * workHeight;
+          ovlCtx.save();
+          ovlCtx.fillStyle = 'rgba(255, 0, 255, 0.16)';
+          ovlCtx.fillRect(x, y, w, h);
+          ovlCtx.strokeStyle = '#ff00ff';
+          ovlCtx.lineWidth = Math.max(2, workWidth / 520);
+          ovlCtx.strokeRect(x, y, w, h);
+          ovlCtx.restore();
+        }
+
+        // Draw Before / After Split Line
+        if (compareEnabled) {
+          const sx = Math.round(splitPos * workWidth);
+          ovlCtx.save();
+          ovlCtx.strokeStyle = '#00ffff';
+          ovlCtx.lineWidth = Math.max(2, workWidth / 480);
+          ovlCtx.beginPath();
+          ovlCtx.moveTo(sx, 0);
+          ovlCtx.lineTo(sx, workHeight);
+          ovlCtx.stroke();
+
+          // Handle diamond/square
+          const hs = Math.max(12, Math.round(workWidth / 55));
+          const cy = workHeight * 0.5;
+          ovlCtx.fillStyle = '#07090d';
+          ovlCtx.fillRect(sx - hs, cy - hs, hs * 2, hs * 2);
+          ovlCtx.strokeStyle = '#00ffff';
+          ovlCtx.strokeRect(sx - hs, cy - hs, hs * 2, hs * 2);
+          ovlCtx.fillStyle = '#00ffff';
+          ovlCtx.font = `700 ${Math.max(10, Math.round(hs * 0.85))}px ui-monospace, Menlo, Consolas, monospace`;
+          ovlCtx.textAlign = 'center';
+          ovlCtx.textBaseline = 'middle';
+          ovlCtx.fillText('\u2194', sx, cy + 1);
+
+          // Labels
+          const fSize = Math.max(11, Math.round(workWidth / 76));
+          ovlCtx.font = `700 ${fSize}px ui-monospace, Menlo, Consolas, monospace`;
+          ovlCtx.textAlign = 'left';
+          ovlCtx.fillStyle = 'rgba(7,9,13,0.75)';
+          ovlCtx.fillRect(10, workHeight - fSize - 18, 78, fSize + 10);
+          ovlCtx.fillStyle = '#ffffff';
+          ovlCtx.fillText('BEFORE', 18, workHeight - fSize * 0.5 - 12);
+
+          ovlCtx.textAlign = 'right';
+          ovlCtx.fillStyle = 'rgba(7,9,13,0.75)';
+          ovlCtx.fillRect(workWidth - 78, workHeight - fSize - 18, 68, fSize + 10);
+          ovlCtx.fillStyle = '#00ffff';
+          ovlCtx.fillText('AFTER', workWidth - 18, workHeight - fSize * 0.5 - 12);
+          ovlCtx.restore();
+        }
+      }
+
+      function renderPipeline() {
+        renderScheduled = false;
+        if (!sourceImageData) return;
+
+        const seed = getSeed();
+        const rng = createRng(seed);
+        const w = workWidth;
+        const h = workHeight;
+
+        badgeSeed.textContent = `SEED ${seed}`;
+
+        // Start with clean copy of source
+        outCtx.putImageData(sourceImageData, 0, 0);
+
+        // 1. Strip / Block Displacement (global)
+        if (ctrl.fxStrips.checked) {
+          applyStripDisplacement(
+            outCtx, w, h,
+            parseInt(ctrl.stripsCount.value, 10),
+            parseInt(ctrl.stripsOffset.value, 10),
+            parseInt(ctrl.stripsSize.value, 10),
+            ctrl.stripsAxis.value,
+            ctrl.stripsGhost.checked,
+            rng,
+            null
+          );
+        }
+
+        // Pull pixels once for CPU pixel passes
+        let imgData = outCtx.getImageData(0, 0, w, h);
+
+        // 2. Pixel Sorting (global)
+        if (ctrl.fxSort.checked) {
+          const low = parseInt(ctrl.sortLow.value, 10);
+          const high = Math.max(low + 1, parseInt(ctrl.sortHigh.value, 10));
+          applyPixelSort(imgData, w, h, low, high, ctrl.sortDir.value, ctrl.sortInvert.checked, null);
+        }
+
+        // 3. Wave Tear
+        if (ctrl.fxWave.checked) {
+          const phase = parseInt(ctrl.wavePhase.value, 10) + (animating ? animFrameOffset * 28 : 0);
+          applyWaveTear(
+            imgData, w, h,
+            parseInt(ctrl.waveAmp.value, 10),
+            parseInt(ctrl.waveFreq.value, 10),
+            phase
+          );
+        }
+
+        // 4. RGB Chromatic Split (global)
+        if (ctrl.fxRgb.checked) {
+          applyRgbSplit(
+            imgData, w, h,
+            parseInt(ctrl.rgbAmount.value, 10),
+            parseInt(ctrl.rgbAngle.value, 10),
+            null
+          );
+        }
+
+        // 5. Bit-Crush / Posterize
+        if (ctrl.fxCrush.checked) {
+          applyBitCrushAndPosterize(
+            imgData, w, h,
+            parseInt(ctrl.crushLevels.value, 10),
+            parseInt(ctrl.crushPixel.value, 10)
+          );
+        }
+
+        // 6. Noise / Dropout
+        if (ctrl.fxNoise.checked) {
+          applyNoiseAndDropout(
+            imgData, w, h,
+            parseInt(ctrl.noiseAmount.value, 10),
+            parseInt(ctrl.noiseDropout.value, 10),
+            ctrl.noiseColor.checked,
+            rng
+          );
+        }
+
+        outCtx.putImageData(imgData, 0, 0);
+
+        // Interactive Drag Regions — intensify glitch inside each drawn box
+        if (regions.length > 0) {
+          regions.forEach((r) => {
+            const bounds = {
+              x: Math.max(0, Math.floor(r.x * w)),
+              y: Math.max(0, Math.floor(r.y * h)),
+              w: Math.max(8, Math.floor(r.w * w)),
+              h: Math.max(8, Math.floor(r.h * h)),
+            };
+            bounds.w = Math.min(w - bounds.x, bounds.w);
+            bounds.h = Math.min(h - bounds.y, bounds.h);
+
+            applyStripDisplacement(
+              outCtx, w, h,
+              Math.max(4, Math.round(parseInt(ctrl.stripsCount.value, 10) * 0.65)),
+              Math.max(18, parseInt(ctrl.stripsOffset.value, 10)),
+              Math.max(12, Math.round(parseInt(ctrl.stripsSize.value, 10) * 0.8)),
+              ctrl.stripsAxis.value,
+              true,
+              rng,
+              bounds
+            );
+
+            const rImg = outCtx.getImageData(0, 0, w, h);
+            applyRgbSplit(rImg, w, h, Math.max(8, parseInt(ctrl.rgbAmount.value, 10)), parseInt(ctrl.rgbAngle.value, 10), bounds);
+            if (ctrl.fxSort.checked) {
+              const low = parseInt(ctrl.sortLow.value, 10);
+              const high = Math.max(low + 1, parseInt(ctrl.sortHigh.value, 10));
+              applyPixelSort(rImg, w, h, low, high, ctrl.sortDir.value, ctrl.sortInvert.checked, bounds);
+            }
+            outCtx.putImageData(rImg, 0, 0);
+          });
+        }
+
+        // 7. Scanlines & CRT Vignette
+        if (ctrl.fxCrt.checked) {
+          applyScanlinesAndVignette(
+            outCtx, w, h,
+            parseInt(ctrl.crtScan.value, 10),
+            parseInt(ctrl.crtSpace.value, 10),
+            parseInt(ctrl.crtVignette.value, 10)
+          );
+        }
+
+        // Before / After split composite
+        if (compareEnabled) {
+          const splitX = Math.round(splitPos * w);
+          if (splitX > 0) {
+            outCtx.drawImage(sourceCanvas, 0, 0, splitX, h, 0, 0, splitX, h);
+          }
+        }
+
+        renderOverlay();
+      }
+
+      function scheduleRender() {
+        if (renderScheduled) return;
+        renderScheduled = true;
+        requestAnimationFrame(renderPipeline);
+      }
+
+      // ---------- UI Sync ----------
+      function syncReadouts() {
+        document.getElementById('stripsCountVal').textContent = ctrl.stripsCount.value;
+        document.getElementById('stripsOffsetVal').textContent = `${ctrl.stripsOffset.value} px`;
+        document.getElementById('stripsSizeVal').textContent = `${ctrl.stripsSize.value} px`;
+        document.getElementById('rgbAmountVal').textContent = `${ctrl.rgbAmount.value} px`;
+        document.getElementById('rgbAngleVal').textContent = `${ctrl.rgbAngle.value}\u00b0`;
+        document.getElementById('sortLowVal').textContent = ctrl.sortLow.value;
+        document.getElementById('sortHighVal').textContent = ctrl.sortHigh.value;
+        document.getElementById('waveAmpVal').textContent = `${ctrl.waveAmp.value} px`;
+        document.getElementById('waveFreqVal').textContent = ctrl.waveFreq.value;
+        document.getElementById('wavePhaseVal').textContent = `${ctrl.wavePhase.value}\u00b0`;
+        document.getElementById('crushLevelsVal').textContent = ctrl.crushLevels.value;
+        document.getElementById('crushPixelVal').textContent = `${ctrl.crushPixel.value} px`;
+        document.getElementById('crtScanVal').textContent = `${ctrl.crtScan.value}%`;
+        document.getElementById('crtSpaceVal').textContent = `${ctrl.crtSpace.value} px`;
+        document.getElementById('crtVignetteVal').textContent = `${ctrl.crtVignette.value}%`;
+        document.getElementById('noiseAmountVal').textContent = ctrl.noiseAmount.value;
+        document.getElementById('noiseDropoutVal').textContent = `${ctrl.noiseDropout.value}%`;
+        jpgQualityVal.textContent = `${jpgQuality.value}%`;
+        splitVal.textContent = `${Math.round(splitPos * 100)}%`;
+
+        let activeCount = 0;
+        const map = [
+          ['strips', ctrl.fxStrips.checked],
+          ['rgb', ctrl.fxRgb.checked],
+          ['sort', ctrl.fxSort.checked],
+          ['wave', ctrl.fxWave.checked],
+          ['crush', ctrl.fxCrush.checked],
+          ['crt', ctrl.fxCrt.checked],
+          ['noise', ctrl.fxNoise.checked],
+        ];
+        map.forEach(([key, on]) => {
+          const card = document.querySelector(`.fx-card[data-fx="${key}"]`);
+          if (card) card.classList.toggle('enabled', on);
+          if (on) activeCount++;
+        });
+        fxActiveMeta.textContent = `${activeCount} ACTIVE`;
+      }
+
+      function updateRegionUI() {
+        const n = regions.length;
+        regionMeta.textContent = `${n} REGION${n === 1 ? '' : 'S'}`;
+        regionCountInline.textContent = String(n);
+      }
+
+      function applyPreset(key) {
+        const p = PRESETS[key];
+        if (!p) return;
+        activePresetName = p.label;
+        badgePreset.textContent = p.label.toUpperCase();
+
+        Object.keys(p).forEach((k) => {
+          if (k === 'label' || !ctrl[k]) return;
+          if (ctrl[k].type === 'checkbox') ctrl[k].checked = Boolean(p[k]);
+          else ctrl[k].value = String(p[k]);
+        });
+
+        document.querySelectorAll('.preset-tab').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.preset === key);
+        });
+
+        syncReadouts();
+        scheduleRender();
+      }
+
+      function clearActivePresetTab() {
+        document.querySelectorAll('.preset-tab').forEach((btn) => btn.classList.remove('active'));
+        badgePreset.textContent = 'CUSTOM';
+      }
+
+      // ---------- Animate Burst Toggle ----------
+      function setAnimating(on) {
+        animating = Boolean(on);
+        animateBtn.setAttribute('aria-pressed', String(animating));
+        animateBtn.classList.toggle('is-active', animating);
+        animateBtn.firstElementChild.textContent = animating ? '\u25a0' : '\u25b6';
+        clearInterval(animTimer);
+        if (animating) {
+          if (reducedMotionQuery.matches) {
+            showToast('Reduced motion active: manual burst mode');
+          }
+          animTimer = setInterval(() => {
+            animFrameOffset = (animFrameOffset + 1) % 9999;
+            scheduleRender();
+          }, 110);
+        } else {
+          animFrameOffset = 0;
+          scheduleRender();
+        }
+      }
+
+      // ---------- Compare Split Toggle ----------
+      function setCompare(on) {
+        compareEnabled = Boolean(on);
+        compareBtn.setAttribute('aria-pressed', String(compareEnabled));
+        compareBtn.classList.toggle('is-active', compareEnabled);
+        splitControlWrap.style.display = compareEnabled ? 'flex' : 'none';
+        scheduleRender();
+      }
+
+      // ---------- Export ----------
+      function exportImage(format) {
+        if (!sourceImageData) return;
+        const mime = format === 'jpeg' ? 'image/jpeg' : 'image/png';
+        const ext = format === 'jpeg' ? 'jpg' : 'png';
+        const quality = parseInt(jpgQuality.value, 10) / 100;
+
+        // Render clean output without split override if exporting
+        const wasCompare = compareEnabled;
+        if (wasCompare) {
+          compareEnabled = false;
+          renderPipeline();
+        }
+
+        outputCanvas.toBlob((blob) => {
+          if (wasCompare) {
+            compareEnabled = true;
+            renderPipeline();
+          }
+          if (!blob) {
+            showToast('Export failed', true);
+            return;
+          }
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${currentSourceName}-glitched-${getSeed()}.${ext}`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast(`Saved ${ext.toUpperCase()} (${Math.round(blob.size / 1024)} KB)`);
+        }, mime, format === 'jpeg' ? quality : undefined);
+      }
+
+      // ---------- Canvas Pointer Interaction (Region Draw + Split Handle) ----------
+      function getNormalizedPoint(e) {
+        const rect = outputCanvas.getBoundingClientRect();
+        const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(rect.width, 1)));
+        const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / Math.max(rect.height, 1)));
+        return { x, y };
+      }
+
+      outputCanvas.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        const pt = getNormalizedPoint(e);
+        if (compareEnabled && Math.abs(pt.x - splitPos) < 0.045) {
+          dragState = { mode: 'split', startX: pt.x, startY: pt.y, curX: pt.x, curY: pt.y };
+        } else {
+          dragState = { mode: 'region', startX: pt.x, startY: pt.y, curX: pt.x, curY: pt.y };
+        }
+        try { outputCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+
+      outputCanvas.addEventListener('pointermove', (e) => {
+        const pt = getNormalizedPoint(e);
+        if (!dragState) {
+          outputCanvas.style.cursor = (compareEnabled && Math.abs(pt.x - splitPos) < 0.045) ? 'ew-resize' : 'crosshair';
+          return;
+        }
+        dragState.curX = pt.x;
+        dragState.curY = pt.y;
+        if (dragState.mode === 'split') {
+          splitPos = pt.x;
+          splitSlider.value = String(Math.round(splitPos * 100));
+          splitVal.textContent = `${Math.round(splitPos * 100)}%`;
+          scheduleRender();
+        } else {
+          renderOverlay();
+        }
+      });
+
+      function endCanvasDrag() {
+        if (!dragState) return;
+        if (dragState.mode === 'region') {
+          const x = Math.min(dragState.startX, dragState.curX);
+          const y = Math.min(dragState.startY, dragState.curY);
+          const w = Math.abs(dragState.curX - dragState.startX);
+          const h = Math.abs(dragState.curY - dragState.startY);
+          if (w > 0.025 && h > 0.025) {
+            regions.push({ x, y, w, h });
+            updateRegionUI();
+            scheduleRender();
+            showToast(`Added glitch region R${regions.length}`);
+          } else {
+            renderOverlay();
+          }
+        }
+        dragState = null;
+      }
+
+      outputCanvas.addEventListener('pointerup', endCanvasDrag);
+      outputCanvas.addEventListener('pointercancel', endCanvasDrag);
+
+      // ---------- Event Wiring ----------
+      Object.values(ctrl).forEach((el) => {
+        el.addEventListener('input', () => {
+          clearActivePresetTab();
+          syncReadouts();
+          scheduleRender();
+        });
+        el.addEventListener('change', () => {
+          clearActivePresetTab();
+          syncReadouts();
+          scheduleRender();
+        });
+      });
+
+      document.querySelectorAll('.preset-tab').forEach((btn) => {
+        btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+      });
+
+      document.querySelectorAll('[data-demo]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          regions = [];
+          updateRegionUI();
+          generateDemoArtwork(btn.dataset.demo);
+          showToast(`Loaded ${btn.dataset.demo.toUpperCase()} demo`);
+        });
+      });
+
+      seedInput.addEventListener('input', scheduleRender);
+      randomSeedBtn.addEventListener('click', () => {
+        seedInput.value = String(Math.floor(Math.random() * 99999));
+        scheduleRender();
+      });
+
+      modeRegionBtn.addEventListener('click', () => {
+        showToast('Drag any rectangle on the canvas to glitch that region');
+      });
+
+      clearRegionsBtn.addEventListener('click', () => {
+        regions = [];
+        updateRegionUI();
+        scheduleRender();
+        showToast('Cleared glitch regions');
+      });
+
+      animateBtn.addEventListener('click', () => setAnimating(!animating));
+      compareBtn.addEventListener('click', () => setCompare(!compareEnabled));
+      splitSlider.addEventListener('input', () => {
+        splitPos = parseInt(splitSlider.value, 10) / 100;
+        splitVal.textContent = `${splitSlider.value}%`;
+        scheduleRender();
+      });
+
+      jpgQuality.addEventListener('input', () => {
+        jpgQualityVal.textContent = `${jpgQuality.value}%`;
+      });
+
+      exportPngBtn.addEventListener('click', () => exportImage('png'));
+      exportJpgBtn.addEventListener('click', () => exportImage('jpeg'));
+
+      // File picker & Dropzone
+      dropzone.addEventListener('click', () => fileInput.click());
+      dropzone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          fileInput.click();
+        }
+      });
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) loadImageFile(file);
+        fileInput.value = '';
+      });
+
+      // Drag and drop on both dropzone and entire stage
+      [dropzone, stagePanel].forEach((zone) => {
+        zone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          zone.classList.add('drag-over');
+        });
+        zone.addEventListener('dragleave', (e) => {
+          if (e.currentTarget === zone && !zone.contains(e.relatedTarget)) {
+            zone.classList.remove('drag-over');
+          }
+        });
+        zone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dropzone.classList.remove('drag-over');
+          stagePanel.classList.remove('drag-over');
+          const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (file) loadImageFile(file);
+        });
+      });
+
+      // Sidebar collapse (mobile & desktop)
+      function toggleSidebar(forceOpen) {
+        const shouldCollapse = typeof forceOpen === 'boolean'
+          ? !forceOpen
+          : !appShell.classList.contains('sidebar-collapsed');
+        appShell.classList.toggle('sidebar-collapsed', shouldCollapse);
+        sidebarToggleBtn.setAttribute('aria-expanded', String(!shouldCollapse));
+      }
+
+      sidebarToggleBtn.addEventListener('click', () => toggleSidebar());
+      drawerBackdrop.addEventListener('click', () => toggleSidebar(false));
+
+      // Keyboard shortcut: Space toggles burst when not typing in an input
+      window.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'select' || tag === 'textarea' || tag === 'button') return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          setAnimating(!animating);
+        }
+      });
+
+      // ---------- Bootstrap ----------
+      if (window.innerWidth <= 768) {
+        appShell.classList.add('sidebar-collapsed');
+        sidebarToggleBtn.setAttribute('aria-expanded', 'false');
+      }
+      applyPreset('signal-loss');
+      generateDemoArtwork('grid');
+      updateRegionUI();
+    })();
+  </script>
+  <script src="../../../assets/js/standalone-nav.js" defer></script>
+</body>
+</html>

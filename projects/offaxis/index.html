@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OFF-AXIS · 6-DOF Zero-G Arena Shooter · derkyzer.com</title>
+  <meta name="description" content="OFF-AXIS is a solo-developed 6-DOF zero-G arena shooter prototype built in Godot 4 and C# featuring 360° mag-boots, thermal optics, and 1-ATM glass breaches." />
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="OFF-AXIS · 6-DOF Zero-G Arena Shooter" />
+  <meta property="og:description" content="No fixed floor. 360° mag-boots, zero-G grapples, thermal optics, and 1-ATM glass breaches." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://derkyzer.com/projects/offaxis/" />
+  <meta property="og:image" content="https://derkyzer.com/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="OFF-AXIS · 6-DOF Zero-G Arena Shooter" />
+  <meta name="twitter:description" content="No fixed floor. 360° mag-boots, zero-G grapples, thermal optics, and 1-ATM glass breaches." />
+  <meta name="twitter:image" content="https://derkyzer.com/og-image.png" />
+
+  <!-- Google Fonts: Chakra Petch (Display), Inter (Body), JetBrains Mono (Telemetry) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="offaxis.css" />
+  <script src="offaxis.js" defer></script>
+</head>
+<body>
+
+  <!-- Full-Screen Hexagonal Thermal Optics Iris Sweep Canvas -->
+  <canvas id="hexSweepCanvas" aria-hidden="true"></canvas>
+
+  <!-- Diegetic Live Cursor Pitch/Roll Visor Telemetry Overlay (Wide Desktop Only) -->
+  <div class="visor-edge-hud" aria-hidden="true">
+    <div id="visorLeftTick" class="visor-tick-left">
+      <div class="tick-cyan"></div>
+      <div class="tick-sm"></div>
+      <div class="tick-md"></div>
+      <div class="tick-gold"></div>
+      <div class="tick-md"></div>
+      <div class="tick-sm"></div>
+      <div class="tick-cyan"></div>
+      <span id="pitchReadout" class="visor-readout-pitch">P +0.0°</span>
+    </div>
+
+    <div id="visorRightTick" class="visor-tick-right">
+      <div class="tick-cyan"></div>
+      <div class="tick-sm"></div>
+      <div class="tick-md"></div>
+      <div class="tick-emerald"></div>
+      <div class="tick-md"></div>
+      <div class="tick-sm"></div>
+      <div class="tick-cyan"></div>
+      <span id="rollReadout" class="visor-readout-roll">R 0.0°</span>
+    </div>
+  </div>
+
+  <!-- 1. SLIM STICKY TOP NAVIGATION BAR -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <!-- Left: Return Link to Projects + derkyzer.com -->
+      <div class="header-origin">
+        <a href="../" class="header-return" title="Return to Projects">
+          <span class="header-return-arrow" aria-hidden="true">←</span>
+          <span class="header-return-label">Projects</span>
+        </a>
+        <span class="header-origin-sep" aria-hidden="true">·</span>
+        <a href="../../" class="header-projects-link" title="Return to derkyzer.com">derkyzer.com</a>
+      </div>
+
+      <!-- Center: Anchor Links (Desktop) -->
+      <nav class="header-nav" aria-label="Page sections">
+        <a href="#mechanics">MECHANICS</a>
+        <a href="#evolution">OPTICS</a>
+        <a href="#rigs">RIGS</a>
+      </nav>
+
+      <!-- Right: Single Thermal Optics Toggle + Status Anchor -->
+      <div class="header-actions">
+        <button
+          id="navThermalBtn"
+          type="button"
+          class="btn-chamfer-cyan-wrap"
+          aria-pressed="false"
+          title="Toggle Thermal Optics (Shortcut: T)"
+        >
+          <span class="btn-chamfer-cyan-inner nav-thermal-inner">
+            <span id="thermalDot" class="thermal-dot" aria-hidden="true"></span>
+            <span><span class="thermal-key-prefix">[T] </span><span id="thermalBtnLabel">THERMAL</span></span>
+          </span>
+        </button>
+
+        <a href="#status" class="btn-chamfer-gold header-cta">
+          <span>STATUS</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. FULL-VIEWPORT HERO SECTION -->
+  <section class="hero-section">
+    <canvas id="heroCanvas" class="hero-canvas" aria-hidden="true"></canvas>
+    <div class="hero-vignette" aria-hidden="true"></div>
+
+    <!-- Minimal Optics Mode Indicator Inside Hero -->
+    <div class="container hero-telemetry-top">
+      <div class="hero-telemetry-right">
+        <span id="heroOpticsMode" class="text-cyan">OPTICS: VISIBLE</span>
+      </div>
+    </div>
+
+    <!-- Centerpiece: Custom OFF-AXIS SVG Wordmark + Tagline + CTAs -->
+    <div class="hero-center">
+      <div class="hero-badge">
+        <div class="hash-bars" aria-hidden="true">
+          <span class="bar-gold"></span>
+          <span class="bar-gold-dim"></span>
+          <span class="bar-cyan"></span>
+        </div>
+        <span class="hero-badge-label">6-DOF ZERO-G ARENA SHOOTER</span>
+      </div>
+
+      <!-- Swappable OFF-AXIS Wordmark SVG -->
+      <h1 class="hero-logo-wrap">
+        <img
+          src="assets/offaxis-wordmark.svg"
+          alt="OFF-AXIS"
+          class="hero-logo-svg"
+          width="1160"
+          height="320"
+          decoding="async"
+        />
+      </h1>
+
+      <p class="hero-tagline">
+        No fixed floor. <span class="hero-tagline-cyan">360° mag&#8209;boots</span>, zero&#8209;G grapples, and <span class="hero-tagline-emerald">1&#8209;ATM glass breaches</span>.
+      </p>
+
+      <div class="hero-ctas">
+        <a href="#mechanics" class="btn-chamfer-gold hero-cta-primary">
+          <span>CORE MECHANICS</span>
+          <span class="hero-cta-arrow" aria-hidden="true">↓</span>
+        </a>
+
+        <a href="#evolution" class="btn-chamfer-cyan-wrap hero-cta-secondary">
+          <span class="btn-chamfer-cyan-inner hero-cta-secondary-inner">
+            <span>OPTICS DEMO</span>
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Bottom Metadata Strip -->
+    <div class="hero-meta-bar">
+      <div class="container hero-meta-inner">
+        <div class="hero-meta-tags">
+          <span class="text-titanium">SOLO PROJECT</span>
+          <span class="hero-meta-dot" aria-hidden="true">·</span>
+          <span class="text-cyan">GODOT 4 + C#</span>
+          <span class="hero-meta-dot" aria-hidden="true">·</span>
+          <span class="text-gold">PROTOTYPE</span>
+        </div>
+        <div class="hero-meta-hint">
+          <span>PRESS</span>
+          <kbd class="kbd-hint">T</kbd>
+          <span>FOR THERMAL OPTICS</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. CORE PILLARS STRIP (MECHANICS) -->
+  <section id="mechanics" class="section-block bg-aero-grid section-bordered">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow text-cyan">
+            <span class="eyebrow-rule eyebrow-rule--cyan" aria-hidden="true"></span>
+            <span>SYSTEM OVERVIEW</span>
+          </div>
+          <h2 class="section-title">CORE MECHANICS</h2>
+        </div>
+        <p class="section-subtitle">
+          True 6-DOF movement, vacuum sound rules, and high-contrast orbital lighting.
+        </p>
+      </div>
+
+      <div class="mechanics-grid">
+        <!-- Card 01 -->
+        <article class="chamfer-card-wrap">
+          <div class="chamfer-card-inner mechanic-card-inner">
+            <div>
+              <div class="card-meta-top">
+                <span class="card-index text-cyan">01 · LOCOMOTION</span>
+                <div class="hash-bars" aria-hidden="true">
+                  <span class="bar-cyan"></span>
+                  <span class="bar-cyan-dim"></span>
+                </div>
+              </div>
+              <div class="card-diagram">
+                <svg viewBox="0 0 160 80" aria-hidden="true">
+                  <circle cx="80" cy="40" r="28" fill="none" stroke="#38E8FF" stroke-width="1.5" stroke-dasharray="4 3" class="diagram-ring" />
+                  <circle cx="80" cy="40" r="16" fill="none" stroke="#D4A853" stroke-width="2" />
+                  <path d="M 80 6 L 85 15 L 75 15 Z" fill="#38E8FF" />
+                  <path d="M 80 74 L 85 65 L 75 65 Z" fill="#D4A853" />
+                  <line x1="20" y1="40" x2="52" y2="40" stroke="#1EB980" stroke-width="1.5" stroke-dasharray="2 2" />
+                  <circle cx="80" cy="40" r="3.5" fill="#E6E9EF" />
+                </svg>
+              </div>
+              <h3 class="card-title">360° MAG-BOOTS &amp; ZERO-G</h3>
+              <p class="card-copy">
+                Walk walls and ceilings, detach into Newtonian drift, and slingshot off grapple rings with no forced auto-upright.
+              </p>
+            </div>
+            <div class="card-meta-footer">
+              <span>PARALLEL TRANSPORT</span>
+              <span class="text-cyan">6-DOF</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 02 -->
+        <article class="chamfer-card-wrap">
+          <div class="chamfer-card-inner mechanic-card-inner">
+            <div>
+              <div class="card-meta-top">
+                <span class="card-index text-gold">02 · OPTICS</span>
+                <div class="hash-bars" aria-hidden="true">
+                  <span class="bar-gold"></span>
+                  <span class="bar-violet"></span>
+                </div>
+              </div>
+              <div class="card-diagram">
+                <svg viewBox="0 0 160 80" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="thermMini" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#7B2CBF" />
+                      <stop offset="50%" stop-color="#38E8FF" />
+                      <stop offset="85%" stop-color="#FFB703" />
+                      <stop offset="100%" stop-color="#FFF3B0" />
+                    </linearGradient>
+                  </defs>
+                  <polygon points="80,14 108,30 108,50 80,66 52,50 52,30" fill="none" stroke="url(#thermMini)" stroke-width="2" />
+                  <circle cx="80" cy="40" r="10" fill="#FFB703" opacity="0.25" class="diagram-glow" />
+                  <circle cx="80" cy="40" r="4" fill="#FFF3B0" />
+                  <rect x="24" y="66" width="112" height="4" fill="url(#thermMini)" />
+                </svg>
+              </div>
+              <h3 class="card-title">THERMAL &amp; DEAD-STICK</h3>
+              <p class="card-copy">
+                Cut suit power to drop your heat signature, or switch to thermal optics inside dark sectors.
+              </p>
+            </div>
+            <div class="card-meta-footer">
+              <span>CRYO → WHITE-HOT</span>
+              <span class="text-gold">[T] OPTICS</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 03 -->
+        <article class="chamfer-card-wrap">
+          <div class="chamfer-card-inner mechanic-card-inner">
+            <div>
+              <div class="card-meta-top">
+                <span class="card-index text-emerald">03 · ATMOSPHERE</span>
+                <div class="hash-bars" aria-hidden="true">
+                  <span class="bar-emerald"></span>
+                  <span class="bar-emerald-dim"></span>
+                </div>
+              </div>
+              <div class="card-diagram">
+                <svg viewBox="0 0 160 80" aria-hidden="true">
+                  <path class="breach-dome" d="M 35 60 A 45 45 0 0 1 125 60 Z" fill="rgba(30, 185, 128, 0.14)" stroke="#1EB980" stroke-width="1.8" />
+                  <line x1="80" y1="15" x2="80" y2="60" stroke="#1EB980" stroke-width="1" opacity="0.5" />
+                  <path d="M 50 30 L 110 30" stroke="#1EB980" stroke-width="1" opacity="0.5" />
+                  <polyline class="breach-crack" points="98,22 92,32 100,38" fill="none" stroke="#38E8FF" stroke-width="2" />
+                  <line class="breach-vent breach-vent--a" x1="104" y1="26" x2="128" y2="16" stroke="#38E8FF" stroke-width="1.5" stroke-dasharray="3 2" />
+                  <line class="breach-vent breach-vent--b" x1="108" y1="34" x2="134" y2="30" stroke="#38E8FF" stroke-width="1.5" stroke-dasharray="3 2" />
+                </svg>
+              </div>
+              <h3 class="card-title">1-ATM DECOMPRESSION</h3>
+              <p class="card-copy">
+                Pressurized biodome glass holds air and sound until a breach vents the space into hard vacuum.
+              </p>
+            </div>
+            <div class="card-meta-footer">
+              <span>1.0 → 0.0 ATM</span>
+              <span class="text-emerald">BIODOME</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 04 -->
+        <article class="chamfer-card-wrap">
+          <div class="chamfer-card-inner mechanic-card-inner">
+            <div>
+              <div class="card-meta-top">
+                <span class="card-index text-titanium">04 · LOADOUTS</span>
+                <div class="hash-bars" aria-hidden="true">
+                  <span class="bar-titanium"></span>
+                  <span class="bar-gold"></span>
+                </div>
+              </div>
+              <div class="card-diagram">
+                <svg viewBox="0 0 160 80" aria-hidden="true">
+                  <g class="rig-icon-unit rig-icon-unit--left">
+                    <rect x="28" y="24" width="22" height="34" fill="none" stroke="#D4A853" stroke-width="1.8" />
+                    <rect x="33" y="14" width="12" height="8" fill="#D4A853" />
+                  </g>
+                  <g class="rig-icon-unit rig-icon-unit--mid">
+                    <polygon points="80,14 90,26 86,58 74,58 70,26" fill="none" stroke="#38E8FF" stroke-width="1.8" />
+                    <circle cx="80" cy="18" r="4.5" fill="#38E8FF" />
+                  </g>
+                  <g class="rig-icon-unit rig-icon-unit--right">
+                    <polygon points="114,22 134,22 138,58 110,58" fill="none" stroke="#1EB980" stroke-width="1.8" />
+                    <rect x="118" y="13" width="12" height="7" fill="#1EB980" />
+                  </g>
+                </svg>
+              </div>
+              <h3 class="card-title">THREE SUIT RIGS</h3>
+              <p class="card-copy">
+                Distinct silhouettes for Breacher, Recon, and Anchor, each paired with heavy articulated mag-boots.
+              </p>
+            </div>
+            <div class="card-meta-footer">
+              <span>SILHOUETTE FIRST</span>
+              <span class="text-titanium">3 RIGS</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. INTERACTIVE THERMAL OPTICS WIPE DEMO (EVOLUTION) -->
+  <section id="evolution" class="section-block section-bordered">
+    <div class="container">
+      <div class="section-header section-header--compact">
+        <div>
+          <div class="section-eyebrow text-gold">
+            <span class="eyebrow-rule eyebrow-rule--gold" aria-hidden="true"></span>
+            <span>ORBITAL SCENE · INTERACTIVE OPTICS</span>
+          </div>
+          <h2 class="section-title">VISIBLE → THERMAL</h2>
+        </div>
+        <div class="section-header-actions">
+          <span class="section-subtitle">Drag across the orbital scene to sweep between visible lighting and heat signatures.</span>
+        </div>
+      </div>
+
+      <div class="chamfer-card-wrap">
+        <div class="chamfer-card-inner comparison-card-inner">
+          <div
+            id="comparisonContainer"
+            class="comparison-container"
+            role="slider"
+            tabindex="0"
+            aria-label="Compare visible optics and thermal heat signature"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="50"
+            aria-valuetext="50% visible optics, 50% thermal signature"
+          >
+            <canvas id="comparisonCanvas" class="comparison-canvas"></canvas>
+
+            <div class="comparison-label comparison-label--left"><span class="label-prefix">OPTICS: </span>VISIBLE</div>
+            <div class="comparison-label comparison-label--right"><span class="label-prefix">OPTICS: </span>THERMAL</div>
+
+            <div id="sliderDivider" class="slider-divider" style="left: 50%;" aria-hidden="true">
+              <div class="slider-knob-wrap">
+                <div class="slider-knob">
+                  <svg viewBox="0 0 24 24" class="slider-knob-icon" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 6l-5 6 5 6M15 6l5 6-5 6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Build Status Bar -->
+      <div class="status-grid">
+        <div class="status-tile">
+          <span class="text-telemetry">6-DOF MOVEMENT</span>
+          <span class="status-badge text-emerald">
+            <span class="status-dot status-dot--emerald" aria-hidden="true"></span>
+            PROTOTYPE
+          </span>
+        </div>
+        <div class="status-tile">
+          <span class="text-telemetry">THERMAL &amp; VISOR SHADERS</span>
+          <span class="status-badge text-gold">
+            <span class="status-dot status-dot--gold animate-pulse" aria-hidden="true"></span>
+            IN PROGRESS
+          </span>
+        </div>
+        <div class="status-tile">
+          <span class="text-telemetry">ARENA ART &amp; CAPTURES</span>
+          <span class="status-badge text-cyan">
+            <span class="status-dot status-dot--cyan" aria-hidden="true"></span>
+            PLANNED
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. SUIT RIGS PREVIEW (RIGS) -->
+  <section id="rigs" class="section-block bg-aero-grid section-bordered">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow text-emerald">
+            <span class="eyebrow-rule eyebrow-rule--emerald" aria-hidden="true"></span>
+            <span>EVA COMBAT CHASSIS</span>
+          </div>
+          <h2 class="section-title">SUIT RIG LINEUP</h2>
+        </div>
+        <p class="section-subtitle">
+          Three upper-body silhouettes built to stay readable from any orientation.
+        </p>
+      </div>
+
+      <div class="rigs-grid">
+        <!-- BREACHER -->
+        <article class="chamfer-card-wrap">
+          <div class="chamfer-card-inner rig-card-inner">
+            <div>
+              <div class="card-meta-top">
+                <span class="rig-badge rig-badge--gold">HEAVY · CLOSE QUARTERS</span>
+                <span class="rig-code">RIG-01</span>
+              </div>
+
+              <div class="rig-preview">
+                <svg viewBox="0 0 180 120" aria-hidden="true">
+                  <g class="rig-anim-body">
+                    <polygon points="56,34 124,34 134,58 118,96 62,96 46,58" fill="#162233" stroke="#D4A853" stroke-width="2" />
+                    <rect x="74" y="14" width="32" height="18" fill="#121C2B" stroke="#D4A853" stroke-width="2" />
+                    <rect class="rig-anim-visor" x="80" y="20" width="20" height="5" fill="#38E8FF" />
+                    <polygon class="rig-anim-shoulder rig-anim-shoulder--l" points="36,38 56,34 52,62 34,56" fill="#D4A853" opacity="0.85" />
+                    <polygon class="rig-anim-shoulder rig-anim-shoulder--r" points="144,38 124,34 128,62 146,56" fill="#D4A853" opacity="0.85" />
+                  </g>
+                  <g class="rig-anim-boots">
+                    <rect x="64" y="98" width="18" height="10" fill="#D4A853" />
+                    <rect x="98" y="98" width="18" height="10" fill="#D4A853" />
+                  </g>
+                </svg>
+              </div>
+
+              <h3 class="rig-title">BREACHER</h3>
+              <p class="rig-copy">
+                Reinforced slate-navy chassis and heavy mag-clamps built to break containment glass and hold tight corridors.
+              </p>
+            </div>
+
+            <dl class="rig-specs">
+              <div class="rig-spec-row">
+                <dt>ROLE</dt>
+                <dd class="text-gold">Glass breach &amp; CQB</dd>
+              </div>
+              <div class="rig-spec-row">
+                <dt>MOBILITY</dt>
+                <dd class="text-cyan">Heavy / low drift</dd>
+              </div>
+              <div class="rig-spec-row">
+                <dt>TRADE-OFF</dt>
+                <dd class="text-titanium">High heat profile</dd>
+              </div>
+            </dl>
+          </div>
+        </article>
+
+        <!-- RECON -->
+        <article class="chamfer-card-wrap">
+          <div class="chamfer-card-inner rig-card-inner">
+            <div>
+              <div class="card-meta-top">
+                <span class="rig-badge rig-badge--cyan">AGILE · LOW SIGNATURE</span>
+                <span class="rig-code">RIG-02</span>
+              </div>
+
+              <div class="rig-preview">
+                <svg viewBox="0 0 180 120" aria-hidden="true">
+                  <g class="rig-anim-body">
+                    <polygon points="72,34 108,34 114,62 104,96 76,96 66,62" fill="#E6E9EF" stroke="#38E8FF" stroke-width="2" />
+                    <circle cx="90" cy="22" r="11" fill="#0B111A" stroke="#38E8FF" stroke-width="2" />
+                    <path class="rig-anim-visor" d="M 83 21 Q 90 26 97 21" fill="none" stroke="#38E8FF" stroke-width="2" />
+                    <polygon class="rig-anim-fin rig-anim-fin--l" points="44,44 70,38 66,54 48,54" fill="#38E8FF" opacity="0.7" />
+                    <polygon class="rig-anim-fin rig-anim-fin--r" points="136,44 110,38 114,54 132,54" fill="#38E8FF" opacity="0.7" />
+                  </g>
+                  <g class="rig-anim-boots">
+                    <rect x="76" y="98" width="11" height="10" fill="#38E8FF" />
+                    <rect x="93" y="98" width="11" height="10" fill="#38E8FF" />
+                  </g>
+                </svg>
+              </div>
+
+              <h3 class="rig-title">RECON</h3>
+              <p class="rig-copy">
+                Lightweight ceramic shell with cold-gas thruster fins tuned for fast repositioning and heat-bleed ambushes.
+              </p>
+            </div>
+
+            <dl class="rig-specs">
+              <div class="rig-spec-row">
+                <dt>ROLE</dt>
+                <dd class="text-cyan">Flank &amp; stealth</dd>
+              </div>
+              <div class="rig-spec-row">
+                <dt>MOBILITY</dt>
+                <dd class="text-emerald">Fast / agile fins</dd>
+              </div>
+              <div class="rig-spec-row">
+                <dt>TRADE-OFF</dt>
+                <dd class="text-titanium">Light armor</dd>
+              </div>
+            </dl>
+          </div>
+        </article>
+
+        <!-- ANCHOR -->
+        <article class="chamfer-card-wrap">
+          <div class="chamfer-card-inner rig-card-inner">
+            <div>
+              <div class="card-meta-top">
+                <span class="rig-badge rig-badge--emerald">UTILITY · TETHER CONTROL</span>
+                <span class="rig-code">RIG-03</span>
+              </div>
+
+              <div class="rig-preview">
+                <svg viewBox="0 0 180 120" aria-hidden="true">
+                  <g class="rig-anim-body">
+                    <g class="rig-anim-winch">
+                      <circle cx="122" cy="30" r="11" fill="none" stroke="#1EB980" stroke-width="2" stroke-dasharray="16 6" />
+                      <circle cx="122" cy="30" r="3" fill="#D4A853" />
+                    </g>
+                    <line x1="122" y1="30" x2="108" y2="42" stroke="#D4A853" stroke-width="2" />
+                    <polygon points="62,34 118,34 122,96 58,96" fill="#121C2B" stroke="#1EB980" stroke-width="2" />
+                    <line x1="66" y1="42" x2="114" y2="88" stroke="#D4A853" stroke-width="2.5" />
+                    <line x1="114" y1="42" x2="66" y2="88" stroke="#D4A853" stroke-width="2.5" />
+                    <circle cx="90" cy="21" r="10" fill="#162233" stroke="#D4A853" stroke-width="2" />
+                  </g>
+                  <g class="rig-anim-boots">
+                    <polygon points="54,108 82,108 78,98 60,98" fill="#1EB980" />
+                    <polygon points="98,108 126,108 120,98 102,98" fill="#1EB980" />
+                  </g>
+                </svg>
+              </div>
+
+              <h3 class="rig-title">ANCHOR</h3>
+              <p class="rig-copy">
+                Brushed-gold structural harness with a dorsal grapple winch and wide stabilizer boots for controlling zero-G lanes.
+              </p>
+            </div>
+
+            <dl class="rig-specs">
+              <div class="rig-spec-row">
+                <dt>ROLE</dt>
+                <dd class="text-emerald">Lane &amp; tether control</dd>
+              </div>
+              <div class="rig-spec-row">
+                <dt>MOBILITY</dt>
+                <dd class="text-gold">Balanced / anchored</dd>
+              </div>
+              <div class="rig-spec-row">
+                <dt>TRADE-OFF</dt>
+                <dd class="text-titanium">Wide silhouette</dd>
+              </div>
+            </dl>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. HONEST STATUS & CONTACT -->
+  <section id="status" class="section-block">
+    <div class="container-narrow">
+      <div class="chamfer-card-wrap">
+        <div class="chamfer-card-inner status-card-inner">
+          <img
+            src="assets/offaxis-emblem.svg"
+            alt=""
+            class="status-emblem"
+            width="80"
+            height="80"
+            loading="lazy"
+            decoding="async"
+          />
+          <div class="status-eyebrow">
+            <span class="status-dot status-dot--gold" aria-hidden="true"></span>
+            <span>CURRENT STAGE</span>
+          </div>
+          <h2 class="status-title">STATUS &amp; INQUIRIES</h2>
+          <p class="status-copy">
+            OFF-AXIS is an early solo prototype built in Godot 4 and C#. No public playtest build or signup queue is open yet.
+          </p>
+
+          <div class="status-ctas">
+            <a href="../../contact/" class="btn-chamfer-gold status-cta-primary">
+              <span>GET IN TOUCH</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+
+            <a href="../" class="btn-chamfer-cyan-wrap status-cta-secondary">
+              <span class="btn-chamfer-cyan-inner status-cta-secondary-inner">
+                <span>← PROJECTS</span>
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img
+          src="assets/offaxis-emblem.svg"
+          alt=""
+          class="footer-emblem"
+          width="24"
+          height="24"
+          loading="lazy"
+          decoding="async"
+        />
+        <span class="footer-wordmark">OFF-AXIS</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span>SOLO PROJECT BY KYZER WEBER</span>
+      </div>
+
+      <div class="footer-links">
+        <a href="../" class="footer-projects-link">← Projects</a>
+        <a href="../../" class="footer-return">
+          <span>derkyzer.com</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

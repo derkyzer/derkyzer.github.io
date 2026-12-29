@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<script>
+try{var t=localStorage.getItem('kyzer_theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}
+</script>
+<title>KYZER · Tool Viewer</title>
+<meta name="description" content="Browser tool viewer with zoom, audio mute, and fullscreen controls.">
+<meta property="og:title" content="KYZER · Tool Viewer">
+<meta property="og:description" content="Browser tool viewer with zoom, audio mute, and fullscreen controls.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://derkyzer.com/tools/view.html">
+<meta property="og:image" content="https://derkyzer.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="KYZER · Tool Viewer">
+<meta name="twitter:description" content="Browser tool viewer with zoom, audio mute, and fullscreen controls.">
+<meta name="twitter:image" content="https://derkyzer.com/og-image.png">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/theme.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/command-palette.css">
+<link rel="stylesheet" href="../assets/css/pages/tool-view.css">
+</head>
+
+<body class="dark-mode subpage">
+
+<!-- @partial:header -->
+<header class="title-bar">
+  <div class="nav-colophon-tag">
+    <a href="../" class="subpage-brand-kyzer" aria-label="Return to KYZER Home" data-tooltip="KYZER Home"><span class="morph-slot"><span class="swatch-rect rect-cyan"></span><span class="morph-char char-k">K</span></span><span class="morph-slot"><span class="swatch-rect rect-magenta"></span><span class="morph-char char-y">Y</span></span><span class="morph-slot"><span class="swatch-rect rect-yellow"></span><span class="morph-char char-z">Z</span></span><span class="morph-suffix"><span class="morph-char char-e">E</span><span class="morph-char char-r">R</span></span></a>
+  </div>
+
+  <div class="subpage-title-center mono">04 · TOOL VIEW</div>
+
+  <a href="../search/" class="search-toggle chroma-hover" id="searchToggle" aria-label="Search site" title="Search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+      <circle cx="10.5" cy="10.5" r="6.5" stroke="var(--magenta)"></circle>
+      <line x1="15.5" y1="15.5" x2="21" y2="21" stroke="var(--cyan)"></line>
+    </svg>
+  </a>
+  <button class="a11y-toggle chroma-hover" id="a11yToggle" aria-label="Accessibility Settings" title="Accessibility Settings" data-tooltip="Accessibility Options">
+    <svg viewBox="0 0 160 160" role="img" aria-label="Accessibility Settings Icon">
+      <circle cx="80" cy="40" r="14" fill="var(--cyan)"></circle>
+      <path d="M 45 65 L 115 65 M 80 65 L 80 110 M 80 110 L 55 150 M 80 110 L 105 150" stroke="var(--yellow)" stroke-width="8" stroke-linecap="round"></path>
+    </svg>
+  </button>
+  <button class="tray-toggle chroma-hover" id="trayToggle" aria-label="Open Navigation Drawer">☰</button>
+</header>
+<!-- /@partial:header -->
+
+<!-- @partial:drawer -->
+<div class="content-tray" id="contentTray">
+  <nav class="icon-links" aria-label="Navigation Drawer">
+    <a href="../projects/" aria-label="Projects">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Projects Icon">
+        <title>Projects</title>
+        <defs>
+          <linearGradient id="gradient0" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="var(--cyan)" />
+            <stop offset="1" stop-color="var(--magenta)" />
+          </linearGradient>
+        </defs>
+        <rect fill="none" stroke="url(#gradient0)" stroke-width="6" height="50" width="80" x="40" y="55"></rect>
+        <line stroke="url(#gradient0)" stroke-width="6" x1="55" x2="105" y1="40" y2="40"></line>
+        <circle cx="80" cy="80" fill="var(--cyan)" r="8"></circle>
+      </svg>
+      <span class="drawer-label">Projects</span>
+    </a>
+    <a href="../tools/" aria-label="Tools" aria-current="page">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Tools Icon">
+        <title>Tools</title>
+        <polygon fill="none" stroke="var(--cyan)" stroke-width="6" points="80,45 115,115 45,115"></polygon>
+        <circle cx="80" cy="90" fill="var(--magenta)" r="10"></circle>
+      </svg>
+      <span class="drawer-label">Tools</span>
+    </a>
+    <a href="#" id="themeToggle" aria-label="Toggle Theme">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Theme Toggle Icon">
+        <title>Toggle Theme</title>
+        <circle cx="80" cy="80" fill="none" stroke="var(--yellow)" stroke-width="6" r="30"></circle>
+        <circle cx="80" cy="80" fill="var(--cyan)" r="14"></circle>
+        <line stroke="var(--magenta)" stroke-width="4" x1="80" x2="80" y1="35" y2="45"></line>
+        <line stroke="var(--magenta)" stroke-width="4" x1="80" x2="80" y1="115" y2="125"></line>
+        <line stroke="var(--magenta)" stroke-width="4" x1="35" x2="45" y1="80" y2="80"></line>
+        <line stroke="var(--magenta)" stroke-width="4" x1="115" x2="125" y1="80" y2="80"></line>
+      </svg>
+      <span class="drawer-label">Theme</span>
+    </a>
+    <a href="../blog/" aria-label="Notes">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Notes Icon">
+        <title>Notes</title>
+        <defs>
+          <linearGradient id="gradient1" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="var(--magenta)" />
+            <stop offset="1" stop-color="var(--yellow)" />
+          </linearGradient>
+        </defs>
+        <rect fill="none" stroke="url(#gradient1)" stroke-width="6" height="70" width="60" x="50" y="45"></rect>
+        <line stroke="var(--heading-color)" stroke-width="4" x1="65" x2="95" y1="65" y2="65"></line>
+        <line stroke="var(--heading-color)" stroke-width="4" x1="65" x2="95" y1="85" y2="85"></line>
+        <line stroke="var(--heading-color)" stroke-width="4" x1="65" x2="85" y1="105" y2="105"></line>
+      </svg>
+      <span class="drawer-label">Notes</span>
+    </a>
+    <a href="../contact/" aria-label="Contact">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Contact Icon">
+        <title>Contact</title>
+        <rect fill="none" stroke="var(--yellow)" stroke-width="6" height="50" width="70" x="45" y="55"></rect>
+        <polyline fill="none" stroke="var(--cyan)" stroke-width="5" points="45,55 80,85 115,55"></polyline>
+      </svg>
+      <span class="drawer-label">Contact</span>
+    </a>
+  </nav>
+</div>
+<!-- /@partial:drawer -->
+
+<!-- @partial:a11y -->
+<div class="tray-a11y-panel" id="a11yPanel" aria-label="Accessibility Controls">
+  <div class="tray-a11y-header">
+    <span>ACCESSIBILITY</span>
+    <span style="font-size: 11px; color: var(--text-dim);">PREFERENCES</span>
+  </div>
+  <label class="tray-a11y-row">
+    <span>Reduced Motion</span>
+    <input type="checkbox" id="a11yReduceMotion" />
+  </label>
+  <label class="tray-a11y-row">
+    <span>High Contrast Borders</span>
+    <input type="checkbox" id="a11yHighContrast" />
+  </label>
+  <label class="tray-a11y-row">
+    <span>Disable Grid Waves</span>
+    <input type="checkbox" id="a11yDisableWaves" />
+  </label>
+  <label class="tray-a11y-row">
+    <span>Reader Friendly</span>
+    <input type="checkbox" id="a11yReaderFriendly" />
+  </label>
+  <label class="tray-a11y-row">
+    <span>Low Power Mode</span>
+    <input type="checkbox" id="a11yLowPower" />
+  </label>
+</div>
+<!-- /@partial:a11y -->
+
+<div class="tooltip" id="iconTooltip"></div>
+
+<!-- Tool Container (no footer by design) -->
+<div class="tool-viewer-wrapper">
+  <div class="tool-viewer-container" id="toolViewerContainer">
+    <div class="tool-toolbar">
+      <div class="tool-toolbar-left">
+        <a href="./" class="tool-btn" id="backToCatalogBtn" title="Tools catalog">
+          <span aria-hidden="true">←</span>
+          <span class="btn-text">CATALOG</span>
+        </a>
+        <div class="tool-meta-badge" id="toolMetaBadge" title="Active tool path">
+          <span class="pip pip-cyan pip-live" aria-hidden="true"></span>
+          <span id="toolPathLabel">Loading...</span>
+        </div>
+      </div>
+
+      <div class="tool-toolbar-right">
+        <div class="tool-control-group" role="group" aria-label="Zoom controls">
+          <button type="button" class="tool-btn" id="zoomOutBtn" aria-label="Zoom out" title="Zoom out (-)">−</button>
+          <button type="button" class="tool-btn" id="zoomResetBtn" aria-label="Reset zoom" title="Reset zoom (0)">100%</button>
+          <button type="button" class="tool-btn" id="zoomInBtn" aria-label="Zoom in" title="Zoom in (+)">+</button>
+        </div>
+
+        <button type="button" class="tool-btn" id="muteToggleBtn" aria-label="Toggle audio mute" title="Toggle audio (M)">
+          <span id="muteIcon" aria-hidden="true">🔊</span>
+          <span class="btn-text" id="muteLabel">MUTE</span>
+        </button>
+
+        <button type="button" class="tool-btn" id="reloadBtn" aria-label="Restart applet" title="Restart applet (R)">
+          <span aria-hidden="true">↻</span>
+          <span class="btn-text">RESTART</span>
+        </button>
+
+        <button type="button" class="tool-btn" id="fullscreenToggleBtn" aria-label="Toggle fullscreen" title="Toggle fullscreen (F)">
+          <span id="fullscreenIcon" aria-hidden="true">⛶</span>
+          <span class="btn-text" id="fullscreenLabel">FULLSCREEN</span>
+        </button>
+
+        <a href="#" target="_blank" rel="noopener noreferrer" class="tool-btn" id="rawLinkBtn" aria-label="Open standalone applet" title="Open standalone in new tab">
+          <span aria-hidden="true">↗</span>
+          <span class="btn-text">RAW</span>
+        </a>
+
+        <a href="#" target="_blank" rel="noopener noreferrer" class="tool-btn" id="githubLinkBtn" aria-label="View source on GitHub" title="View source on GitHub">
+          <span aria-hidden="true">⌥</span>
+          <span class="btn-text">GITHUB</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="tool-frame-viewport" id="frameViewport">
+      <div class="frame-loading-overlay" id="frameLoadingOverlay">
+        <div class="spinner" aria-hidden="true"></div>
+        <span>Loading...</span>
+      </div>
+      <iframe
+        id="toolIframe"
+        src="about:blank"
+        title="Interactive tool"
+        allow="accelerometer; autoplay; camera; encrypted-media; fullscreen; geolocation; gyroscope; microphone; midi; xr-spatial-tracking"
+        allowfullscreen>
+      </iframe>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/grid-shader.js" defer></script>
+<script src="../assets/js/core.js" defer></script>
+<script src="../assets/js/command-palette.js" defer></script>
+<script src="../assets/js/pages/tool-view.js" defer></script>
+</body>
+</html>
