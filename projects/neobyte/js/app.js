@@ -330,6 +330,8 @@
     $('album-epoch').textContent = `${album.epoch} · ${album.year}`;
     setAlbumTitleWithFx(album.title, withFx);
     $('album-epigraph').textContent = album.epigraph;
+    const footerEl = $('footer-text');
+    if (footerEl) footerEl.textContent = album.footer || state.data.footer || 'NeoByte Archive — Unauthorized Waveform';
     setCover($('album-cover'), $('cover-wrap'), album.cover, `${album.title} cover art`);
     setCoverVideo(album.videoCover || '', album.cover);
 
@@ -976,6 +978,36 @@
   });
   $('drawer-close').addEventListener('click', () => toggleDrawer(false, true));
 
+  // Resizable lyric drawer on desktop
+  const drawerResizer = $('drawer-resizer');
+  if (drawerResizer) {
+    let isResizing = false;
+    drawerResizer.addEventListener('pointerdown', e => {
+      if (window.innerWidth <= 720) return;
+      isResizing = true;
+      document.body.classList.add('resizing-drawer');
+      drawerResizer.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    drawerResizer.addEventListener('pointermove', e => {
+      if (!isResizing) return;
+      const minW = 300;
+      const maxW = Math.min(820, Math.round(window.innerWidth * 0.72));
+      const newW = Math.max(minW, Math.min(maxW, window.innerWidth - e.clientX));
+      document.documentElement.style.setProperty('--drawer-w', `${newW}px`);
+    });
+    const endResize = e => {
+      if (!isResizing) return;
+      isResizing = false;
+      document.body.classList.remove('resizing-drawer');
+      if (e.pointerId !== undefined && drawerResizer.hasPointerCapture(e.pointerId)) {
+        drawerResizer.releasePointerCapture(e.pointerId);
+      }
+    };
+    drawerResizer.addEventListener('pointerup', endResize);
+    drawerResizer.addEventListener('pointercancel', endResize);
+  }
+
   // Drawer mobile Now Playing controls
   if ($('drawer-prev')) $('drawer-prev').addEventListener('click', () => $('btn-prev').click());
   if ($('drawer-play')) $('drawer-play').addEventListener('click', () => $('btn-play').click());
@@ -1180,6 +1212,13 @@
         b.addEventListener('click', () => selectAlbum(i, true, true));
         tabs.appendChild(b);
       });
+      if (data.teaserTitle) {
+        const teaser = document.createElement('span');
+        teaser.className = 'album-tab teaser';
+        teaser.textContent = data.teaserTitle;
+        teaser.setAttribute('aria-disabled', 'true');
+        tabs.appendChild(teaser);
+      }
       const rawHash = location.hash.replace('#', '');
       const [hashAlbum, hashTrack] = rawHash.split('/');
       const startIdx = Math.max(0, data.albums.findIndex(a => a.id === hashAlbum));

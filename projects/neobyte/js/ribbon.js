@@ -404,7 +404,7 @@ window.NeobyteRibbon = (() => {
     const scalePump = 1.0 + bassScale * 0.045;
     const baseScale = Math.min(w * 0.205, h * 0.29) * scalePump;
     const cx = w * 0.5;
-    const cyScreen = h * 0.5;
+    const cyScreen = h * 0.43;
 
     const project3D = (px, py, pz) => {
       const [rx, ry, rz] = rotatePoint(px, py, pz, cy, sy, cp, sp);
@@ -761,6 +761,27 @@ window.NeobyteRibbon = (() => {
       ctx.filter = 'none';
       ctx.restore();
     }
+
+    // Crisp tracked "NEOBYTE" wordmark lockup below ribbon (from Studio v8.2)
+    const fontSize = Math.max(10, Math.min(18, stageW * 0.068));
+    const wordY = stageH - fontSize * 0.95;
+    ctx.save();
+    ctx.font = `800 ${fontSize.toFixed(1)}px 'Syne', sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.shadowColor = cfg.palette.accentMid || '#8A78FF';
+    ctx.shadowBlur = 10 + bassBloom * 10;
+    const word = 'NEOBYTE';
+    const tracking = fontSize * 0.34;
+    const widths = Array.from(word).map(ch => ctx.measureText(ch).width);
+    const totalW = widths.reduce((a, b) => a + b, 0) + tracking * (word.length - 1);
+    let cursorX = stageW * 0.5 - totalW * 0.5;
+    for (let i = 0; i < word.length; i++) {
+      ctx.fillText(word[i], cursorX + widths[i] * 0.5, wordY);
+      cursorX += widths[i] + tracking;
+    }
+    ctx.restore();
   }
 
   function resize() {

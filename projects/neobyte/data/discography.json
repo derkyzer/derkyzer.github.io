@@ -1,13 +1,15 @@
 {
   "artist": "NeoByte",
   "exitUrl": "../",
+  "teaserTitle": "Epoch II · [ENCRYPTED]",
   "albums": [
     {
       "id": "funkware",
-      "title": "Funkware_v40.0.zip",
+      "title": "Funkware_v4.zip",
       "epoch": "EPOCH I · ARCHIVAL",
       "year": "2025",
       "epigraph": "System override: groove authorized.",
+      "footer": "NeoByte Archive — Unauthorized Waveform",
       "shaderMode": "horizon",
       "shaderParams": {
         "speed": 0.95,

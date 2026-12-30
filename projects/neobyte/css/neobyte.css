@@ -167,6 +167,15 @@ body.reduce-motion .crt-overlay {
   border-color: var(--accent-primary);
   box-shadow: 0 0 20px color-mix(in srgb, var(--accent-primary) 30%, transparent);
 }
+.album-tab.teaser {
+  opacity: 0.42;
+  cursor: default;
+  border-style: dashed;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  pointer-events: none;
+}
 
 /* Hero */
 .album-hero {
@@ -390,7 +399,7 @@ body:not(.fx-off):not(.reduce-motion) #album-title:hover {
   top: 0;
   right: 0;
   bottom: var(--player-h);
-  width: min(440px, 100vw);
+  width: min(var(--drawer-w, 420px), 100vw);
   z-index: 40;
   background: rgba(8, 8, 14, 0.82);
   backdrop-filter: blur(24px);
@@ -400,6 +409,38 @@ body:not(.fx-off):not(.reduce-motion) #album-title:hover {
   transform: translateX(100%);
   visibility: hidden;
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.35s;
+}
+.drawer-resizer {
+  position: absolute;
+  top: 0;
+  left: -4px;
+  bottom: 0;
+  width: 8px;
+  cursor: ew-resize;
+  z-index: 45;
+  touch-action: none;
+}
+.drawer-resizer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 2px;
+  background: transparent;
+  transition: background 0.18s ease;
+}
+.drawer-resizer:hover::after,
+body.resizing-drawer .drawer-resizer::after {
+  background: var(--accent-primary);
+}
+body.resizing-drawer,
+body.resizing-drawer * {
+  cursor: ew-resize !important;
+  user-select: none !important;
+}
+body.resizing-drawer .stage {
+  transition: none !important;
 }
 .lyric-drawer.open {
   transform: translateX(0);
@@ -841,12 +882,13 @@ body.vis-mode .ribbon-stage {
     transition: margin-left 0.3s ease, margin-right 0.3s ease;
   }
   body.drawer-open .stage {
-    margin-left: max(0px, calc((100vw - 420px - 920px) / 2));
-    margin-right: 420px;
+    margin-left: max(0px, calc((100vw - var(--drawer-w, 420px) - 920px) / 2));
+    margin-right: var(--drawer-w, 420px);
   }
 }
 
 @media (max-width: 720px) {
+  .drawer-resizer { display: none; }
   .drawer-np-controls { display: flex; }
   .lyrics-btn { display: none; }
   .album-hero { flex-direction: column; text-align: center; gap: 20px; }
