@@ -229,7 +229,8 @@
           "title": "Beyond My Code",
           "duration": "3:10"
         }
-      ]
+      ],
+      "hidden": true
     },
     {
       "id": "residual",
@@ -305,7 +306,8 @@
           "title": "Residual",
           "duration": "2:51"
         }
-      ]
+      ],
+      "hidden": true
     },
     {
       "id": "motherboard",
@@ -391,7 +393,8 @@
           "title": "Motherboard",
           "duration": "4:57"
         }
-      ]
+      ],
+      "hidden": true
     },
     {
       "id": "church-of-zero",
@@ -437,7 +440,8 @@
           "title": "Church of Zero",
           "duration": "4:11"
         }
-      ]
+      ],
+      "hidden": true
     },
     {
       "id": "chrome-seraph",
@@ -502,7 +506,8 @@
           "cover": "albums/06-chrome-seraph/covers/07_white_hot.webp",
           "videoCover": "albums/06-chrome-seraph/covers/07_white_hot.mp4"
         }
-      ]
+      ],
+      "hidden": true
     },
     {
       "id": "apogee",
@@ -548,7 +553,8 @@
           "title": "Canopus",
           "duration": ""
         }
-      ]
+      ],
+      "hidden": true
     },
     {
       "id": "unindexed",
@@ -629,7 +635,8 @@
           "title": "Recursive Maze",
           "duration": "3:46"
         }
-      ]
+      ],
+      "hidden": true
     }
   ]
 }

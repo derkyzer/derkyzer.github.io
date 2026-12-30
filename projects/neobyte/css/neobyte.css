@@ -560,16 +560,16 @@ body.vis-mode .vis-lyric {
 }
 .progress-rail {
   position: absolute;
-  top: -8px; left: 0; right: 0;
-  height: 8px;
+  top: -20px; left: 0; right: 0;
+  height: 20px;
   cursor: pointer;
   background: rgba(255, 255, 255, 0.05);
   overflow: visible;
-  transition: height 0.22s ease, top 0.22s ease;
+  transition: height 0.2s ease, top 0.2s ease;
 }
 .progress-rail.is-scrubbing {
-  top: -30px;
-  height: 30px;
+  top: -36px;
+  height: 36px;
 }
 .waveform-rail {
   position: absolute;

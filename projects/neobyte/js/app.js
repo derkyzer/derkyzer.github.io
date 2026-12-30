@@ -397,7 +397,7 @@
       else r.removeAttribute('aria-current');
     });
 
-    const folder = `albums/${String(state.albumIdx + 1).padStart(2, '0')}-${album.id}`;
+    const folder = `albums/${String(album._dirIdx || (state.albumIdx + 1)).padStart(2, '0')}-${album.id}`;
     const audioPath = `${folder}/audio/${track.slug}.mp3`;
     const jsonPath = `${folder}/lyrics/${track.slug}.json`;
     state.currentAudioPath = audioPath;
@@ -651,16 +651,15 @@
   bindCoverImage($('player-thumb'), $('thumb-wrap'));
 
   let currentPeaks = null;
-  let waveformHoverRatio = null;
-  let waveformDragging = false;
+  let waveformHovering = false;
 
-  function drawWaveform(peaks, hoverRatio = waveformHoverRatio, isDragging = waveformDragging) {
+  function drawWaveform(peaks, hovering = waveformHovering) {
     if (peaks !== undefined) currentPeaks = peaks;
     const wf = $('waveform-rail');
     if (!wf || !wf.getContext) return;
     const rect = wf.getBoundingClientRect();
     const w = Math.max(120, Math.round(rect.width || 600));
-    const h = Math.max(8, Math.round(hoverRatio !== null ? 30 : (rect.height || 8)));
+    const h = Math.max(20, Math.round(hovering ? 36 : (rect.height || 20)));
     if (wf.width !== w || wf.height !== h) {
       wf.width = w;
       wf.height = h;
@@ -680,20 +679,13 @@
 
     const step = w / bars.length;
     const barW = Math.max(1.5, step * 0.62);
-    const sigma = isDragging ? 0.085 : 0.045;
 
     for (let i = 0; i < bars.length; i++) {
       const barRatio = (i + 0.5) / bars.length;
-      const baseAmp = Math.max(0.18, Math.min(1, Number(bars[i]) || 0));
-      let scale = 1;
-      if (hoverRatio !== null) {
-        const d = barRatio - hoverRatio;
-        const bell = Math.exp(-(d * d) / (2 * sigma * sigma));
-        scale = 0.28 + bell * 0.72;
-      }
-      const bh = Math.max(2, baseAmp * h * scale);
+      const amp = Math.max(0.14, Math.min(1, Number(bars[i]) || 0));
+      const bh = amp * h;
       wCtx.fillStyle = barRatio <= playRatio ? colPlayed : colRest;
-      wCtx.globalAlpha = hoverRatio !== null ? (0.45 + Math.min(0.55, scale * 0.6)) : 0.82;
+      wCtx.globalAlpha = hovering ? 0.92 : 0.78;
       wCtx.fillRect(i * step, h - bh, barW, bh);
     }
     wCtx.globalAlpha = 1;
@@ -897,15 +889,14 @@
       seekTooltip.textContent = span > 0 ? fmt(ratio * span) : '00:00';
     }
     progressRail.classList.add('is-scrubbing');
-    waveformHoverRatio = ratio;
-    drawWaveform(undefined, ratio, isDraggingSeek);
+    waveformHovering = true;
+    drawWaveform(undefined, true);
     return ratio;
   };
 
   progressRail.addEventListener('pointerdown', e => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     isDraggingSeek = true;
-    waveformDragging = true;
     progressRail.setPointerCapture(e.pointerId);
     const ratio = updateSeekHover(e.clientX);
     seekToRatio(ratio);
@@ -921,13 +912,11 @@
   const endSeekDrag = e => {
     if (!isDraggingSeek) return;
     isDraggingSeek = false;
-    waveformDragging = false;
     if (e.pointerId !== undefined && progressRail.hasPointerCapture(e.pointerId)) {
       progressRail.releasePointerCapture(e.pointerId);
     }
     const ratio = getRailRatio(e.clientX).ratio;
     seekToRatio(ratio);
-    drawWaveform(undefined, waveformHoverRatio, false);
   };
   progressRail.addEventListener('pointerup', endSeekDrag);
   progressRail.addEventListener('pointercancel', endSeekDrag);
@@ -935,8 +924,8 @@
   progressRail.addEventListener('pointerleave', () => {
     if (!isDraggingSeek) {
       progressRail.classList.remove('is-scrubbing');
-      waveformHoverRatio = null;
-      drawWaveform(undefined, null, false);
+      waveformHovering = false;
+      drawWaveform(undefined, false);
     }
   });
 
@@ -1176,6 +1165,9 @@
       }
       if (discoRes.status !== 'fulfilled') throw discoRes.reason;
       const data = discoRes.value;
+      data.albums = (data.albums || [])
+        .map((a, idx) => Object.assign(a, { _dirIdx: idx + 1 }))
+        .filter(a => !a.hidden);
       state.data = data;
       $('exit-hatch').href = data.exitUrl || '../';
       const tabs = $('album-tabs');
