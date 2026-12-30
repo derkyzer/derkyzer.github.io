@@ -130,30 +130,67 @@
       ]
     },
     {
+      "id": "chrome-seraph",
+      "title": "Chrome Seraph",
+      "epoch": "EPOCH VI · CHROME SERAPH",
+      "year": "2026",
+      "epigraph": "Running smooth on the outside, white-hot underneath.",
+      "shaderMode": "iridescent",
+      "shaderParams": { "speed": 0.72, "intensity": 0.62 },
+      "ribbon": "ref-neg3",
+      "theme": { "primary": "#FF2EB8", "secondary": "#67E8F9", "bg": "#0A0412" },
+      "cover": "albums/06-chrome-seraph/cover.webp",
+      "tracks": [
+        { "slug": "01_strange_loop", "title": "Strange Loop", "duration": "3:56", "cover": "albums/06-chrome-seraph/covers/01_strange_loop.webp" },
+        { "slug": "02_npc_energy", "title": "NPC Energy", "duration": "4:14", "cover": "albums/06-chrome-seraph/covers/02_npc_energy.webp" },
+        { "slug": "03_failure_to_render_remastered", "title": "Failure to Render (Remastered)", "duration": "4:04", "cover": "albums/06-chrome-seraph/covers/03_failure_to_render_remastered.webp", "videoCover": "albums/06-chrome-seraph/covers/03_failure_to_render_remastered.mp4" },
+        { "slug": "04_sex_sells_remastered", "title": "Sex Sells (Remastered)", "duration": "2:42", "cover": "albums/06-chrome-seraph/covers/04_sex_sells_remastered.webp" },
+        { "slug": "05_running_smooth_edit", "title": "Running Smooth (Edit)", "duration": "4:14", "cover": "albums/06-chrome-seraph/covers/05_running_smooth_edit.webp" },
+        { "slug": "06_farm_or_frame", "title": "Farm or Frame? (Edit)", "duration": "2:20", "cover": "albums/06-chrome-seraph/covers/06_farm_or_frame.webp" },
+        { "slug": "07_white_hot", "title": "White Hot", "duration": "3:46", "cover": "albums/06-chrome-seraph/covers/07_white_hot.webp", "videoCover": "albums/06-chrome-seraph/covers/07_white_hot.mp4" }
+      ]
+    },
+    {
+      "id": "apogee",
+      "title": "Apogee",
+      "epoch": "EPOCH VII · APOGEE",
+      "year": "2026",
+      "epigraph": "Array alignment: nominal.",
+      "shaderMode": "horizon",
+      "shaderParams": { "speed": 0.55, "intensity": 0.52 },
+      "ribbon": "ref-neg3",
+      "theme": { "primary": "#38BDF8", "secondary": "#E2E8F0", "bg": "#040812" },
+      "cover": "albums/07-apogee/cover.webp",
+      "tracks": [
+        { "slug": "01_telemetry_nominal", "title": "Telemetry Nominal", "duration": "4:28" },
+        { "slug": "02_impossible_blue", "title": "The Sky's an Impossible Blue", "duration": "4:47" },
+        { "slug": "03_black_box", "title": "Black Box", "duration": "" },
+        { "slug": "04_main_engine_cutoff", "title": "Main Engine Cutoff", "duration": "" },
+        { "slug": "05_canopus", "title": "Canopus", "duration": "" }
+      ]
+    },
+    {
       "id": "unindexed",
       "title": "Unindexed · v6 Signals",
-      "epoch": "EPOCH VI · SOVEREIGN BUFFER",
+      "epoch": "EPOCH VIII · SOVEREIGN BUFFER",
       "year": "2026",
       "epigraph": "Incoming transmissions awaiting archival classification.",
       "shaderMode": "smoke",
       "shaderParams": { "speed": 0.65, "intensity": 0.64 },
       "ribbon": "ref-neg3",
       "theme": { "primary": "#22D3EE", "secondary": "#FB923C", "bg": "#050A10" },
-      "cover": "albums/06-unindexed/cover.webp",
+      "cover": "albums/08-unindexed/cover.webp",
       "tracks": [
         { "slug": "01_diffusion_v6", "title": "Diffusion", "duration": "5:32" },
         { "slug": "02_relapse", "title": "Relapse", "duration": "3:48" },
         { "slug": "03_def_self_v6", "title": "def(self)", "duration": "4:07" },
-        { "slug": "04_farm_or_frame", "title": "Farm or Frame? (Edit)", "duration": "3:07" },
         { "slug": "05_unplugged", "title": "Unplugged", "duration": "2:36" },
         { "slug": "06_smoke_detected", "title": "SMOKE DETECTED", "duration": "3:30" },
         { "slug": "07_system_boot_v6", "title": "System Boot & Final Transmission", "duration": "4:17" },
         { "slug": "08_permission_denied", "title": "Permission Denied", "duration": "3:56" },
         { "slug": "09_the_megalith_hour", "title": "The Megalith Hour", "duration": "6:28" },
-        { "slug": "10_telemetry_nominal", "title": "Telemetry Nominal", "duration": "4:28" },
         { "slug": "11_the_golden_wire_a", "title": "The Golden Wire", "duration": "4:54" },
         { "slug": "12_the_golden_wire_b", "title": "The Golden Wire (Soliloquy)", "duration": "5:07" },
-        { "slug": "13_impossible_blue", "title": "The Sky's an Impossible Blue", "duration": "4:47" },
         { "slug": "14_heart_in_all_these_numbers", "title": "A Heart in All These Numbers", "duration": "3:34" },
         { "slug": "15_recursive_maze", "title": "Recursive Maze", "duration": "3:46" }
       ]

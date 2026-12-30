@@ -253,6 +253,18 @@ body.vis-mode .ribbon-stage {
   background: rgba(255, 255, 255, 0.04);
   transition: opacity 0.25s ease;
 }
+.cover-video {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 16px;
+  border: 1px solid var(--glass-border);
+  pointer-events: none;
+}
+.cover-video.hidden { display: none; }
 .epoch-tag {
   font-family: 'JetBrains Mono', monospace;
   font-size: 11px;

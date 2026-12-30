@@ -92,6 +92,27 @@
     img.src = url;
   }
 
+  function setCoverVideo(videoUrl, posterUrl) {
+    const vid = $('album-cover-video');
+    if (!vid) return;
+    if (!videoUrl || isReducedMotion()) {
+      vid.pause();
+      vid.removeAttribute('src');
+      vid.removeAttribute('poster');
+      vid.classList.add('hidden');
+      vid.dataset.videoUrl = '';
+      return;
+    }
+    if (posterUrl) vid.poster = posterUrl;
+    if (vid.dataset.videoUrl !== videoUrl) {
+      vid.dataset.videoUrl = videoUrl;
+      vid.src = videoUrl;
+      vid.load();
+    }
+    vid.classList.remove('hidden');
+    vid.play().catch(() => {});
+  }
+
   function updateProgressUI(pos, span) {
     const pct = span > 0 ? Math.min(100, Math.max(0, (pos / span) * 100)) : 0;
     $('progress-fill').style.width = `${pct}%`;
@@ -309,6 +330,7 @@
     setAlbumTitleWithFx(album.title, withFx);
     $('album-epigraph').textContent = album.epigraph;
     setCover($('album-cover'), $('cover-wrap'), album.cover, `${album.title} cover art`);
+    setCoverVideo(album.videoCover || '', album.cover);
 
     const allTracks = [...album.tracks, ...(album.bonus || [])];
     state.trackList = allTracks;
@@ -390,6 +412,7 @@
     $('player-album').textContent = album.title;
     setCover($('album-cover'), $('cover-wrap'), activeCover, `${track.title} cover art`);
     setCover($('player-thumb'), $('thumb-wrap'), activeCover, '');
+    setCoverVideo(track.videoCover || album.videoCover || '', activeCover);
     $('drawer-track-title').textContent = track.title;
 
     // Reset lyric state

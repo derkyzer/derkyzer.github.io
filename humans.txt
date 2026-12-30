@@ -4,7 +4,7 @@ Site: https://derkyzer.com
 Location: Huntsville, AL · Southeast US
 
 /* SITE */
-Built with: Hand-written HTML, CSS, vanilla JavaScript, WebGL
+Built with: HTML, CSS, vanilla JavaScript, WebGL
 Fonts: Inter, JetBrains Mono, Lexend
 Hosting: GitHub Pages
 Frameworks: None
