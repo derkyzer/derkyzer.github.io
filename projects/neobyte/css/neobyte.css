@@ -139,18 +139,24 @@ body.reduce-motion .crt-overlay {
 /* Album Tabs */
 .album-tabs {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 36px;
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin-bottom: 32px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 2px 6px;
 }
+.album-tabs::-webkit-scrollbar { display: none; }
 .album-tab {
+  flex: 0 0 auto;
+  white-space: nowrap;
   background: var(--glass-bg);
   backdrop-filter: blur(14px);
   border: 1px solid var(--glass-border);
   color: var(--text-muted);
   border-radius: 999px;
-  padding: 8px 16px;
-  font-size: 13px;
+  padding: 6px 12px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   transition: color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
@@ -166,20 +172,21 @@ body.reduce-motion .crt-overlay {
 .album-hero {
   display: flex;
   align-items: center;
-  gap: 32px;
-  margin-bottom: 40px;
+  gap: 28px;
+  margin-bottom: 36px;
 }
 .album-meta {
   flex: 1 1 auto;
   min-width: 0;
 }
 .ribbon-stage {
-  flex: 0 0 260px;
-  width: 260px;
-  height: 185px;
+  flex: 0 0 210px;
+  width: 210px;
+  height: 165px;
+  margin-left: auto;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   cursor: grab;
   touch-action: pan-y;
   user-select: none;
@@ -273,7 +280,7 @@ body.vis-mode .ribbon-stage {
 }
 #album-title {
   font-family: 'Syne', sans-serif;
-  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-size: clamp(1.9rem, 4.2vw, 2.75rem);
   margin: 6px 0 10px;
   line-height: 1.05;
   transition: text-shadow 0.25s ease;
@@ -553,11 +560,16 @@ body.vis-mode .vis-lyric {
 }
 .progress-rail {
   position: absolute;
-  top: -18px; left: 0; right: 0;
-  height: 20px;
+  top: -8px; left: 0; right: 0;
+  height: 8px;
   cursor: pointer;
   background: rgba(255, 255, 255, 0.05);
-  overflow: hidden;
+  overflow: visible;
+  transition: height 0.22s ease, top 0.22s ease;
+}
+.progress-rail.is-scrubbing {
+  top: -30px;
+  height: 30px;
 }
 .waveform-rail {
   position: absolute;
@@ -566,7 +578,7 @@ body.vis-mode .vis-lyric {
   height: 100%;
   display: block;
   pointer-events: none;
-  opacity: 0.78;
+  opacity: 0.9;
 }
 .progress-fill {
   position: relative;
@@ -574,7 +586,7 @@ body.vis-mode .vis-lyric {
   height: 100%;
   width: 0%;
   background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
-  opacity: 0.42;
+  opacity: 0.26;
   pointer-events: none;
 }
 .player-inner {
