@@ -98,6 +98,10 @@ window.NeobyteRibbon = (() => {
     dragging: false,
     lastX: 0,
     lastY: 0,
+    velYaw: 0,
+    velPitch: 0,
+    spinEnergy: 0,
+    pulseEnergy: 0,
     pulsePhase: 0,
     bass: 0,
     mid: 0,
@@ -752,7 +756,7 @@ window.NeobyteRibbon = (() => {
       ctx.imageSmoothingEnabled = true;
       const blurPx = Math.min(10, (4.5 + bassBloom * 3.5) * cfg.bloom);
       ctx.filter = `blur(${blurPx.toFixed(1)}px)`;
-      ctx.globalAlpha = Math.min(0.75, 0.42 * cfg.bloom + bassBloom * 0.18);
+      ctx.globalAlpha = Math.min(0.82, 0.42 * cfg.bloom + bassBloom * 0.18 + state.spinEnergy * 0.25 + state.pulseEnergy * 0.3);
       ctx.drawImage(bloomCanvas, 0, 0, stageW, stageH);
       ctx.filter = 'none';
       ctx.restore();
@@ -788,18 +792,29 @@ window.NeobyteRibbon = (() => {
     lastFrameAt = now;
     const timeSec = (now - startTime) * 0.001;
 
-    state.smoothBass += (state.bass - state.smoothBass) * 0.32;
+    state.smoothBass += (Math.min(1.2, state.bass + state.pulseEnergy * 0.65) - state.smoothBass) * 0.32;
     state.smoothMid += (state.mid - state.smoothMid) * 0.26;
-    state.smoothHigh += (state.high - state.smoothHigh) * 0.30;
+    state.smoothHigh += (Math.min(1.2, state.high + state.spinEnergy * 0.4) - state.smoothHigh) * 0.30;
+    state.spinEnergy *= 0.93;
+    state.pulseEnergy *= 0.91;
+    if (state.spinEnergy < 0.002) state.spinEnergy = 0;
+    if (state.pulseEnergy < 0.002) state.pulseEnergy = 0;
 
     if (state.config.react.pulse) {
       const speed = 0.18 + state.smoothBass * state.config.reactivity * 0.45;
       state.pulsePhase = (state.pulsePhase + dt * speed) % 1.0;
     }
 
-    if (!state.dragging && state.config.autoReturn) {
-      state.yaw += (HERO_YAW - state.yaw) * 0.045;
-      state.pitch += (HERO_PITCH - state.pitch) * 0.045;
+    if (!state.dragging) {
+      if (Math.abs(state.velYaw) > 0.0005 || Math.abs(state.velPitch) > 0.0005) {
+        state.yaw += state.velYaw;
+        state.pitch = Math.max(-1.15, Math.min(1.15, state.pitch + state.velPitch));
+        state.velYaw *= 0.92;
+        state.velPitch *= 0.92;
+      } else if (state.config.autoReturn) {
+        state.yaw += (HERO_YAW - state.yaw) * 0.045;
+        state.pitch += (HERO_PITCH - state.pitch) * 0.045;
+      }
     }
 
     render(timeSec, true);
@@ -827,7 +842,16 @@ window.NeobyteRibbon = (() => {
 
     canvas.addEventListener('pointerdown', e => {
       if (e.button !== 0 && e.pointerType === 'mouse') return;
+      // Smaller central hit region on touch outside VIS mode so edge swipes keep scrolling
+      if (e.pointerType === 'touch' && !document.body.classList.contains('vis-mode')) {
+        const rect = canvas.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / Math.max(1, rect.width);
+        const ny = (e.clientY - rect.top) / Math.max(1, rect.height);
+        if (Math.abs(nx - 0.5) > 0.28 || Math.abs(ny - 0.5) > 0.30) return;
+      }
       state.dragging = true;
+      state.velYaw = 0;
+      state.velPitch = 0;
       state.lastX = e.clientX;
       state.lastY = e.clientY;
       try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
@@ -839,8 +863,13 @@ window.NeobyteRibbon = (() => {
       const dy = e.clientY - state.lastY;
       state.lastX = e.clientX;
       state.lastY = e.clientY;
-      state.yaw += dx * 0.009;
-      state.pitch = Math.max(-1.15, Math.min(1.15, state.pitch + dy * 0.009));
+      const vy = dx * 0.009;
+      const vp = dy * 0.009;
+      state.yaw += vy;
+      state.pitch = Math.max(-1.15, Math.min(1.15, state.pitch + vp));
+      state.velYaw = vy * 0.85;
+      state.velPitch = vp * 0.85;
+      state.spinEnergy = Math.min(1.0, state.spinEnergy + Math.hypot(vy, vp) * 3.5);
       if (!state.enabled && state.staticFrame) render(0, false);
     });
     const endDrag = () => { state.dragging = false; };
@@ -893,6 +922,9 @@ window.NeobyteRibbon = (() => {
       state.bass = bass || 0;
       state.mid = mid || 0;
       state.high = high || 0;
+    },
+    pulse(strength = 0.75) {
+      state.pulseEnergy = Math.min(1.0, Math.max(state.pulseEnergy, strength));
     },
     setEnabled(val, opts = {}) {
       state.enabled = Boolean(val);

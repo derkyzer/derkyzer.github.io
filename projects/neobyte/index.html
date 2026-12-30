@@ -105,6 +105,11 @@
       <button id="drawer-tab-queue" type="button" class="drawer-tab" role="tab" aria-selected="false">Up Next</button>
     </div>
     <div id="liner-notes" class="liner-notes hidden"></div>
+    <div id="drawer-np-controls" class="drawer-np-controls">
+      <button id="drawer-prev" type="button" class="ctrl-btn" aria-label="Previous track">⏮</button>
+      <button id="drawer-play" type="button" class="ctrl-btn play-btn" aria-label="Play">▶</button>
+      <button id="drawer-next" type="button" class="ctrl-btn" aria-label="Next track">⏭</button>
+    </div>
     <div id="lyric-scroll" class="lyric-scroll">
       <p class="lyric-placeholder">Select a track to stream synced lyrics.</p>
     </div>
@@ -126,6 +131,8 @@
     >
       <canvas id="waveform-rail" class="waveform-rail" aria-hidden="true"></canvas>
       <div id="progress-fill" class="progress-fill"></div>
+      <div id="seek-cursor" class="seek-cursor" aria-hidden="true"></div>
+      <div id="seek-tooltip" class="seek-tooltip" aria-hidden="true">00:00</div>
     </div>
 
     <div class="player-inner">
@@ -163,6 +170,11 @@
       </div>
     </div>
   </footer>
+
+  <aside id="telemetry-hud" class="telemetry-hud hidden" aria-hidden="true" aria-label="Signal telemetry">
+    <div class="telemetry-title">SIGNAL TELEMETRY</div>
+    <div id="telemetry-body" class="telemetry-body"></div>
+  </aside>
 
   <audio id="audio-el" crossorigin="anonymous" preload="metadata"></audio>
 

@@ -181,9 +181,12 @@ body.reduce-motion .crt-overlay {
   align-items: center;
   justify-content: center;
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
+}
+body.vis-mode .ribbon-stage {
+  touch-action: none;
 }
 .ribbon-stage:active {
   cursor: grabbing;
@@ -199,6 +202,10 @@ body.reduce-motion .crt-overlay {
   width: 180px;
   height: 180px;
   flex-shrink: 0;
+  cursor: pointer;
+}
+.cover-wrap:active #album-cover {
+  transform: scale(0.98);
 }
 .cover-halo {
   position: absolute;
@@ -573,6 +580,7 @@ body.vis-mode .vis-lyric {
   border-radius: 8px;
   overflow: hidden;
   border: 1px solid var(--glass-border);
+  cursor: pointer;
 }
 .thumb-fallback {
   position: absolute;
@@ -722,9 +730,97 @@ body.vis-mode .ribbon-stage {
 }
 .lyrics-btn.active { border-color: var(--accent-primary); color: var(--accent-primary); }
 
+/* Seek-rail hover timestamp & phosphor playhead */
+.seek-cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent-secondary);
+  box-shadow: 0 0 8px var(--accent-secondary);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-1px);
+  transition: opacity 0.12s ease;
+}
+.seek-tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  transform: translateX(-50%);
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(8, 8, 14, 0.92);
+  border: 1px solid color-mix(in srgb, var(--accent-secondary) 45%, transparent);
+  color: var(--text-main);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.progress-rail.is-scrubbing .seek-cursor,
+.progress-rail.is-scrubbing .seek-tooltip {
+  opacity: 1;
+}
+
+/* Mobile Now Playing compact controls inside drawer */
+.drawer-np-controls {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+/* Hidden Signal Telemetry HUD (triple-click EPOCH tag) */
+.telemetry-hud {
+  position: fixed;
+  top: 64px;
+  right: 20px;
+  z-index: 35;
+  width: 248px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(8, 8, 14, 0.88);
+  backdrop-filter: blur(16px);
+  border: 1px solid color-mix(in srgb, var(--accent-secondary) 40%, transparent);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  line-height: 1.55;
+  color: var(--text-main);
+  pointer-events: auto;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+}
+.telemetry-title {
+  color: var(--accent-secondary);
+  letter-spacing: 0.12em;
+  font-size: 9.5px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 4px;
+}
+.telemetry-body {
+  color: var(--text-muted);
+  white-space: pre-line;
+}
+
 .hidden { display: none !important; }
 
+/* Wide desktop split view when lyric drawer is open */
+@media (min-width: 1280px) {
+  .stage {
+    transition: margin-right 0.3s ease;
+  }
+  body.drawer-open .stage {
+    margin-right: 420px;
+  }
+}
+
 @media (max-width: 720px) {
+  .drawer-np-controls { display: flex; }
   .album-hero { flex-direction: column; text-align: center; gap: 20px; }
   .ribbon-stage { flex: 0 0 auto; width: min(260px, 78vw); height: 170px; }
   .player-inner { grid-template-columns: 1fr auto; }
@@ -741,7 +837,7 @@ body.vis-mode .ribbon-stage {
     pointer-events: none;
   }
   .lyric-drawer {
-    top: 12vh;
+    top: 10vh;
     width: 100vw;
     border-left: none;
     border-top: 1px solid var(--glass-border);

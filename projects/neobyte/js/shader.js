@@ -207,6 +207,7 @@ window.NeobyteShader = (() => {
   const target = { mode: 0, speed: 1.0, intensity: 0.72, a: [1, 0.3, 0.55], b: [1, 0.72, 0.3], bg: [0.03, 0.02, 0.07] };
   const curr = { mode: 0, speed: 1.0, intensity: 0.72, a: [...target.a], b: [...target.b], bg: [...target.bg] };
   let audio = { bass: 0, mid: 0, high: 0 };
+  let pulseEnergy = 0;
 
   function hexToRgb(hex) {
     const n = parseInt(hex.replace('#', ''), 16);
@@ -223,11 +224,15 @@ window.NeobyteShader = (() => {
   }
 
   function draw(useAudio) {
+    const idleBreath = useAudio ? (0.045 + 0.035 * Math.sin(elapsed * 0.9)) : 0;
+    const bassOut = useAudio ? Math.min(1.35, audio.bass + pulseEnergy + idleBreath) : 0;
+    const midOut = useAudio ? Math.min(1.2, audio.mid + pulseEnergy * 0.45 + idleBreath * 0.6) : 0;
+    const highOut = useAudio ? Math.min(1.2, audio.high + pulseEnergy * 0.25) : 0;
     gl.uniform2f(uRes, canvas.width, canvas.height);
     gl.uniform1f(uTime, elapsed);
-    gl.uniform1f(uBass, useAudio ? audio.bass : 0);
-    gl.uniform1f(uMid, useAudio ? audio.mid : 0);
-    gl.uniform1f(uHigh, useAudio ? audio.high : 0);
+    gl.uniform1f(uBass, bassOut);
+    gl.uniform1f(uMid, midOut);
+    gl.uniform1f(uHigh, highOut);
     gl.uniform1f(uMode, curr.mode);
     gl.uniform1f(uSpeed, curr.speed);
     gl.uniform1f(uIntensity, curr.intensity);
@@ -252,6 +257,8 @@ window.NeobyteShader = (() => {
 
     elapsed += Math.min(0.1, (now - lastFrameAt) * 0.001);
     lastFrameAt = now;
+    pulseEnergy *= 0.92;
+    if (pulseEnergy < 0.002) pulseEnergy = 0;
 
     curr.mode = lerp(curr.mode, target.mode, 0.04);
     curr.speed = lerp(curr.speed, target.speed, 0.06);
@@ -307,6 +314,9 @@ window.NeobyteShader = (() => {
       if (!enabled && staticFrame) renderStatic();
     },
     setAudio(bass, mid, high) { audio = { bass, mid, high }; },
+    pulse(strength = 0.55) {
+      pulseEnergy = Math.min(1.0, Math.max(pulseEnergy, strength));
+    },
     setEnabled(val, opts = {}) {
       enabled = Boolean(val);
       staticFrame = Boolean(opts.staticFrame);

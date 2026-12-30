@@ -55,8 +55,15 @@
   }
 
   function setPlayBtn(playing) {
-    $('btn-play').textContent = playing ? '⏸' : '▶';
-    $('btn-play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+    const glyph = playing ? '⏸' : '▶';
+    const label = playing ? 'Pause' : 'Play';
+    $('btn-play').textContent = glyph;
+    $('btn-play').setAttribute('aria-label', label);
+    const drawerPlay = $('drawer-play');
+    if (drawerPlay) {
+      drawerPlay.textContent = glyph;
+      drawerPlay.setAttribute('aria-label', label);
+    }
   }
 
   function bindCoverImage(img, wrap) {
@@ -819,6 +826,26 @@
     seekToRatio((e.clientX - rect.left) / rect.width);
   });
 
+  // Seek-rail hover timestamp & phosphor playhead
+  const progressRail = $('progress-rail');
+  const seekCursor = $('seek-cursor');
+  const seekTooltip = $('seek-tooltip');
+  progressRail.addEventListener('pointermove', e => {
+    if (!seekCursor || !seekTooltip) return;
+    const rect = progressRail.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const px = ratio * rect.width;
+    const { span } = getSpan();
+    seekCursor.style.left = `${px}px`;
+    seekTooltip.style.left = `${Math.max(22, Math.min(rect.width - 22, px))}px`;
+    seekTooltip.textContent = span > 0 ? fmt(ratio * span) : '00:00';
+    progressRail.classList.add('is-scrubbing');
+  });
+  progressRail.addEventListener('pointerleave', () => {
+    progressRail.classList.remove('is-scrubbing');
+  });
+
   $('progress-rail').addEventListener('keydown', e => {
     const { span } = getSpan();
     if (span <= 0 || failedAudio.has(state.currentAudioPath)) return;
@@ -843,6 +870,7 @@
     const drawer = $('lyric-drawer');
     const open = force ?? !drawer.classList.contains('open');
     drawer.classList.toggle('open', open);
+    document.body.classList.toggle('drawer-open', open);
     drawer.setAttribute('aria-hidden', String(!open));
     drawer.inert = !open;
     $('btn-lyrics').classList.toggle('active', open);
@@ -855,8 +883,82 @@
   };
   $('btn-lyrics').addEventListener('click', () => toggleDrawer(undefined, false));
   $('drawer-close').addEventListener('click', () => toggleDrawer(false, true));
+
+  // Drawer mobile Now Playing controls
+  if ($('drawer-prev')) $('drawer-prev').addEventListener('click', () => $('btn-prev').click());
+  if ($('drawer-play')) $('drawer-play').addEventListener('click', () => $('btn-play').click());
+  if ($('drawer-next')) $('drawer-next').addEventListener('click', () => $('btn-next').click());
+
+  // Clicking cover art or bottom thumbnail opens Now Playing / Lyrics sheet; double-clicking pulses visuals
+  const pulseVisuals = () => {
+    if (window.NeobyteShader && window.NeobyteShader.pulse) window.NeobyteShader.pulse(0.6);
+    if (window.NeobyteRibbon && window.NeobyteRibbon.pulse) window.NeobyteRibbon.pulse(0.8);
+    triggerStaticBurst();
+  };
+  $('cover-wrap').addEventListener('click', () => toggleDrawer(undefined, false));
+  $('cover-wrap').addEventListener('dblclick', e => {
+    e.stopPropagation();
+    pulseVisuals();
+  });
+  $('thumb-wrap').addEventListener('click', () => toggleDrawer(undefined, false));
+
+  // Hidden Signal Telemetry HUD (triple-click the EPOCH tag)
+  let epochClicks = 0;
+  let epochTimer = null;
+  let telemetryTimer = null;
+  const telemetryHud = $('telemetry-hud');
+  const telemetryBody = $('telemetry-body');
+  const renderTelemetry = () => {
+    if (!telemetryHud || !telemetryBody || telemetryHud.classList.contains('hidden') || !state.data) return;
+    const album = state.data.albums[state.albumIdx];
+    const track = state.trackIdx >= 0 ? state.trackList[state.trackIdx] : null;
+    const theme = (track && track.theme) ? Object.assign({}, album.theme, track.theme) : album.theme;
+    const shaderId = (track && track.shaderMode) || album.shaderMode || 'default';
+    const peaksCount = track && Array.isArray(track.peaks) ? track.peaks.length : 0;
+    const lines = [
+      `BUILD  : ${album.id.toUpperCase()} / ${album.year || '----'}`,
+      `SHADER : ${shaderId}`,
+      `PALETTE: ${theme.primary} → ${theme.secondary}`,
+      `TRACK  : ${track ? String(state.trackIdx + 1).padStart(2, '0') + ' / ' + state.trackList.length : 'STANDBY'}`,
+      `PEAKS  : ${peaksCount > 0 ? peaksCount + ' bins' : 'none'}`,
+      `FX     : ${isFxActive() ? 'ACTIVE' : 'BYPASSED'}`,
+      `AUDIO  : ${audio.paused ? 'PAUSED' : 'STREAMING'}`
+    ];
+    telemetryBody.textContent = lines.join('\n');
+  };
+  const toggleTelemetry = force => {
+    if (!telemetryHud) return;
+    const show = force ?? telemetryHud.classList.contains('hidden');
+    telemetryHud.classList.toggle('hidden', !show);
+    telemetryHud.setAttribute('aria-hidden', String(!show));
+    if (telemetryTimer) {
+      clearInterval(telemetryTimer);
+      telemetryTimer = null;
+    }
+    if (show) {
+      renderTelemetry();
+      telemetryTimer = setInterval(renderTelemetry, 350);
+    }
+  };
+  $('album-epoch').style.cursor = 'default';
+  $('album-epoch').addEventListener('click', () => {
+    epochClicks++;
+    if (epochTimer) clearTimeout(epochTimer);
+    if (epochClicks >= 3) {
+      epochClicks = 0;
+      toggleTelemetry();
+      return;
+    }
+    epochTimer = setTimeout(() => { epochClicks = 0; }, 550);
+  });
+
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+      if (telemetryHud && !telemetryHud.classList.contains('hidden')) {
+        e.preventDefault();
+        toggleTelemetry(false);
+        return;
+      }
       if ($('lyric-drawer').classList.contains('open')) {
         e.preventDefault();
         toggleDrawer(false, true);
