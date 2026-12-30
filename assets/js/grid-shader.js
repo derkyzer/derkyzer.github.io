@@ -19,6 +19,12 @@
   let uGridColorLoc, uGlowColorLoc, uIsDarkLoc, uCellSizeLoc;
   let uBoxRectLoc, uBoxHoverLoc, uDprLoc;
   let uCmykCLoc, uCmykMLoc, uCmykYLoc, uHotspotColLoc, uHotspotWeightLoc;
+  let uPulsePosLoc, uPulseAgeLoc, uSweepProgressLoc;
+
+  // Pulse shockwave & calibration sweep state
+  let pulsePos = { x: -2000, y: -2000 };
+  let pulseAge = 99;
+  let sweepProgress = -1;
 
   // State
   let lastFrameTime = performance.now();
@@ -154,6 +160,9 @@
     uniform vec3 u_cmyk_y;
     uniform vec3 u_hotspot_col;
     uniform float u_hotspot_weight;
+    uniform vec2 u_pulse_pos;
+    uniform float u_pulse_age;
+    uniform float u_sweep_progress;
 
     float sdBox(vec2 p, vec2 b) {
       vec2 d = abs(p) - b;
@@ -238,6 +247,30 @@
       // Composite grid and box glow
       vec3 finalCol = gridColor;
       float finalAlpha = gridAlpha;
+
+      // Double-click shockwave ring pulse
+      if (u_pulse_age >= 0.0 && u_pulse_age < 1.35) {
+        float pulseR = u_pulse_age * 520.0;
+        float dPulse = abs(length(p - u_pulse_pos) - pulseR);
+        float ring = exp(-dPulse * 0.075) * (1.0 - u_pulse_age / 1.35);
+        float ringAlpha = ring * ((u_is_dark > 0.5) ? 0.52 : 0.42) * (0.35 + gridLine * 0.65);
+        float ringMix = ringAlpha / max(0.0001, finalAlpha + ringAlpha);
+        finalCol = mix(finalCol, u_cmyk_c, ringMix);
+        finalAlpha = min(1.0, finalAlpha + ringAlpha);
+      }
+
+      // Calibration diagonal sweep (triggered via Command Palette "sweep" / "cal")
+      if (u_sweep_progress >= 0.0 && u_sweep_progress <= 1.0) {
+        vec2 uv = p / max(u_resolution, vec2(1.0));
+        float diag = (uv.x + uv.y) * 0.5;
+        float dSweep = abs(diag - u_sweep_progress);
+        float band = exp(-dSweep * 24.0);
+        vec3 sweepCol = cmykPalette(diag + u_sweep_progress);
+        float sweepAlpha = band * ((u_is_dark > 0.5) ? 0.46 : 0.34) * (0.3 + gridLine * 0.7);
+        float sweepMix = sweepAlpha / max(0.0001, finalAlpha + sweepAlpha);
+        finalCol = mix(finalCol, sweepCol, sweepMix);
+        finalAlpha = min(1.0, finalAlpha + sweepAlpha);
+      }
 
       if (boxGlowAlpha > 0.001) {
         float combined = max(0.0001, finalAlpha + boxGlowAlpha);
@@ -332,6 +365,9 @@
     uCmykYLoc = gl.getUniformLocation(program, 'u_cmyk_y');
     uHotspotColLoc = gl.getUniformLocation(program, 'u_hotspot_col');
     uHotspotWeightLoc = gl.getUniformLocation(program, 'u_hotspot_weight');
+    uPulsePosLoc = gl.getUniformLocation(program, 'u_pulse_pos');
+    uPulseAgeLoc = gl.getUniformLocation(program, 'u_pulse_age');
+    uSweepProgressLoc = gl.getUniformLocation(program, 'u_sweep_progress');
 
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -685,6 +721,24 @@
     scheduleRender();
   }
 
+  function triggerPulseAt(clientX, clientY) {
+    if (staticFallbackActive || isLowPower() || isReducedMotion() || !canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    pulsePos.x = clientX - rect.left;
+    pulsePos.y = clientY - rect.top;
+    pulseAge = 0;
+    scheduleRender();
+  }
+
+  window.addEventListener('dblclick', (e) => {
+    if (e.target && typeof e.target.closest === 'function') {
+      if (e.target.closest('a, button, input, textarea, select, canvas, svg, .tech-panel, .featured-card, .title-bar, .content-tray, .kp-dialog')) {
+        return;
+      }
+    }
+    triggerPulseAt(e.clientX, e.clientY);
+  }, { passive: true });
+
   window.addEventListener('resize', handleViewportResize, { passive: true });
   if (window.visualViewport && typeof window.visualViewport.addEventListener === 'function') {
     window.visualViewport.addEventListener('resize', handleViewportResize, { passive: true });
@@ -794,6 +848,14 @@
 
       if (!reduced) {
         animTime += dt;
+        if (pulseAge >= 0 && pulseAge < 1.35) {
+          pulseAge += dt;
+          if (pulseAge >= 1.35) pulseAge = 99;
+        }
+        if (sweepProgress >= 0 && sweepProgress <= 1.0) {
+          sweepProgress += dt * 0.78;
+          if (sweepProgress > 1.0) sweepProgress = -1;
+        }
       }
 
       if (reduced) {
@@ -863,6 +925,9 @@
       gl.uniform4f(uBoxRectLoc, currentBox.x, currentBox.y, currentBox.width, currentBox.height);
       gl.uniform1f(uBoxHoverLoc, hoverProgress);
       gl.uniform1f(uDprLoc, currentDpr);
+      gl.uniform2f(uPulsePosLoc, pulsePos.x, pulsePos.y);
+      gl.uniform1f(uPulseAgeLoc, (reduced || disableWaves) ? 99.0 : pulseAge);
+      gl.uniform1f(uSweepProgressLoc, reduced ? -1.0 : sweepProgress);
 
       gl.drawArrays(gl.TRIANGLES, 0, 6);
 
@@ -884,7 +949,9 @@
           mouseMoving ||
           (isHovered && boxMoving) ||
           isScrolling ||
-          isTransitioning;
+          isTransitioning ||
+          (pulseAge >= 0 && pulseAge < 1.35) ||
+          (sweepProgress >= 0 && sweepProgress <= 1.0);
 
         if (needsNextFrame) {
           isActiveLoop = true;
@@ -947,7 +1014,13 @@
       }
     },
     updateBox: updateHoveredBox,
-    redraw: scheduleRender
+    redraw: scheduleRender,
+    triggerPulse: triggerPulseAt,
+    triggerSweep: function () {
+      if (staticFallbackActive || isLowPower() || isReducedMotion()) return;
+      sweepProgress = 0;
+      scheduleRender();
+    }
   };
 
   window.GridShader.init();

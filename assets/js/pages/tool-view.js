@@ -179,13 +179,37 @@ document.addEventListener('DOMContentLoaded', () => {
     reloadBtn.addEventListener('click', reloadApplet);
   }
 
-  // 4. Zoom Controls
+  // 4. Zoom Controls (persisted per tool in localStorage)
+  const ZOOM_STORE_KEY = 'kyzer_tool_zoom_v1';
   let zoomLevel = 1.0;
   const ZOOM_STEP = 0.15;
   const MIN_ZOOM = 0.4;
   const MAX_ZOOM = 2.5;
 
-  function setZoom(newZoom) {
+  function readZoomStore() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(ZOOM_STORE_KEY) || '{}');
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveZoomForTool(val) {
+    try {
+      const store = readZoomStore();
+      if (Math.abs(val - 1.0) < 0.01) {
+        delete store[toolParam];
+      } else {
+        store[toolParam] = val;
+      }
+      localStorage.setItem(ZOOM_STORE_KEY, JSON.stringify(store));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function setZoom(newZoom, persist = true) {
     if (!toolIframe) return;
     zoomLevel = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, parseFloat(newZoom.toFixed(2))));
     if (zoomResetBtn) {
@@ -194,11 +218,35 @@ document.addEventListener('DOMContentLoaded', () => {
     toolIframe.style.transform = `scale(${zoomLevel})`;
     toolIframe.style.width = `${100 / zoomLevel}%`;
     toolIframe.style.height = `${100 / zoomLevel}%`;
+    if (persist) saveZoomForTool(zoomLevel);
+  }
+
+  const savedZoom = readZoomStore()[toolParam];
+  if (typeof savedZoom === 'number' && Number.isFinite(savedZoom) && savedZoom >= MIN_ZOOM && savedZoom <= MAX_ZOOM) {
+    setZoom(savedZoom, false);
   }
 
   if (zoomInBtn) zoomInBtn.addEventListener('click', () => setZoom(zoomLevel + ZOOM_STEP));
   if (zoomOutBtn) zoomOutBtn.addEventListener('click', () => setZoom(zoomLevel - ZOOM_STEP));
   if (zoomResetBtn) zoomResetBtn.addEventListener('click', () => setZoom(1.0));
+
+  // Shortcut cheat-sheet popover toggle
+  const shortcutsBtn = document.getElementById('shortcutsBtn');
+  const shortcutsPopover = document.getElementById('shortcutsPopover');
+  if (shortcutsBtn && shortcutsPopover) {
+    shortcutsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = shortcutsPopover.hidden;
+      shortcutsPopover.hidden = !willOpen;
+      shortcutsBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+    document.addEventListener('click', (e) => {
+      if (!shortcutsPopover.hidden && !shortcutsPopover.contains(e.target) && e.target !== shortcutsBtn) {
+        shortcutsPopover.hidden = true;
+        shortcutsBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
 
   // 5. Mute Controls
   let isMuted = false;

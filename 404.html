@@ -67,11 +67,65 @@ try{var t=localStorage.getItem('kyzer_theme');if(t==='light')document.documentEl
     flex-shrink: 0;
     white-space: nowrap;
   }
+  .lissajous-drawer {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 16px;
+    margin: -14px 0 24px 0;
+    background: var(--panel-bg-alt);
+    border: 1px solid var(--panel-border);
+    border-top: none;
+    border-radius: 0;
+  }
+  .lissajous-drawer[hidden] {
+    display: none;
+  }
+  .lissajous-canvas {
+    width: 136px;
+    height: 136px;
+    flex-shrink: 0;
+    display: block;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+  }
+  .lissajous-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+  }
+  .lissajous-id {
+    color: var(--cyan-text, var(--cyan));
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .lissajous-desc {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0;
+    line-height: 1.5;
+    color: var(--text-muted);
+    margin: 0;
+  }
   @media (max-width: 480px) {
     .no-carrier-strip {
       gap: 8px;
       padding: 8px 10px;
       font-size: 10px;
+    }
+    .lissajous-drawer {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .lissajous-canvas {
+      width: 112px;
+      height: 112px;
     }
   }
 </style>
@@ -219,10 +273,19 @@ try{var t=localStorage.getItem('kyzer_theme');if(t==='light')document.documentEl
         <span id="missingPath" style="color: var(--heading-color); border-bottom: 1px solid var(--yellow);">/</span>
       </div>
 
-      <button type="button" class="no-carrier-strip" id="noCarrierToggle" aria-label="Toggle signal trace">
+      <button type="button" class="no-carrier-strip" id="noCarrierToggle" aria-expanded="false" aria-controls="lissajousDrawer" aria-label="Lock signal to generate a unique Lissajous fingerprint for this URL">
         <canvas class="no-carrier-canvas" id="noCarrierCanvas" width="480" height="28" aria-hidden="true"></canvas>
         <span class="no-carrier-status" id="noCarrierStatus">no carrier</span>
       </button>
+
+      <div class="lissajous-drawer" id="lissajousDrawer" hidden>
+        <canvas class="lissajous-canvas" id="lissajousCanvas" width="136" height="136" aria-label="Unique Lissajous curve generated from this broken URL"></canvas>
+        <div class="lissajous-meta">
+          <span class="lissajous-id" id="lissajousId">SIG #0000 · 3:5</span>
+          <span id="lissajousPhaseLabel">Δφ 0.00 rad</span>
+          <p class="lissajous-desc">Deterministic X-Y Lissajous fingerprint hashed from this missing path. Try any other broken URL for a different knot.</p>
+        </div>
+      </div>
 
       <div style="display: flex; flex-wrap: wrap; gap: 12px;">
         <a href="/" class="btn btn-primary">Home <span class="arrow" aria-hidden="true">→</span></a>
@@ -324,13 +387,44 @@ try{var t=localStorage.getItem('kyzer_theme');if(t==='light')document.documentEl
     var toggle = document.getElementById('noCarrierToggle');
     var canvas = document.getElementById('noCarrierCanvas');
     var statusEl = document.getElementById('noCarrierStatus');
+    var lissDrawer = document.getElementById('lissajousDrawer');
+    var lissCanvas = document.getElementById('lissajousCanvas');
+    var lissIdEl = document.getElementById('lissajousId');
+    var lissPhaseEl = document.getElementById('lissajousPhaseLabel');
     if (!toggle || !canvas || !canvas.getContext) return;
 
+    // Deterministic FNV-1a hash of the missing route -> unique Lissajous parameters
+    function hashPath(str) {
+      var h = 0x811c9dc5;
+      for (var i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 0x01000193) >>> 0;
+      }
+      return h >>> 0;
+    }
+
+    var RATIOS = [
+      [1, 2], [1, 3], [2, 3], [2, 5], [3, 4],
+      [3, 5], [3, 7], [4, 5], [4, 7], [5, 6], [5, 7]
+    ];
+    var routePath = window.location.pathname || '/';
+    var routeHash = hashPath(routePath);
+    var pair = RATIOS[routeHash % RATIOS.length];
+    var freqA = pair[0];
+    var freqB = pair[1];
+    var baseDelta = (((routeHash >>> 8) & 0xff) / 255) * Math.PI * 1.5 + 0.25;
+    var shortHex = (routeHash & 0xffff).toString(16).toUpperCase().padStart(4, '0');
+
+    if (lissIdEl) {
+      lissIdEl.textContent = 'SIG #' + shortHex + ' · ' + freqA + ':' + freqB;
+    }
+    if (lissPhaseEl) {
+      lissPhaseEl.textContent = 'Δφ ' + baseDelta.toFixed(2) + ' rad';
+    }
+
     var ctx = canvas.getContext('2d');
-    var labels = ['no carrier', 'open circuit', 'wrong trace'];
-    var labelIdx = 0;
-    var lockUntil = 0;
-    var lockTimer = null;
+    var lissCtx = lissCanvas && lissCanvas.getContext ? lissCanvas.getContext('2d') : null;
+    var isLocked = false;
     var rafId = null;
     var phase = 0;
     var reducedQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -348,26 +442,28 @@ try{var t=localStorage.getItem('kyzer_theme');if(t==='light')document.documentEl
       var styles = getComputedStyle(document.documentElement);
       return {
         cyan: styles.getPropertyValue('--cyan').trim() || '#00e5ff',
+        magenta: styles.getPropertyValue('--magenta').trim() || '#ff00ff',
+        yellow: styles.getPropertyValue('--yellow').trim() || '#ffff00',
         dim: styles.getPropertyValue('--text-dim').trim() || '#7c8594',
         border: styles.getPropertyValue('--panel-border').trim() || 'rgba(128,128,128,0.25)'
       };
     }
 
-    function resizeCanvas() {
+    function resizeCanvas(targetCanvas, targetCtx) {
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      var rect = canvas.getBoundingClientRect();
-      var w = Math.max(80, Math.round(rect.width));
+      var rect = targetCanvas.getBoundingClientRect();
+      var w = Math.max(40, Math.round(rect.width));
       var h = Math.max(20, Math.round(rect.height));
-      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(h * dpr);
+      if (targetCanvas.width !== Math.round(w * dpr) || targetCanvas.height !== Math.round(h * dpr)) {
+        targetCanvas.width = Math.round(w * dpr);
+        targetCanvas.height = Math.round(h * dpr);
       }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      targetCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       return { w: w, h: h };
     }
 
-    function drawFrame(locked, staticFrame) {
-      var size = resizeCanvas();
+    function drawStrip(locked, staticFrame) {
+      var size = resizeCanvas(canvas, ctx);
       var w = size.w;
       var h = size.h;
       var mid = h / 2;
@@ -391,7 +487,7 @@ try{var t=localStorage.getItem('kyzer_theme');if(t==='light')document.documentEl
       for (var x = 0; x <= w; x += step) {
         var y;
         if (locked) {
-          y = mid + Math.sin(x * 0.085 - phase * 2.2) * (h * 0.34);
+          y = mid + Math.sin(x * 0.045 * freqA + phase * 1.4) * Math.cos(x * 0.025 * freqB) * (h * 0.36);
         } else if (staticFrame) {
           y = mid + Math.sin(x * 0.37) * 1.4 + Math.cos(x * 0.91) * 1.2;
         } else {
@@ -405,6 +501,65 @@ try{var t=localStorage.getItem('kyzer_theme');if(t==='light')document.documentEl
       ctx.globalAlpha = 1;
     }
 
+    function drawLissajous(staticFrame) {
+      if (!isLocked || !lissCtx || !lissCanvas) return;
+      var size = resizeCanvas(lissCanvas, lissCtx);
+      var w = size.w;
+      var h = size.h;
+      var cx = w / 2;
+      var cy = h / 2;
+      var r = Math.min(w, h) * 0.38;
+      var colors = readColors();
+      var delta = baseDelta + (staticFrame ? 0 : phase * 0.25);
+
+      lissCtx.clearRect(0, 0, w, h);
+
+      // Graticule crosshair + subtle box
+      lissCtx.strokeStyle = colors.border;
+      lissCtx.lineWidth = 1;
+      lissCtx.beginPath();
+      lissCtx.moveTo(0, cy);
+      lissCtx.lineTo(w, cy);
+      lissCtx.moveTo(cx, 0);
+      lissCtx.lineTo(cx, h);
+      lissCtx.stroke();
+
+      var samples = 260;
+      lissCtx.beginPath();
+      for (var i = 0; i <= samples; i++) {
+        var t = (i / samples) * Math.PI * 2;
+        var px = cx + Math.sin(freqA * t + delta) * r;
+        var py = cy - Math.sin(freqB * t) * r;
+        if (i === 0) lissCtx.moveTo(px, py);
+        else lissCtx.lineTo(px, py);
+      }
+      lissCtx.strokeStyle = colors.magenta;
+      lissCtx.globalAlpha = 0.24;
+      lissCtx.lineWidth = 4;
+      lissCtx.stroke();
+
+      lissCtx.strokeStyle = colors.cyan;
+      lissCtx.globalAlpha = 0.95;
+      lissCtx.lineWidth = 1.5;
+      lissCtx.stroke();
+
+      // Traveling phosphor beam dot
+      var bt = staticFrame ? 0.6 : (phase * 0.9) % (Math.PI * 2);
+      var bx = cx + Math.sin(freqA * bt + delta) * r;
+      var by = cy - Math.sin(freqB * bt) * r;
+      lissCtx.beginPath();
+      lissCtx.arc(bx, by, 4.5, 0, Math.PI * 2);
+      lissCtx.fillStyle = colors.yellow;
+      lissCtx.globalAlpha = 0.28;
+      lissCtx.fill();
+
+      lissCtx.beginPath();
+      lissCtx.arc(bx, by, 2.2, 0, Math.PI * 2);
+      lissCtx.fillStyle = colors.yellow;
+      lissCtx.globalAlpha = 1;
+      lissCtx.fill();
+    }
+
     function stopLoop() {
       if (rafId !== null) {
         cancelAnimationFrame(rafId);
@@ -413,47 +568,56 @@ try{var t=localStorage.getItem('kyzer_theme');if(t==='light')document.documentEl
     }
 
     function tick() {
-      var now = Date.now();
-      var locked = now < lockUntil;
-      if (!locked && toggle.classList.contains('is-locked')) {
-        toggle.classList.remove('is-locked');
-      }
       if (isStaticMode()) {
         stopLoop();
-        drawFrame(locked, true);
+        drawStrip(isLocked, true);
+        drawLissajous(true);
         return;
       }
-      phase += 0.08;
-      drawFrame(locked, false);
+      phase += 0.05;
+      drawStrip(isLocked, false);
+      drawLissajous(false);
       rafId = requestAnimationFrame(tick);
     }
 
     function syncLoop() {
-      var locked = Date.now() < lockUntil;
       if (isStaticMode()) {
         stopLoop();
-        drawFrame(locked, true);
+        drawStrip(isLocked, true);
+        drawLissajous(true);
       } else if (rafId === null) {
         rafId = requestAnimationFrame(tick);
       }
     }
 
     toggle.addEventListener('click', function () {
-      labelIdx = (labelIdx + 1) % labels.length;
-      if (statusEl) statusEl.textContent = labels[labelIdx];
-      lockUntil = Date.now() + 1800;
-      toggle.classList.add('is-locked');
-      if (lockTimer) clearTimeout(lockTimer);
-      lockTimer = setTimeout(function () {
-        toggle.classList.remove('is-locked');
-        if (isStaticMode()) drawFrame(false, true);
-      }, 1820);
-      syncLoop();
+      isLocked = !isLocked;
+      toggle.classList.toggle('is-locked', isLocked);
+      toggle.setAttribute('aria-expanded', isLocked ? 'true' : 'false');
+      if (lissDrawer) lissDrawer.hidden = !isLocked;
+      if (statusEl) {
+        statusEl.textContent = isLocked ? 'sig #' + shortHex : 'no carrier';
+      }
+      if (isStaticMode()) {
+        drawStrip(isLocked, true);
+        drawLissajous(true);
+      } else {
+        syncLoop();
+      }
     });
 
     document.addEventListener('visibilitychange', syncLoop);
+    window.addEventListener('themechange', function () {
+      if (isStaticMode()) {
+        drawStrip(isLocked, true);
+        drawLissajous(true);
+      }
+    });
     window.addEventListener('resize', function () {
-      if (isStaticMode()) drawFrame(Date.now() < lockUntil, true);
+      if (isStaticMode()) {
+        drawStrip(isLocked, true);
+        drawLissajous(true);
+      }
     });
     if (window.MutationObserver) {
       new MutationObserver(syncLoop).observe(document.body, {

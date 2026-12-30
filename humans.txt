@@ -1,0 +1,14 @@
+/* HUMAN */
+Name: Kyzer Weber
+Site: https://derkyzer.com
+Location: Huntsville, AL · Southeast US
+
+/* SITE */
+Built with: Hand-written HTML, CSS, vanilla JavaScript, WebGL
+Fonts: Inter, JetBrains Mono, Lexend
+Hosting: GitHub Pages
+Frameworks: None
+Last updated: 2026-12-29
+
+/* NOTE */
+If you are reading this, try Ctrl+K on the site.

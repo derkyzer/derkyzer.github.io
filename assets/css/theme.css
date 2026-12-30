@@ -462,3 +462,173 @@ body.font-reader-friendly span:not(.morph-char):not(.swatch-rect):not([class*="g
   font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
   line-height: 1.68 !important;
 }
+
+/* Custom Selection & Razor-Sharp 0px Scrollbars */
+::selection {
+  background: var(--cyan);
+  color: var(--on-cyan);
+}
+html[data-theme="light"] ::selection,
+body:not(.dark-mode) ::selection {
+  background: var(--yellow);
+  color: #050505;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--panel-border-bright) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--panel-border-bright);
+  border-radius: 0;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--cyan);
+}
+
+/* CMY Print-Press Misregistration Burst */
+body.cmy-misregister .hero-logo .glyph-k,
+body.cmy-misregister .subpage-brand-kyzer .morph-char.char-k,
+body.cmy-misregister .brand-cmy-static .rect-cyan {
+  transform: translate(-3.5px, -1.5px);
+}
+body.cmy-misregister .hero-logo .glyph-y,
+body.cmy-misregister .subpage-brand-kyzer .morph-char.char-y,
+body.cmy-misregister .brand-cmy-static .rect-magenta {
+  transform: translate(3px, 1.5px);
+}
+body.cmy-misregister .hero-logo .glyph-z,
+body.cmy-misregister .subpage-brand-kyzer .morph-char.char-z,
+body.cmy-misregister .brand-cmy-static .rect-yellow {
+  transform: translate(-1px, 3px);
+}
+.brand-cmy-static .swatch-rect,
+.hero-logo .glyph-k,
+.hero-logo .glyph-y,
+.hero-logo .glyph-z {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.brand-cmy-static {
+  cursor: pointer;
+}
+
+/* CMY Channel Flash (Command Palette secret "cmy") */
+@keyframes cmyAccentPulse {
+  0%   { filter: none; }
+  25%  { filter: drop-shadow(-2px 0 var(--cyan)) drop-shadow(2px 0 var(--magenta)); }
+  55%  { filter: drop-shadow(2px 0 var(--yellow)) drop-shadow(-2px 0 var(--cyan)); }
+  100% { filter: none; }
+}
+body.cmy-flash .title-bar,
+body.cmy-flash main {
+  animation: cmyAccentPulse 0.7s ease-out 1;
+}
+
+/* Alt-Key Inspection Loupe (hairline viewport crosshair + coordinates) */
+.loupe-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2500;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.loupe-overlay.is-active {
+  opacity: 1;
+}
+.loupe-line-x,
+.loupe-line-y {
+  position: fixed;
+  background: rgba(var(--cyan-rgb), 0.38);
+  pointer-events: none;
+}
+.loupe-line-x {
+  left: 0;
+  right: 0;
+  height: 1px;
+  top: 0;
+}
+.loupe-line-y {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  left: 0;
+}
+.loupe-readout {
+  position: fixed;
+  bottom: 12px;
+  left: 12px;
+  padding: 4px 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--heading-color);
+  background: var(--panel-bg);
+  border: 1px solid var(--cyan);
+  border-radius: 0;
+}
+
+/* Clean Engineering-Sheet Print Styles */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  html, body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .grid-canvas,
+  .title-bar,
+  .content-tray,
+  .tray-a11y-panel,
+  .hero-cue-stack,
+  .scroll-cue,
+  .scope-drawer,
+  .cmyk-shape,
+  .back-to-top,
+  .tooltip,
+  .loupe-overlay,
+  .kp-backdrop {
+    display: none !important;
+  }
+  #pageWrapper,
+  main,
+  body.subpage main,
+  main.subpage-content {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+    min-height: 0 !important;
+  }
+  .tech-panel,
+  .panel-inset,
+  .featured-card,
+  .triple-footer {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #444444 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  * {
+    color: #000000 !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
+  main a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9pt;
+    color: #333333 !important;
+  }
+}

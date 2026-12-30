@@ -706,4 +706,119 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   initAmbientShapes();
+
+  // Subtle Easter Eggs & Quiet Bench Details
+  // 1. DevTools console greeting (once per page load)
+  try {
+    console.log(
+      '%c %c %c %c Hand-built · no framework · try Ctrl+K',
+      'background:#00FFFF;padding:0 5px;margin-right:2px;',
+      'background:#FF00FF;padding:0 5px;margin-right:2px;',
+      'background:#FFFF00;padding:0 5px;margin-right:6px;',
+      'color:#aaa;font-family:"JetBrains Mono",monospace;font-size:11px;'
+    );
+  } catch (e) {
+    // Ignore console errors
+  }
+
+  // 2. CMY print-press misregistration click on static header swatches
+  const cmySwatches = document.querySelectorAll('.brand-cmy-static');
+  let misregTimer = null;
+  function triggerCmyMisregister(durationMs = 520) {
+    if (isReducedMotion()) return;
+    body.classList.add('cmy-misregister');
+    clearTimeout(misregTimer);
+    misregTimer = setTimeout(() => {
+      body.classList.remove('cmy-misregister');
+    }, durationMs);
+  }
+  window.KYZER_TRIGGER_CMY_MISREG = triggerCmyMisregister;
+  cmySwatches.forEach((el) => {
+    el.setAttribute('title', 'CMY');
+    el.addEventListener('click', () => triggerCmyMisregister(520));
+  });
+
+  // 3. Live Central Time clock tooltip on footer ZONE row
+  const footerMetaRows = document.querySelectorAll('.footer-meta p');
+  footerMetaRows.forEach((row) => {
+    const labelEl = row.querySelector('strong');
+    const valEl = row.querySelector('span');
+    if (!labelEl || !valEl || labelEl.textContent.trim().toUpperCase() !== 'ZONE') return;
+    const updateZoneTooltip = () => {
+      try {
+        const nowStr = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'America/Chicago',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).format(new Date());
+        valEl.setAttribute('title', `Local time: ${nowStr} CT`);
+      } catch (e) {
+        // Ignore unsupported Intl options
+      }
+    };
+    valEl.style.cursor = 'help';
+    updateZoneTooltip();
+    row.addEventListener('mouseenter', updateZoneTooltip);
+    row.addEventListener('focusin', updateZoneTooltip);
+  });
+
+  // 4. Alt-key inspection loupe (hairline crosshair + viewport X/Y readout)
+  let loupeEl = null;
+  let loupeLineX = null;
+  let loupeLineY = null;
+  let loupeReadout = null;
+  let loupeX = Math.round(window.innerWidth / 2);
+  let loupeY = Math.round(window.innerHeight / 2);
+  let loupeActive = false;
+
+  function ensureLoupe() {
+    if (loupeEl) return;
+    loupeEl = document.createElement('div');
+    loupeEl.className = 'loupe-overlay';
+    loupeEl.setAttribute('aria-hidden', 'true');
+    loupeLineX = document.createElement('div');
+    loupeLineX.className = 'loupe-line-x';
+    loupeLineY = document.createElement('div');
+    loupeLineY.className = 'loupe-line-y';
+    loupeReadout = document.createElement('div');
+    loupeReadout.className = 'loupe-readout';
+    loupeEl.appendChild(loupeLineX);
+    loupeEl.appendChild(loupeLineY);
+    loupeEl.appendChild(loupeReadout);
+    body.appendChild(loupeEl);
+  }
+
+  function updateLoupePos() {
+    if (!loupeActive || !loupeEl) return;
+    loupeLineX.style.top = `${loupeY}px`;
+    loupeLineY.style.left = `${loupeX}px`;
+    loupeReadout.textContent = `X ${String(loupeX).padStart(4, ' ')} · Y ${String(loupeY).padStart(4, ' ')} · ${window.innerWidth}×${window.innerHeight}`;
+  }
+
+  function hideLoupe() {
+    loupeActive = false;
+    if (loupeEl) loupeEl.classList.remove('is-active');
+  }
+
+  window.addEventListener('mousemove', (e) => {
+    loupeX = Math.round(e.clientX);
+    loupeY = Math.round(e.clientY);
+    if (loupeActive) updateLoupePos();
+  }, { passive: true });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Alt' || e.repeat || e.ctrlKey || e.metaKey) return;
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+    ensureLoupe();
+    loupeActive = true;
+    updateLoupePos();
+    loupeEl.classList.add('is-active');
+  });
+
+  window.addEventListener('keyup', (e) => {
+    if (e.key === 'Alt') hideLoupe();
+  });
+
+  window.addEventListener('blur', hideLoupe);
 });

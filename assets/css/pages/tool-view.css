@@ -308,3 +308,54 @@ body.reduce-motion .frame-loading-overlay {
     padding: 4px 6px;
   }
 }
+
+/* Keyboard Shortcuts Popover Chip */
+.tool-shortcuts-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.tool-shortcuts-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 12px;
+  min-width: 132px;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border-bright);
+  border-radius: 0;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.tool-shortcuts-popover[hidden] {
+  display: none;
+}
+
+.tool-shortcuts-popover kbd {
+  display: inline-block;
+  min-width: 24px;
+  margin-right: 6px;
+  padding: 1px 4px;
+  text-align: center;
+  font-family: inherit;
+  font-size: 10px;
+  color: var(--heading-color);
+  background: var(--panel-bg-alt);
+  border: 1px solid var(--panel-border-bright);
+  border-radius: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tool-shortcuts-wrap:hover .tool-shortcuts-popover[hidden],
+  .tool-shortcuts-wrap:focus-within .tool-shortcuts-popover[hidden] {
+    display: flex;
+  }
+}

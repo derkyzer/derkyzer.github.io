@@ -891,9 +891,49 @@
 
   function render() {
     if (!listEl || !inputEl) return;
+    const rawQuery = inputEl.value.trim().toLowerCase();
     const groups = getFilteredGroups(inputEl.value);
     const prevActiveId = flatRenderedItems[activeIndex] ? flatRenderedItems[activeIndex].id : null;
     flatRenderedItems = [];
+
+    // Unlisted secret commands (only shown when typed verbatim)
+    if (rawQuery === 'sweep' || rawQuery === 'cal') {
+      groups.unshift(['CALIBRATION', [{
+        id: 'secret-sweep',
+        group: 'CALIBRATION',
+        title: 'Run Calibration Sweep',
+        description: 'Diagonal CMY pulse across the grid',
+        badge: 'FX',
+        accent: 'cyan',
+        keywords: '',
+        run: () => {
+          closePalette();
+          if (window.GridShader && typeof window.GridShader.triggerSweep === 'function') {
+            window.GridShader.triggerSweep();
+          }
+        }
+      }]]);
+    } else if (rawQuery === 'cmy') {
+      groups.unshift(['CALIBRATION', [{
+        id: 'secret-cmy',
+        group: 'CALIBRATION',
+        title: 'Shift CMY Channels',
+        description: 'Brief print-plate registration flash',
+        badge: 'FX',
+        accent: 'magenta',
+        keywords: '',
+        run: () => {
+          closePalette();
+          document.body.classList.remove('cmy-flash');
+          void document.body.offsetWidth;
+          document.body.classList.add('cmy-flash');
+          if (typeof window.KYZER_TRIGGER_CMY_MISREG === 'function') {
+            window.KYZER_TRIGGER_CMY_MISREG(650);
+          }
+          setTimeout(() => document.body.classList.remove('cmy-flash'), 750);
+        }
+      }]]);
+    }
 
     if (groups.length === 0) {
       const empty = document.createElement('div');

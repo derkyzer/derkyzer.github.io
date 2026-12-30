@@ -1229,6 +1229,51 @@
   viewToggle.addEventListener('click', cycleViewMode);
   filterToggle.addEventListener('click', cycleFilterType);
 
+  // Live-audio tab indicator (prefix "▶ " + cyan dot on favicon)
+  const baseTitle = document.title;
+  const faviconEl = document.querySelector('link[rel="icon"]');
+  const baseFaviconHref = faviconEl ? faviconEl.getAttribute('href') : null;
+  const LIVE_FAVICON_URI = 'data:image/svg+xml,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' +
+    '<rect width="32" height="32" fill="#121212"/>' +
+    '<rect x="4" y="10" width="6" height="12" fill="#00FFFF"/>' +
+    '<rect x="13" y="10" width="6" height="12" fill="#FF00FF"/>' +
+    '<rect x="22" y="10" width="6" height="12" fill="#FFFF00"/>' +
+    '<circle cx="26" cy="6" r="4.5" fill="#00FFFF" stroke="#121212" stroke-width="1.5"/>' +
+    '</svg>'
+  );
+
+  function setLiveTabIndicator(active) {
+    document.title = active ? `▶ ${baseTitle}` : baseTitle;
+    if (faviconEl && baseFaviconHref) {
+      faviconEl.setAttribute('href', active ? LIVE_FAVICON_URI : baseFaviconHref);
+    }
+  }
+
+  // Note pill click cycles musical / harmonic pitch presets (great for X-Y phase)
+  const NOTE_PRESETS = [
+    { freq: 110, label: 'A2' },
+    { freq: 146.83, label: 'D3' },
+    { freq: 165, label: 'E3 (3:2)' },
+    { freq: 220, label: 'A3' },
+    { freq: 293.66, label: 'D4 (4:3)' },
+    { freq: 330, label: 'E4 (3:2)' },
+    { freq: 440, label: 'A4 (2:1)' }
+  ];
+  let notePresetIdx = 3; // A3
+  if (notePill) {
+    notePill.style.cursor = 'pointer';
+    notePill.setAttribute('title', 'Click to step through pitch / harmonic presets');
+    notePill.addEventListener('click', () => {
+      if (state.micOn) return;
+      notePresetIdx = (notePresetIdx + 1) % NOTE_PRESETS.length;
+      const preset = NOTE_PRESETS[notePresetIdx];
+      state.freq = preset.freq;
+      updateUI();
+      setStatus(`Preset <strong>${preset.label}</strong> · ${Math.round(preset.freq)} Hz`);
+    });
+  }
+
   audioToggle.addEventListener('click', () => {
     initAudio();
     if (!audioCtx) {
@@ -1242,11 +1287,13 @@
       if (!state.micOn) gain.gain.setTargetAtTime(0.14, audioCtx.currentTime, 0.03);
       audioToggle.textContent = 'Audio: On';
       audioToggle.classList.add('active');
+      setLiveTabIndicator(true);
       setStatus('<strong>Audio Active</strong> · Play chromatic notes on keys <strong>A–K</strong>');
     } else {
       gain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.03);
       audioToggle.textContent = 'Audio: Off';
       audioToggle.classList.remove('active');
+      setLiveTabIndicator(false);
     }
   });
 
@@ -1546,6 +1593,7 @@
       audioToggle.classList.remove('active');
       audioToggle.setAttribute('aria-pressed', 'false');
     }
+    setLiveTabIndicator(false);
     updateWaveCursorClass();
   }
 
