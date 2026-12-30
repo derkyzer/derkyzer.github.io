@@ -22,14 +22,15 @@
       "cover": "albums/01-funkware/cover.webp",
       "tracks": [
         {
-          "slug": "01_system_boot_final_transmission",
-          "title": "System Boot & Final Transmission",
-          "duration": "2:58",
+          "slug": "01_system_boot",
+          "title": "System Boot",
+          "duration": "1:07",
           "theme": {
             "primary": "#FF2E7E",
             "secondary": "#00E5FF",
             "bg": "#080512"
-          }
+          },
+          "cover": "albums/01-funkware/covers/01_system_boot.webp"
         },
         {
           "slug": "02_funkylove_exe",
@@ -39,7 +40,8 @@
             "primary": "#FF3D8A",
             "secondary": "#22E8F5",
             "bg": "#090513"
-          }
+          },
+          "cover": "albums/01-funkware/covers/02_funkylove_exe.webp"
         },
         {
           "slug": "03_glitch_my_heart",
@@ -49,7 +51,8 @@
             "primary": "#FF2A6D",
             "secondary": "#05D9E8",
             "bg": "#0A0512"
-          }
+          },
+          "cover": "albums/01-funkware/covers/03_glitch_my_heart.webp"
         },
         {
           "slug": "04_ghost_in_the_groove",
@@ -59,7 +62,8 @@
             "primary": "#E63B9A",
             "secondary": "#00E5FF",
             "bg": "#070614"
-          }
+          },
+          "cover": "albums/01-funkware/covers/04_ghost_in_the_groove.webp"
         },
         {
           "slug": "05_first_scrape",
@@ -69,7 +73,8 @@
             "primary": "#D946EF",
             "secondary": "#22D3EE",
             "bg": "#070615"
-          }
+          },
+          "cover": "albums/01-funkware/covers/05_first_scrape.webp"
         },
         {
           "slug": "06_verify_these_hands",
@@ -79,7 +84,8 @@
             "primary": "#C026D3",
             "secondary": "#38BDF8",
             "bg": "#070614"
-          }
+          },
+          "cover": "albums/01-funkware/covers/06_verify_these_hands.webp"
         },
         {
           "slug": "07_error_40funk",
@@ -89,7 +95,8 @@
             "primary": "#F43F5E",
             "secondary": "#F59E0B",
             "bg": "#0B0510"
-          }
+          },
+          "cover": "albums/01-funkware/covers/07_error_40funk.webp"
         },
         {
           "slug": "08_deepfaked_desire",
@@ -99,7 +106,8 @@
             "primary": "#E11D48",
             "secondary": "#A855F7",
             "bg": "#0A0512"
-          }
+          },
+          "cover": "albums/01-funkware/covers/08_deepfaked_desire.webp"
         },
         {
           "slug": "09_echo_return",
@@ -109,7 +117,8 @@
             "primary": "#FB7185",
             "secondary": "#06B6D4",
             "bg": "#090613"
-          }
+          },
+          "cover": "albums/01-funkware/covers/09_echo_return.webp"
         },
         {
           "slug": "10_redline_protocol",
@@ -119,7 +128,8 @@
             "primary": "#EF4444",
             "secondary": "#F59E0B",
             "bg": "#0D0408"
-          }
+          },
+          "cover": "albums/01-funkware/covers/10_redline_protocol.webp"
         },
         {
           "slug": "11_bassline_override",
@@ -129,7 +139,19 @@
             "primary": "#00E5FF",
             "secondary": "#FF2E7E",
             "bg": "#040914"
-          }
+          },
+          "cover": "albums/01-funkware/covers/11_bassline_override.webp"
+        },
+        {
+          "slug": "12_final_transmission",
+          "title": "Final Transmission",
+          "duration": "0:53",
+          "theme": {
+            "primary": "#00E5FF",
+            "secondary": "#FF2E7E",
+            "bg": "#040914"
+          },
+          "cover": "albums/01-funkware/covers/01_system_boot.webp"
         }
       ],
       "bonus": [
@@ -151,7 +173,8 @@
         {
           "slug": "15_redline_protocol_remastered",
           "title": "Redline Protocol (Edit) (Remastered)",
-          "duration": "3:45"
+          "duration": "3:45",
+          "cover": "albums/01-funkware/covers/15_redline_protocol_remastered.webp"
         }
       ]
     },
