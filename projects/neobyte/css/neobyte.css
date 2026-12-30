@@ -409,7 +409,7 @@ body:not(.fx-off):not(.reduce-motion) #album-title:hover {
   border-bottom: 1px solid var(--glass-border);
 }
 .drawer-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-.drawer-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; }
+.drawer-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; }
 .drawer-sub {
   font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
@@ -519,8 +519,10 @@ body.vis-mode .vis-lyric {
   scroll-behavior: smooth;
 }
 .lyric-line {
-  font-size: 20px;
-  line-height: 1.45;
+  font-size: 16px;
+  line-height: 1.5;
+  padding-left: 1.25em;
+  text-indent: -1.25em;
   color: rgba(255, 255, 255, 0.32);
   filter: blur(0.6px);
   cursor: pointer;
@@ -619,7 +621,7 @@ body.vis-mode .vis-lyric {
   background: rgba(255, 255, 255, 0.06);
 }
 .player-track-info { min-width: 0; }
-.player-title { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player-title { font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body:not(.fx-off):not(.reduce-motion) .player-title.is-standby::after {
   content: '_';
   display: inline-block;
@@ -824,15 +826,17 @@ body.vis-mode .ribbon-stage {
 /* Wide desktop split view when lyric drawer is open */
 @media (min-width: 1280px) {
   .stage {
-    transition: margin-right 0.3s ease;
+    transition: margin-left 0.3s ease, margin-right 0.3s ease;
   }
   body.drawer-open .stage {
+    margin-left: max(0px, calc((100vw - 420px - 920px) / 2));
     margin-right: 420px;
   }
 }
 
 @media (max-width: 720px) {
   .drawer-np-controls { display: flex; }
+  .lyrics-btn { display: none; }
   .album-hero { flex-direction: column; text-align: center; gap: 20px; }
   .ribbon-stage { flex: 0 0 auto; width: min(260px, 78vw); height: 170px; }
   .player-inner { grid-template-columns: 1fr auto; }

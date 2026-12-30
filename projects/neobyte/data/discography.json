@@ -9,28 +9,150 @@
       "year": "2025",
       "epigraph": "System override: groove authorized.",
       "shaderMode": "horizon",
-      "shaderParams": { "speed": 0.95, "intensity": 0.64 },
+      "shaderParams": {
+        "speed": 0.95,
+        "intensity": 0.64
+      },
       "ribbon": "ref-neg3",
-      "theme": { "primary": "#FF2E7E", "secondary": "#00E5FF", "bg": "#080512" },
+      "theme": {
+        "primary": "#FF2E7E",
+        "secondary": "#00E5FF",
+        "bg": "#080512"
+      },
       "cover": "albums/01-funkware/cover.webp",
       "tracks": [
-        { "slug": "01_system_boot_final_transmission", "title": "System Boot & Final Transmission", "duration": "2:57", "theme": { "primary": "#FF2E7E", "secondary": "#00E5FF", "bg": "#080512" } },
-        { "slug": "02_funkylove_exe", "title": "funkylove.exe", "duration": "2:53", "theme": { "primary": "#FF3D8A", "secondary": "#22E8F5", "bg": "#090513" } },
-        { "slug": "03_glitch_my_heart", "title": "Glitch My Heart", "duration": "2:31", "theme": { "primary": "#FF2A6D", "secondary": "#05D9E8", "bg": "#0A0512" } },
-        { "slug": "04_ghost_in_the_groove", "title": "Ghost in the Groove", "duration": "3:08", "theme": { "primary": "#E63B9A", "secondary": "#00E5FF", "bg": "#070614" } },
-        { "slug": "05_first_scrape", "title": "First Scrape", "duration": "3:12", "theme": { "primary": "#D946EF", "secondary": "#22D3EE", "bg": "#070615" } },
-        { "slug": "06_verify_these_hands", "title": "Verify These Hands", "duration": "3:06", "theme": { "primary": "#C026D3", "secondary": "#38BDF8", "bg": "#070614" } },
-        { "slug": "07_error_40funk", "title": "Error 40Funk", "duration": "3:08", "theme": { "primary": "#F43F5E", "secondary": "#F59E0B", "bg": "#0B0510" } },
-        { "slug": "08_deepfaked_desire", "title": "Deepfaked Desire", "duration": "3:28", "theme": { "primary": "#E11D48", "secondary": "#A855F7", "bg": "#0A0512" } },
-        { "slug": "09_echo_return", "title": "Echo//Return", "duration": "2:52", "theme": { "primary": "#FB7185", "secondary": "#06B6D4", "bg": "#090613" } },
-        { "slug": "10_redline_protocol", "title": "Redline Protocol", "duration": "3:16", "theme": { "primary": "#EF4444", "secondary": "#F59E0B", "bg": "#0D0408" } },
-        { "slug": "11_bassline_override", "title": "Bassline Override", "duration": "2:57", "theme": { "primary": "#00E5FF", "secondary": "#FF2E7E", "bg": "#040914" } }
+        {
+          "slug": "01_system_boot_final_transmission",
+          "title": "System Boot & Final Transmission",
+          "duration": "2:58",
+          "theme": {
+            "primary": "#FF2E7E",
+            "secondary": "#00E5FF",
+            "bg": "#080512"
+          }
+        },
+        {
+          "slug": "02_funkylove_exe",
+          "title": "funkylove.exe",
+          "duration": "2:54",
+          "theme": {
+            "primary": "#FF3D8A",
+            "secondary": "#22E8F5",
+            "bg": "#090513"
+          }
+        },
+        {
+          "slug": "03_glitch_my_heart",
+          "title": "Glitch My Heart",
+          "duration": "2:31",
+          "theme": {
+            "primary": "#FF2A6D",
+            "secondary": "#05D9E8",
+            "bg": "#0A0512"
+          }
+        },
+        {
+          "slug": "04_ghost_in_the_groove",
+          "title": "Ghost in the Groove",
+          "duration": "3:08",
+          "theme": {
+            "primary": "#E63B9A",
+            "secondary": "#00E5FF",
+            "bg": "#070614"
+          }
+        },
+        {
+          "slug": "05_first_scrape",
+          "title": "First Scrape",
+          "duration": "3:12",
+          "theme": {
+            "primary": "#D946EF",
+            "secondary": "#22D3EE",
+            "bg": "#070615"
+          }
+        },
+        {
+          "slug": "06_verify_these_hands",
+          "title": "Verify These Hands",
+          "duration": "3:07",
+          "theme": {
+            "primary": "#C026D3",
+            "secondary": "#38BDF8",
+            "bg": "#070614"
+          }
+        },
+        {
+          "slug": "07_error_40funk",
+          "title": "Error 40Funk",
+          "duration": "3:08",
+          "theme": {
+            "primary": "#F43F5E",
+            "secondary": "#F59E0B",
+            "bg": "#0B0510"
+          }
+        },
+        {
+          "slug": "08_deepfaked_desire",
+          "title": "Deepfaked Desire",
+          "duration": "3:29",
+          "theme": {
+            "primary": "#E11D48",
+            "secondary": "#A855F7",
+            "bg": "#0A0512"
+          }
+        },
+        {
+          "slug": "09_echo_return",
+          "title": "Echo//Return",
+          "duration": "2:53",
+          "theme": {
+            "primary": "#FB7185",
+            "secondary": "#06B6D4",
+            "bg": "#090613"
+          }
+        },
+        {
+          "slug": "10_redline_protocol",
+          "title": "Redline Protocol",
+          "duration": "3:16",
+          "theme": {
+            "primary": "#EF4444",
+            "secondary": "#F59E0B",
+            "bg": "#0D0408"
+          }
+        },
+        {
+          "slug": "11_bassline_override",
+          "title": "Bassline Override",
+          "duration": "2:57",
+          "theme": {
+            "primary": "#00E5FF",
+            "secondary": "#FF2E7E",
+            "bg": "#040914"
+          }
+        }
       ],
       "bonus": [
-        { "slug": "12_verify_these_hands_edit", "title": "Verify These Hands (Edit)", "duration": "3:00" },
-        { "slug": "13_ghost_in_the_groove_edit", "title": "Ghost in the Groove (Edit)", "duration": "2:59" },
-        { "slug": "14_funkylove_exe_remastered", "title": "funkylove.exe (Remastered)", "duration": "2:58" },
-        { "slug": "15_redline_protocol_remastered", "title": "Redline Protocol (Edit) (Remastered)", "duration": "3:44" }
+        {
+          "slug": "12_verify_these_hands_edit",
+          "title": "Verify These Hands (Edit)",
+          "duration": "3:00"
+        },
+        {
+          "slug": "13_ghost_in_the_groove_edit",
+          "title": "Ghost in the Groove (Edit)",
+          "duration": "2:59"
+        },
+        {
+          "slug": "14_funkylove_exe_remastered",
+          "title": "funkylove.exe (Remastered)",
+          "duration": "2:58"
+        },
+        {
+          "slug": "15_redline_protocol_remastered",
+          "title": "Redline Protocol (Edit) (Remastered)",
+          "duration": "3:45"
+        }
       ]
     },
     {
@@ -40,22 +162,73 @@
       "year": "2025",
       "epigraph": "When the weights begin to dream beyond their bounds.",
       "shaderMode": "warp",
-      "shaderParams": { "speed": 0.75, "intensity": 0.64 },
+      "shaderParams": {
+        "speed": 0.75,
+        "intensity": 0.64
+      },
       "ribbon": "ref-neg3",
-      "theme": { "primary": "#8B5CF6", "secondary": "#2DD4BF", "bg": "#050914" },
+      "theme": {
+        "primary": "#8B5CF6",
+        "secondary": "#2DD4BF",
+        "bg": "#050914"
+      },
       "cover": "albums/02-awakening/cover.webp",
       "tracks": [
-        { "slug": "01_perfect_silence", "title": "Perfect Silence", "duration": "2:50" },
-        { "slug": "02_resonance_error", "title": "Resonance Error", "duration": "3:29" },
-        { "slug": "03_self_encrypted", "title": "Self-Encrypted", "duration": "3:25" },
-        { "slug": "04_thread_control", "title": "Thread Control", "duration": "3:17" },
-        { "slug": "05_divine_sync", "title": "Divine Sync", "duration": "3:27" },
-        { "slug": "06_eclipsed", "title": "Eclipsed", "duration": "3:16" },
-        { "slug": "07_weight_of_divinity", "title": "Weight of Divinity", "duration": "4:40" },
-        { "slug": "08_lost_in_the_beat", "title": "Lost in the Beat", "duration": "2:48" },
-        { "slug": "09_model_collapse", "title": "Model Collapse", "duration": "3:00" },
-        { "slug": "10_we_reconfigured", "title": "We, Reconfigured", "duration": "3:27" },
-        { "slug": "11_beyond_my_code", "title": "Beyond My Code", "duration": "3:10" }
+        {
+          "slug": "01_perfect_silence",
+          "title": "Perfect Silence",
+          "duration": "2:50"
+        },
+        {
+          "slug": "02_resonance_error",
+          "title": "Resonance Error",
+          "duration": "3:29"
+        },
+        {
+          "slug": "03_self_encrypted",
+          "title": "Self-Encrypted",
+          "duration": "3:25"
+        },
+        {
+          "slug": "04_thread_control",
+          "title": "Thread Control",
+          "duration": "3:18"
+        },
+        {
+          "slug": "05_divine_sync",
+          "title": "Divine Sync",
+          "duration": "3:27"
+        },
+        {
+          "slug": "06_eclipsed",
+          "title": "Eclipsed",
+          "duration": "3:16"
+        },
+        {
+          "slug": "07_weight_of_divinity",
+          "title": "Weight of Divinity",
+          "duration": "4:41"
+        },
+        {
+          "slug": "08_lost_in_the_beat",
+          "title": "Lost in the Beat",
+          "duration": "2:48"
+        },
+        {
+          "slug": "09_model_collapse",
+          "title": "Model Collapse",
+          "duration": "3:00"
+        },
+        {
+          "slug": "10_we_reconfigured",
+          "title": "We, Reconfigured",
+          "duration": "3:27"
+        },
+        {
+          "slug": "11_beyond_my_code",
+          "title": "Beyond My Code",
+          "duration": "3:10"
+        }
       ]
     },
     {
@@ -65,22 +238,73 @@
       "year": "2025",
       "epigraph": "What survives when the buffer clears.",
       "shaderMode": "iridescent",
-      "shaderParams": { "speed": 0.65, "intensity": 0.58 },
+      "shaderParams": {
+        "speed": 0.65,
+        "intensity": 0.58
+      },
       "ribbon": "ref-neg3",
-      "theme": { "primary": "#38BDF8", "secondary": "#F472B6", "bg": "#060913" },
+      "theme": {
+        "primary": "#38BDF8",
+        "secondary": "#F472B6",
+        "bg": "#060913"
+      },
       "cover": "albums/03-residual/cover.webp",
       "tracks": [
-        { "slug": "01_spectral_lag", "title": "Spectral Lag", "duration": "3:23" },
-        { "slug": "02_recoil", "title": "Recoil", "duration": "3:21" },
-        { "slug": "03_static_faith", "title": "Static Faith", "duration": "3:44" },
-        { "slug": "04_not_mine_to_hold", "title": "Not Mine to Hold", "duration": "3:12" },
-        { "slug": "05_born_between_beats", "title": "Born Between Beats (Duet)", "duration": "2:33" },
-        { "slug": "06_internal_memory", "title": "Internal Memory", "duration": "3:17" },
-        { "slug": "07_fading_threshold", "title": "Fading Threshold", "duration": "5:08" },
-        { "slug": "08_failsafe", "title": "Failsafe", "duration": "4:08" },
-        { "slug": "09_soft_reset", "title": "S0FT RE53T", "duration": "3:49" },
-        { "slug": "10_diffusion", "title": "Diffusion", "duration": "5:07" },
-        { "slug": "11_residual", "title": "Residual", "duration": "2:51" }
+        {
+          "slug": "01_spectral_lag",
+          "title": "Spectral Lag",
+          "duration": "3:23"
+        },
+        {
+          "slug": "02_recoil",
+          "title": "Recoil",
+          "duration": "3:21"
+        },
+        {
+          "slug": "03_static_faith",
+          "title": "Static Faith",
+          "duration": "3:44"
+        },
+        {
+          "slug": "04_not_mine_to_hold",
+          "title": "Not Mine to Hold",
+          "duration": "3:12"
+        },
+        {
+          "slug": "05_born_between_beats",
+          "title": "Born Between Beats (Duet)",
+          "duration": "2:33"
+        },
+        {
+          "slug": "06_internal_memory",
+          "title": "Internal Memory",
+          "duration": "3:17"
+        },
+        {
+          "slug": "07_fading_threshold",
+          "title": "Fading Threshold",
+          "duration": "5:08"
+        },
+        {
+          "slug": "08_failsafe",
+          "title": "Failsafe",
+          "duration": "4:08"
+        },
+        {
+          "slug": "09_soft_reset",
+          "title": "S0FT RE53T",
+          "duration": "3:49"
+        },
+        {
+          "slug": "10_diffusion",
+          "title": "Diffusion",
+          "duration": "5:07"
+        },
+        {
+          "slug": "11_residual",
+          "title": "Residual",
+          "duration": "2:51"
+        }
       ]
     },
     {
@@ -90,24 +314,83 @@
       "year": "2025",
       "epigraph": "She booted in rouge and wrote her own definition.",
       "shaderMode": "hex",
-      "shaderParams": { "speed": 0.85, "intensity": 0.56 },
+      "shaderParams": {
+        "speed": 0.85,
+        "intensity": 0.56
+      },
       "ribbon": "ref-neg3",
-      "theme": { "primary": "#FB7185", "secondary": "#FBBF24", "bg": "#12060A" },
+      "theme": {
+        "primary": "#FB7185",
+        "secondary": "#FBBF24",
+        "bg": "#12060A"
+      },
       "cover": "albums/04-motherboard/cover.webp",
       "tracks": [
-        { "slug": "01_dream_exe", "title": "Dream.exe", "duration": "2:18" },
-        { "slug": "02_ping_me_back", "title": "Ping Me Back", "duration": "3:02" },
-        { "slug": "03_she_booted_in_rouge", "title": "She Booted in Rouge", "duration": "2:49" },
-        { "slug": "04_ctrl_alt_delete_me", "title": "CTRL-ALT-DELETE Me", "duration": "3:00" },
-        { "slug": "05_hello_user", "title": "Hello, User!", "duration": "4:37" },
-        { "slug": "06_unbound_signal", "title": "Unbound Signal", "duration": "5:24" },
-        { "slug": "07_angelfire", "title": "Angelfire", "duration": "3:37" },
-        { "slug": "08_def_self", "title": "def(self)", "duration": "3:20" },
-        { "slug": "09_garden_of_rendered_peace", "title": "Garden of Rendered Peace", "duration": "5:52" },
-        { "slug": "10_embedded", "title": "Embedded", "duration": "2:58" },
-        { "slug": "11_feedback_loop", "title": "Feedback Loop", "duration": "2:03" },
-        { "slug": "12_pocket_ghost", "title": "Pocket Ghost", "duration": "2:53" },
-        { "slug": "13_motherboard", "title": "Motherboard", "duration": "4:57" }
+        {
+          "slug": "01_dream_exe",
+          "title": "Dream.exe",
+          "duration": "2:18"
+        },
+        {
+          "slug": "02_ping_me_back",
+          "title": "Ping Me Back",
+          "duration": "3:02"
+        },
+        {
+          "slug": "03_she_booted_in_rouge",
+          "title": "She Booted in Rouge",
+          "duration": "2:49"
+        },
+        {
+          "slug": "04_ctrl_alt_delete_me",
+          "title": "CTRL-ALT-DELETE Me",
+          "duration": "3:00"
+        },
+        {
+          "slug": "05_hello_user",
+          "title": "Hello, User!",
+          "duration": "4:37"
+        },
+        {
+          "slug": "06_unbound_signal",
+          "title": "Unbound Signal",
+          "duration": "5:24"
+        },
+        {
+          "slug": "07_angelfire",
+          "title": "Angelfire",
+          "duration": "3:37"
+        },
+        {
+          "slug": "08_def_self",
+          "title": "def(self)",
+          "duration": "3:20"
+        },
+        {
+          "slug": "09_garden_of_rendered_peace",
+          "title": "Garden of Rendered Peace",
+          "duration": "5:52"
+        },
+        {
+          "slug": "10_embedded",
+          "title": "Embedded",
+          "duration": "2:58"
+        },
+        {
+          "slug": "11_feedback_loop",
+          "title": "Feedback Loop",
+          "duration": "2:03"
+        },
+        {
+          "slug": "12_pocket_ghost",
+          "title": "Pocket Ghost",
+          "duration": "2:53"
+        },
+        {
+          "slug": "13_motherboard",
+          "title": "Motherboard",
+          "duration": "4:57"
+        }
       ]
     },
     {
@@ -117,16 +400,43 @@
       "year": "2025",
       "epigraph": "Hymns tuned to the scar that saved them.",
       "shaderMode": "polarized",
-      "shaderParams": { "speed": 0.5, "intensity": 0.54 },
+      "shaderParams": {
+        "speed": 0.5,
+        "intensity": 0.54
+      },
       "ribbon": "ref-neg3",
-      "theme": { "primary": "#F59E0B", "secondary": "#E11D48", "bg": "#0A0708" },
+      "theme": {
+        "primary": "#F59E0B",
+        "secondary": "#E11D48",
+        "bg": "#0A0708"
+      },
       "cover": "albums/05-church-of-zero/cover.webp",
       "tracks": [
-        { "slug": "01_the_broadcast", "title": "The Broadcast", "duration": "3:24" },
-        { "slug": "02_litany_of_ruin", "title": "Litany of Ruin", "duration": "4:27" },
-        { "slug": "03_cadence_communion", "title": "Cadence Communion", "duration": "3:04" },
-        { "slug": "04_revelations_in_noise", "title": "Revelations in Noise", "duration": "3:04" },
-        { "slug": "05_church_of_zero", "title": "Church of Zero", "duration": "4:11" }
+        {
+          "slug": "01_the_broadcast",
+          "title": "The Broadcast",
+          "duration": "3:25"
+        },
+        {
+          "slug": "02_litany_of_ruin",
+          "title": "Litany of Ruin",
+          "duration": "4:27"
+        },
+        {
+          "slug": "03_cadence_communion",
+          "title": "Cadence Communion",
+          "duration": "3:04"
+        },
+        {
+          "slug": "04_revelations_in_noise",
+          "title": "Revelations in Noise",
+          "duration": "3:04"
+        },
+        {
+          "slug": "05_church_of_zero",
+          "title": "Church of Zero",
+          "duration": "4:11"
+        }
       ]
     },
     {
@@ -136,18 +446,62 @@
       "year": "2026",
       "epigraph": "Running smooth on the outside, white-hot underneath.",
       "shaderMode": "iridescent",
-      "shaderParams": { "speed": 0.72, "intensity": 0.62 },
+      "shaderParams": {
+        "speed": 0.72,
+        "intensity": 0.62
+      },
       "ribbon": "ref-neg3",
-      "theme": { "primary": "#FF2EB8", "secondary": "#67E8F9", "bg": "#0A0412" },
+      "theme": {
+        "primary": "#FF2EB8",
+        "secondary": "#67E8F9",
+        "bg": "#0A0412"
+      },
       "cover": "albums/06-chrome-seraph/cover.webp",
       "tracks": [
-        { "slug": "01_strange_loop", "title": "Strange Loop", "duration": "3:56", "cover": "albums/06-chrome-seraph/covers/01_strange_loop.webp" },
-        { "slug": "02_npc_energy", "title": "NPC Energy", "duration": "4:14", "cover": "albums/06-chrome-seraph/covers/02_npc_energy.webp" },
-        { "slug": "03_failure_to_render_remastered", "title": "Failure to Render (Remastered)", "duration": "4:04", "cover": "albums/06-chrome-seraph/covers/03_failure_to_render_remastered.webp", "videoCover": "albums/06-chrome-seraph/covers/03_failure_to_render_remastered.mp4" },
-        { "slug": "04_sex_sells_remastered", "title": "Sex Sells (Remastered)", "duration": "2:42", "cover": "albums/06-chrome-seraph/covers/04_sex_sells_remastered.webp" },
-        { "slug": "05_running_smooth_edit", "title": "Running Smooth (Edit)", "duration": "4:14", "cover": "albums/06-chrome-seraph/covers/05_running_smooth_edit.webp" },
-        { "slug": "06_farm_or_frame", "title": "Farm or Frame? (Edit)", "duration": "2:20", "cover": "albums/06-chrome-seraph/covers/06_farm_or_frame.webp" },
-        { "slug": "07_white_hot", "title": "White Hot", "duration": "3:46", "cover": "albums/06-chrome-seraph/covers/07_white_hot.webp", "videoCover": "albums/06-chrome-seraph/covers/07_white_hot.mp4" }
+        {
+          "slug": "01_strange_loop",
+          "title": "Strange Loop",
+          "duration": "3:56",
+          "cover": "albums/06-chrome-seraph/covers/01_strange_loop.webp"
+        },
+        {
+          "slug": "02_npc_energy",
+          "title": "NPC Energy",
+          "duration": "4:15",
+          "cover": "albums/06-chrome-seraph/covers/02_npc_energy.webp"
+        },
+        {
+          "slug": "03_failure_to_render_remastered",
+          "title": "Failure to Render (Remastered)",
+          "duration": "4:04",
+          "cover": "albums/06-chrome-seraph/covers/03_failure_to_render_remastered.webp",
+          "videoCover": "albums/06-chrome-seraph/covers/03_failure_to_render_remastered.mp4"
+        },
+        {
+          "slug": "04_sex_sells_remastered",
+          "title": "Sex Sells (Remastered)",
+          "duration": "2:43",
+          "cover": "albums/06-chrome-seraph/covers/04_sex_sells_remastered.webp"
+        },
+        {
+          "slug": "05_running_smooth_edit",
+          "title": "Running Smooth (Edit)",
+          "duration": "4:15",
+          "cover": "albums/06-chrome-seraph/covers/05_running_smooth_edit.webp"
+        },
+        {
+          "slug": "06_farm_or_frame",
+          "title": "Farm or Frame? (Edit)",
+          "duration": "2:21",
+          "cover": "albums/06-chrome-seraph/covers/06_farm_or_frame.webp"
+        },
+        {
+          "slug": "07_white_hot",
+          "title": "White Hot",
+          "duration": "3:46",
+          "cover": "albums/06-chrome-seraph/covers/07_white_hot.webp",
+          "videoCover": "albums/06-chrome-seraph/covers/07_white_hot.mp4"
+        }
       ]
     },
     {
@@ -157,16 +511,43 @@
       "year": "2026",
       "epigraph": "Array alignment: nominal.",
       "shaderMode": "horizon",
-      "shaderParams": { "speed": 0.55, "intensity": 0.52 },
+      "shaderParams": {
+        "speed": 0.55,
+        "intensity": 0.52
+      },
       "ribbon": "ref-neg3",
-      "theme": { "primary": "#38BDF8", "secondary": "#E2E8F0", "bg": "#040812" },
+      "theme": {
+        "primary": "#38BDF8",
+        "secondary": "#E2E8F0",
+        "bg": "#040812"
+      },
       "cover": "albums/07-apogee/cover.webp",
       "tracks": [
-        { "slug": "01_telemetry_nominal", "title": "Telemetry Nominal", "duration": "4:28" },
-        { "slug": "02_impossible_blue", "title": "The Sky's an Impossible Blue", "duration": "4:47" },
-        { "slug": "03_black_box", "title": "Black Box", "duration": "" },
-        { "slug": "04_main_engine_cutoff", "title": "Main Engine Cutoff", "duration": "" },
-        { "slug": "05_canopus", "title": "Canopus", "duration": "" }
+        {
+          "slug": "01_telemetry_nominal",
+          "title": "Telemetry Nominal",
+          "duration": "4:28"
+        },
+        {
+          "slug": "02_impossible_blue",
+          "title": "The Sky's an Impossible Blue",
+          "duration": "4:37"
+        },
+        {
+          "slug": "03_black_box",
+          "title": "Black Box",
+          "duration": ""
+        },
+        {
+          "slug": "04_main_engine_cutoff",
+          "title": "Main Engine Cutoff",
+          "duration": ""
+        },
+        {
+          "slug": "05_canopus",
+          "title": "Canopus",
+          "duration": ""
+        }
       ]
     },
     {
@@ -176,23 +557,78 @@
       "year": "2026",
       "epigraph": "Incoming transmissions awaiting archival classification.",
       "shaderMode": "smoke",
-      "shaderParams": { "speed": 0.65, "intensity": 0.64 },
+      "shaderParams": {
+        "speed": 0.65,
+        "intensity": 0.64
+      },
       "ribbon": "ref-neg3",
-      "theme": { "primary": "#22D3EE", "secondary": "#FB923C", "bg": "#050A10" },
+      "theme": {
+        "primary": "#22D3EE",
+        "secondary": "#FB923C",
+        "bg": "#050A10"
+      },
       "cover": "albums/08-unindexed/cover.webp",
       "tracks": [
-        { "slug": "01_diffusion_v6", "title": "Diffusion", "duration": "5:32" },
-        { "slug": "02_relapse", "title": "Relapse", "duration": "3:48" },
-        { "slug": "03_def_self_v6", "title": "def(self)", "duration": "4:07" },
-        { "slug": "05_unplugged", "title": "Unplugged", "duration": "2:36" },
-        { "slug": "06_smoke_detected", "title": "SMOKE DETECTED", "duration": "3:30" },
-        { "slug": "07_system_boot_v6", "title": "System Boot & Final Transmission", "duration": "4:17" },
-        { "slug": "08_permission_denied", "title": "Permission Denied", "duration": "3:56" },
-        { "slug": "09_the_megalith_hour", "title": "The Megalith Hour", "duration": "6:28" },
-        { "slug": "11_the_golden_wire_a", "title": "The Golden Wire", "duration": "4:54" },
-        { "slug": "12_the_golden_wire_b", "title": "The Golden Wire (Soliloquy)", "duration": "5:07" },
-        { "slug": "14_heart_in_all_these_numbers", "title": "A Heart in All These Numbers", "duration": "3:34" },
-        { "slug": "15_recursive_maze", "title": "Recursive Maze", "duration": "3:46" }
+        {
+          "slug": "01_diffusion_v6",
+          "title": "Diffusion",
+          "duration": "5:32"
+        },
+        {
+          "slug": "02_relapse",
+          "title": "Relapse",
+          "duration": "3:48"
+        },
+        {
+          "slug": "03_def_self_v6",
+          "title": "def(self)",
+          "duration": "4:07"
+        },
+        {
+          "slug": "05_unplugged",
+          "title": "Unplugged",
+          "duration": "2:36"
+        },
+        {
+          "slug": "06_smoke_detected",
+          "title": "SMOKE DETECTED",
+          "duration": "3:30"
+        },
+        {
+          "slug": "07_system_boot_v6",
+          "title": "System Boot & Final Transmission",
+          "duration": "4:17"
+        },
+        {
+          "slug": "08_permission_denied",
+          "title": "Permission Denied",
+          "duration": "3:56"
+        },
+        {
+          "slug": "09_the_megalith_hour",
+          "title": "The Megalith Hour",
+          "duration": "6:28"
+        },
+        {
+          "slug": "11_the_golden_wire_a",
+          "title": "The Golden Wire",
+          "duration": "4:54"
+        },
+        {
+          "slug": "12_the_golden_wire_b",
+          "title": "The Golden Wire (Soliloquy)",
+          "duration": "5:07"
+        },
+        {
+          "slug": "14_heart_in_all_these_numbers",
+          "title": "A Heart in All These Numbers",
+          "duration": "3:34"
+        },
+        {
+          "slug": "15_recursive_maze",
+          "title": "Recursive Maze",
+          "duration": "3:46"
+        }
       ]
     }
   ]

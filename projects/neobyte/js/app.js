@@ -843,30 +843,61 @@
     updateProgressUI(clamped * span, span);
   }
 
-  $('progress-rail').addEventListener('click', e => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    if (rect.width <= 0) return;
-    seekToRatio((e.clientX - rect.left) / rect.width);
-  });
-
-  // Seek-rail hover timestamp & phosphor playhead
+  // Seek-rail live scrubbing + hover timestamp & phosphor playhead
   const progressRail = $('progress-rail');
   const seekCursor = $('seek-cursor');
   const seekTooltip = $('seek-tooltip');
-  progressRail.addEventListener('pointermove', e => {
-    if (!seekCursor || !seekTooltip) return;
+  let isDraggingSeek = false;
+
+  const getRailRatio = clientX => {
     const rect = progressRail.getBoundingClientRect();
-    if (rect.width <= 0) return;
-    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    const px = ratio * rect.width;
+    if (rect.width <= 0) return { ratio: 0, px: 0, width: 0 };
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    return { ratio, px: ratio * rect.width, width: rect.width };
+  };
+
+  const updateSeekHover = (clientX) => {
+    const { ratio, px, width } = getRailRatio(clientX);
+    if (width <= 0) return ratio;
     const { span } = getSpan();
-    seekCursor.style.left = `${px}px`;
-    seekTooltip.style.left = `${Math.max(22, Math.min(rect.width - 22, px))}px`;
-    seekTooltip.textContent = span > 0 ? fmt(ratio * span) : '00:00';
+    if (seekCursor) seekCursor.style.left = `${px}px`;
+    if (seekTooltip) {
+      seekTooltip.style.left = `${Math.max(22, Math.min(width - 22, px))}px`;
+      seekTooltip.textContent = span > 0 ? fmt(ratio * span) : '00:00';
+    }
     progressRail.classList.add('is-scrubbing');
+    return ratio;
+  };
+
+  progressRail.addEventListener('pointerdown', e => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    isDraggingSeek = true;
+    progressRail.setPointerCapture(e.pointerId);
+    const ratio = updateSeekHover(e.clientX);
+    seekToRatio(ratio);
   });
+
+  progressRail.addEventListener('pointermove', e => {
+    const ratio = updateSeekHover(e.clientX);
+    if (isDraggingSeek) {
+      seekToRatio(ratio);
+    }
+  });
+
+  const endSeekDrag = e => {
+    if (!isDraggingSeek) return;
+    isDraggingSeek = false;
+    if (e.pointerId !== undefined && progressRail.hasPointerCapture(e.pointerId)) {
+      progressRail.releasePointerCapture(e.pointerId);
+    }
+    const ratio = getRailRatio(e.clientX).ratio;
+    seekToRatio(ratio);
+  };
+  progressRail.addEventListener('pointerup', endSeekDrag);
+  progressRail.addEventListener('pointercancel', endSeekDrag);
+
   progressRail.addEventListener('pointerleave', () => {
-    progressRail.classList.remove('is-scrubbing');
+    if (!isDraggingSeek) progressRail.classList.remove('is-scrubbing');
   });
 
   $('progress-rail').addEventListener('keydown', e => {
@@ -904,7 +935,16 @@
       $('btn-lyrics').focus();
     }
   };
-  $('btn-lyrics').addEventListener('click', () => toggleDrawer(undefined, false));
+  $('btn-lyrics').addEventListener('click', () => {
+    const drawer = $('lyric-drawer');
+    const isLyricsTab = $('drawer-tab-lyrics').classList.contains('active');
+    if (drawer.classList.contains('open') && !isLyricsTab) {
+      $('drawer-tab-lyrics').click();
+      return;
+    }
+    $('drawer-tab-lyrics').click();
+    toggleDrawer(undefined, false);
+  });
   $('drawer-close').addEventListener('click', () => toggleDrawer(false, true));
 
   // Drawer mobile Now Playing controls
@@ -912,18 +952,33 @@
   if ($('drawer-play')) $('drawer-play').addEventListener('click', () => $('btn-play').click());
   if ($('drawer-next')) $('drawer-next').addEventListener('click', () => $('btn-next').click());
 
-  // Clicking cover art or bottom thumbnail opens Now Playing / Lyrics sheet; double-clicking pulses visuals
+  // Clicking cover art or bottom thumbnail opens Up Next on large view (or toggles drawer on mobile); double-clicking pulses visuals
+  const openCoverDrawer = () => {
+    const isDesktop = window.innerWidth > 720;
+    const drawer = $('lyric-drawer');
+    if (isDesktop) {
+      const isQueueTab = $('drawer-tab-queue').classList.contains('active');
+      $('drawer-tab-queue').click();
+      if (drawer.classList.contains('open') && isQueueTab) {
+        toggleDrawer(false, false);
+      } else {
+        toggleDrawer(true, false);
+      }
+    } else {
+      toggleDrawer(undefined, false);
+    }
+  };
   const pulseVisuals = () => {
     if (window.NeobyteShader && window.NeobyteShader.pulse) window.NeobyteShader.pulse(0.6);
     if (window.NeobyteRibbon && window.NeobyteRibbon.pulse) window.NeobyteRibbon.pulse(0.8);
     triggerStaticBurst();
   };
-  $('cover-wrap').addEventListener('click', () => toggleDrawer(undefined, false));
+  $('cover-wrap').addEventListener('click', openCoverDrawer);
   $('cover-wrap').addEventListener('dblclick', e => {
     e.stopPropagation();
     pulseVisuals();
   });
-  $('thumb-wrap').addEventListener('click', () => toggleDrawer(undefined, false));
+  $('thumb-wrap').addEventListener('click', openCoverDrawer);
 
   // Hidden Signal Telemetry HUD (triple-click the EPOCH tag)
   let epochClicks = 0;
