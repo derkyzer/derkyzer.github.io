@@ -185,11 +185,113 @@
     }
   }
 
-  function selectAlbum(idx, pushHash = true) {
+  let fxOn = !motionQuery.matches;
+  const isFxActive = () => fxOn && !isReducedMotion();
+  const GLYPHS = '0123456789ABCDEF/_.:#';
+  let decodeTimer = null;
+  let burstTimer = null;
+
+  function triggerStaticBurst() {
+    const overlay = $('crt-overlay');
+    if (!overlay || !isFxActive()) return;
+    overlay.classList.remove('static-burst');
+    void overlay.offsetWidth;
+    overlay.classList.add('static-burst');
+    if (burstTimer) clearTimeout(burstTimer);
+    burstTimer = setTimeout(() => {
+      overlay.classList.remove('static-burst');
+      burstTimer = null;
+    }, 220);
+  }
+
+  function setAlbumTitleWithFx(title, animate) {
+    const el = $('album-title');
+    if (!el) return;
+    if (decodeTimer) {
+      clearInterval(decodeTimer);
+      decodeTimer = null;
+    }
+    el.classList.remove('decode-flicker');
+    if (!animate || !isFxActive()) {
+      el.textContent = title;
+      return;
+    }
+    void el.offsetWidth;
+    el.classList.add('decode-flicker');
+    const target = String(title || '');
+    let step = 0;
+    const totalSteps = 7;
+    decodeTimer = setInterval(() => {
+      step++;
+      if (step >= totalSteps) {
+        clearInterval(decodeTimer);
+        decodeTimer = null;
+        el.textContent = target;
+        el.classList.remove('decode-flicker');
+        return;
+      }
+      const revealCount = Math.floor((step / totalSteps) * target.length);
+      let out = '';
+      for (let i = 0; i < target.length; i++) {
+        const ch = target[i];
+        if (i < revealCount || ch === ' ' || ch === '·') {
+          out += ch;
+        } else {
+          out += GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+        }
+      }
+      el.textContent = out;
+    }, 34);
+  }
+
+  function resetParallax() {
+    const root = document.documentElement.style;
+    root.setProperty('--px', '0px');
+    root.setProperty('--py', '0px');
+  }
+
+  // Subtle 2-plane mouse parallax (gated by FX: ON & fine pointer)
+  if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
+    let pTargetX = 0, pTargetY = 0;
+    let pCurrX = 0, pCurrY = 0;
+    let pRaf = null;
+    const stepParallax = () => {
+      pRaf = null;
+      if (!isFxActive()) {
+        pCurrX = 0; pCurrY = 0;
+        resetParallax();
+        return;
+      }
+      pCurrX += (pTargetX - pCurrX) * 0.1;
+      pCurrY += (pTargetY - pCurrY) * 0.1;
+      const root = document.documentElement.style;
+      root.setProperty('--px', `${pCurrX.toFixed(2)}px`);
+      root.setProperty('--py', `${pCurrY.toFixed(2)}px`);
+      if (Math.abs(pTargetX - pCurrX) > 0.05 || Math.abs(pTargetY - pCurrY) > 0.05) {
+        pRaf = requestAnimationFrame(stepParallax);
+      }
+    };
+    window.addEventListener('pointermove', e => {
+      if (!isFxActive()) return;
+      const nx = (e.clientX / window.innerWidth) - 0.5;
+      const ny = (e.clientY / window.innerHeight) - 0.5;
+      pTargetX = nx * 16; // max ±8px travel
+      pTargetY = ny * 12; // max ±6px travel
+      if (pRaf === null) pRaf = requestAnimationFrame(stepParallax);
+    }, { passive: true });
+    document.addEventListener('mouseleave', () => {
+      pTargetX = 0;
+      pTargetY = 0;
+      if (pRaf === null && isFxActive()) pRaf = requestAnimationFrame(stepParallax);
+    });
+  }
+
+  function selectAlbum(idx, pushHash = true, withFx = false) {
     state.albumIdx = idx;
     const album = state.data.albums[idx];
     applyTheme(album);
     if (pushHash) history.replaceState(null, '', `#${album.id}`);
+    if (withFx) triggerStaticBurst();
 
     document.querySelectorAll('.album-tab').forEach((b, i) => {
       const active = i === idx;
@@ -197,7 +299,7 @@
       b.setAttribute('aria-pressed', String(active));
     });
     $('album-epoch').textContent = `${album.epoch} · ${album.year}`;
-    $('album-title').textContent = album.title;
+    setAlbumTitleWithFx(album.title, withFx);
     $('album-epigraph').textContent = album.epigraph;
     setCover($('album-cover'), $('cover-wrap'), album.cover, `${album.title} cover art`);
 
@@ -272,9 +374,12 @@
 
     history.replaceState(null, '', `#${album.id}/${track.slug}`);
     applyTheme(album, track);
+    triggerStaticBurst();
     const activeCover = track.cover || album.cover;
 
-    $('player-title').textContent = track.title;
+    const playerTitle = $('player-title');
+    playerTitle.textContent = track.title;
+    playerTitle.classList.remove('is-standby');
     $('player-album').textContent = album.title;
     setCover($('album-cover'), $('cover-wrap'), activeCover, `${track.title} cover art`);
     setCover($('player-thumb'), $('thumb-wrap'), activeCover, '');
@@ -802,11 +907,12 @@
     $('bonus-toggle').textContent = hidden ? 'Edits & Remasters ▾' : 'Edits & Remasters ▴';
   });
 
-  let fxOn = !motionQuery.matches;
   function syncFxUI(keepStatic = false) {
     $('fx-toggle').textContent = fxOn ? 'FX: ON' : 'FX: OFF';
     $('fx-toggle').setAttribute('aria-pressed', String(fxOn));
+    document.body.classList.toggle('fx-off', !fxOn);
     document.body.classList.toggle('reduce-motion', !fxOn && motionQuery.matches);
+    if (!fxOn) resetParallax();
     window.NeobyteShader.setEnabled(fxOn, { staticFrame: keepStatic });
     if (window.NeobyteRibbon) window.NeobyteRibbon.setEnabled(fxOn, { staticFrame: keepStatic });
   }
@@ -859,7 +965,7 @@
         b.className = 'album-tab';
         b.textContent = a.title;
         b.setAttribute('aria-pressed', 'false');
-        b.addEventListener('click', () => selectAlbum(i));
+        b.addEventListener('click', () => selectAlbum(i, true, true));
         tabs.appendChild(b);
       });
       const rawHash = location.hash.replace('#', '');

@@ -25,6 +25,7 @@
 <body>
   <!-- Full-screen Era-Reactive WebGL Shader -->
   <canvas id="bg-shader" aria-hidden="true"></canvas>
+  <div id="crt-overlay" class="crt-overlay" aria-hidden="true"></div>
 
   <!-- Top Bar: Exit Hatch & Shader Toggle -->
   <header class="top-bar">
@@ -138,7 +139,7 @@
           <img id="player-thumb" class="player-thumb" alt="" />
         </div>
         <div class="player-track-info">
-          <div id="player-title" class="player-title">Select a transmission</div>
+          <div id="player-title" class="player-title is-standby">Select a transmission</div>
           <div class="player-meta-row">
             <span id="player-album" class="player-album">NeoByte</span>
             <span id="player-status" class="player-status hidden" role="status" aria-live="polite"></span>
