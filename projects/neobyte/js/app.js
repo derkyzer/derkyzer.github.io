@@ -424,6 +424,7 @@
     $('note-toggle').classList.add('hidden');
     $('note-toggle').setAttribute('aria-expanded', 'false');
 
+    let loadedPeaks = null;
     // Fetch cmyk-lyric-sync/v1 JSON once if not previously missing
     if (!failedLyrics.has(jsonPath)) {
       try {
@@ -434,6 +435,10 @@
           state.trimEnd = data.trimEnd || 0;
           state.lyrics = data.lyrics || [];
           state.synced = state.lyrics.some(l => typeof l.time === 'number');
+          if (Array.isArray(data.peaks) && data.peaks.length > 0) {
+            loadedPeaks = data.peaks;
+            track.peaks = data.peaks;
+          }
           if (data.meta && data.meta.comments) {
             $('liner-notes').textContent = data.meta.comments;
             $('note-toggle').classList.remove('hidden');
@@ -450,7 +455,7 @@
     if (visLyric) visLyric.textContent = '';
     renderQueue();
     renderLyrics();
-    drawWaveform(track.peaks || null);
+    drawWaveform(loadedPeaks || track.peaks || null);
     updateProgressUI(0, 0);
 
     // Guard against stale selection if user clicked another track while fetching lyrics
