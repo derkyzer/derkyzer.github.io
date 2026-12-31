@@ -1,0 +1,444 @@
+/* Shared UI components: buttons, pills, chapter cards, sliders, sabotage cards, thumb pads */
+
+.is-hidden {
+  display: none !important;
+}
+
+/* Buttons */
+.btn {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, transform 80ms ease;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--accent-cyan);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-sm {
+  font-size: 0.76rem;
+  padding: 4px 10px;
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.btn-accent {
+  background: var(--accent-cyan-dim);
+  border-color: rgba(34, 211, 238, 0.55);
+  color: var(--accent-cyan);
+}
+
+.btn-accent:hover,
+.btn-accent[aria-pressed="true"] {
+  background: var(--accent-cyan);
+  color: var(--text-inverse);
+}
+
+.btn-amber {
+  background: var(--accent-amber-dim);
+  border-color: rgba(245, 158, 11, 0.55);
+  color: var(--accent-amber);
+}
+
+.btn-danger {
+  background: var(--accent-red-dim);
+  border-color: rgba(251, 113, 133, 0.55);
+  color: var(--accent-red);
+}
+
+.btn-lime {
+  background: var(--accent-lime-dim);
+  border-color: rgba(74, 222, 128, 0.55);
+  color: var(--accent-lime);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Meta chips */
+.meta-chip {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  padding: 3px 9px;
+}
+
+/* Segmented Stage Tabs */
+.stage-tab {
+  appearance: none;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-panel);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: all 120ms ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.stage-tab:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.stage-tab.is-active {
+  background: var(--accent-cyan-dim);
+  border-color: rgba(34, 211, 238, 0.65);
+  color: var(--accent-cyan);
+}
+
+/* World HUD badges */
+.world-hud-top {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.hud-badge {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+  background: rgba(9, 12, 16, 0.78);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  padding: 2px 8px;
+  backdrop-filter: blur(4px);
+}
+
+.hud-badge-sim {
+  border-color: rgba(74, 222, 128, 0.45);
+  color: var(--accent-lime);
+}
+
+.hud-badge-sim.is-sterile {
+  border-color: rgba(245, 158, 11, 0.55);
+  color: var(--accent-amber);
+}
+
+.hud-badge-warn {
+  border-color: rgba(232, 121, 249, 0.65);
+  color: var(--accent-magenta);
+}
+
+/* Chapter Cards */
+.chapter-card {
+  padding: 22px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  scroll-margin-top: 76px;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.chapter-card.is-active {
+  border-color: rgba(34, 211, 238, 0.5);
+  box-shadow: var(--shadow-glow-cyan);
+}
+
+.chapter-header {
+  margin-bottom: 12px;
+}
+
+.chapter-kicker {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-cyan);
+  margin-bottom: 4px;
+}
+
+.chapter-title {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+.chapter-subtitle {
+  margin: 3px 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.chapter-body p {
+  margin: 0 0 11px;
+  font-size: 0.94rem;
+  color: var(--text-secondary);
+}
+
+.chapter-body strong {
+  color: var(--text-primary);
+}
+
+.try-this-card {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--accent-cyan-dim);
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  font-size: 0.86rem;
+  color: var(--text-primary);
+}
+
+.try-this-card::before {
+  content: "TRY THIS · ";
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent-cyan);
+  letter-spacing: 0.08em;
+}
+
+/* Inline Linked Term Pills (Prose <-> Canvas) */
+.term {
+  display: inline;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(34, 211, 238, 0.12);
+  border-bottom: 1px dashed rgba(34, 211, 238, 0.65);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+  font-weight: 500;
+}
+
+.term:hover,
+.term.is-active {
+  background: var(--accent-cyan);
+  color: var(--text-inverse);
+  border-bottom-color: transparent;
+}
+
+/* Tap-to-Pin Definition Bar at stage footer */
+.term-def-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  border: 1px solid rgba(34, 211, 238, 0.5);
+  font-size: 0.78rem;
+  color: var(--text-primary);
+  flex-shrink: 0;
+}
+
+.term-def-close {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+/* Controls Tray Primitives */
+.controls-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.control-group label {
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.control-group input[type="range"] {
+  width: 96px;
+  accent-color: var(--accent-cyan);
+  cursor: pointer;
+}
+
+.control-val {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-primary);
+  min-width: 34px;
+  text-align: right;
+}
+
+.seg-group {
+  display: inline-flex;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.seg-btn {
+  appearance: none;
+  border: none;
+  border-right: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.seg-btn:last-child {
+  border-right: none;
+}
+
+.seg-btn.is-active {
+  background: var(--accent-cyan);
+  color: var(--text-inverse);
+  font-weight: 700;
+}
+
+/* Sabotage Cards */
+.sabotage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 6px;
+  width: 100%;
+}
+
+.sabotage-card {
+  appearance: none;
+  text-align: left;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.sabotage-card strong {
+  display: block;
+  font-size: 0.74rem;
+}
+
+.sabotage-card span {
+  display: block;
+  font-size: 0.66rem;
+  color: var(--text-muted);
+}
+
+.sabotage-card.is-active {
+  border-color: var(--accent-magenta);
+  background: var(--accent-magenta-dim);
+}
+
+/* Multi-Touch Manual Flight Pads (Chapter 1) */
+.touch-pads {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: none;
+  justify-content: space-between;
+  padding: 10px;
+  pointer-events: none;
+}
+
+.panel-world.is-manual .touch-pads {
+  display: flex;
+}
+
+/* Fade softly on desktop fine pointers; prominent on coarse touch screens */
+@media (hover: hover) and (pointer: fine) {
+  .touch-pad {
+    opacity: 0.55;
+  }
+}
+
+.touch-pad {
+  pointer-events: auto;
+  width: 96px;
+  height: 64px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(34, 211, 238, 0.5);
+  background: rgba(17, 23, 34, 0.72);
+  backdrop-filter: blur(6px);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+
+.touch-pad .pad-key {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent-cyan);
+}
+
+.touch-pad .pad-sub {
+  font-size: 0.66rem;
+  color: var(--text-secondary);
+}
+
+.touch-pad.is-pressed {
+  background: rgba(34, 211, 238, 0.35);
+  border-color: var(--accent-cyan);
+}
+
+@media (max-width: 899px) {
+  .stage-tab {
+    font-size: 0.7rem;
+    padding: 4px 8px;
+  }
+
+  .chapter-card {
+    padding: 16px 14px;
+    scroll-margin-top: calc(var(--header-h-mobile) + 42dvh + 10px);
+  }
+}

@@ -1,0 +1,52 @@
+name: Neural Drones CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "projects/neural-drones/**"
+      - ".github/workflows/neural-drones-ci.yml"
+  pull_request:
+    paths:
+      - "projects/neural-drones/**"
+      - ".github/workflows/neural-drones-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify .nojekyll and relative asset paths
+        run: |
+          test -f .nojekyll
+          if grep -rnE "https?://|['\"]//[A-Za-z0-9]|(href|src)=['\"]/|from[[:space:]]+['\"]/|import[[:space:]]*\([[:space:]]*['\"]/|url\([[:space:]]*['\"]?/" projects/neural-drones/index.html projects/neural-drones/styles projects/neural-drones/src; then
+            echo "ERROR: Found external URL or leading-slash asset path."
+            exit 1
+          fi
+          echo "Static subpath check passed (.nojekyll present, 0 external/root-relative paths)."
+
+      - name: Verify gcc C99 compiler availability
+        run: gcc --version
+
+      - name: Run convergence tests
+        working-directory: projects/neural-drones
+        run: node tests/convergence.mjs
+
+      - name: Run quantization tests
+        working-directory: projects/neural-drones
+        run: node tests/quant.mjs
+
+      - name: Run C99 export smoke test
+        working-directory: projects/neural-drones
+        run: node tests/export_smoke.mjs

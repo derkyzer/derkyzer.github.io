@@ -4,7 +4,10 @@
     "title": "Allo",
     "eyebrow": "Python Agent Runtime · Microkernel",
     "summary": "Local-first Python agent runtime with a microkernel architecture, policy gates, deterministic checks, and append-only logs.",
-    "tags": ["Systems", "Architecture"],
+    "tags": [
+      "Systems",
+      "Architecture"
+    ],
     "status": "In Development",
     "accent": "cyan",
     "url": "projects/allo/",
@@ -18,7 +21,11 @@
     "title": "OFF-AXIS",
     "eyebrow": "6-DOF Zero-G Arena Shooter",
     "summary": "Interactive teaser and flight-optics prototype for a 6-DOF zero-gravity arena shooter with thermal view and flight instrumentation.",
-    "tags": ["Games", "6-DOF", "Prototype"],
+    "tags": [
+      "Games",
+      "6-DOF",
+      "Prototype"
+    ],
     "status": "Prototype",
     "accent": "yellow",
     "url": "projects/offaxis/",
@@ -32,7 +39,11 @@
     "title": "NeoByte",
     "eyebrow": "Music Archive & Player",
     "summary": "Self-contained discography player featuring era-reactive WebGL shaders, synced lyrics, liner notes, and multi-album audio streaming.",
-    "tags": ["Audio", "WebGL", "Shaders"],
+    "tags": [
+      "Audio",
+      "WebGL",
+      "Shaders"
+    ],
     "status": "In Development",
     "accent": "magenta",
     "url": "projects/neobyte/",
@@ -43,11 +54,35 @@
     "listed": true
   },
   {
+    "id": "neural-drones",
+    "title": "Neural Drones",
+    "eyebrow": "Neuroevolution · TinyML Quantization",
+    "summary": "Interactive 9-chapter explorable explanation of 3DOF thruster drone physics, 6→12→2 neuroevolution, sim-to-real failure modes, FP32→INT8→INT4 quantization, pruning, and C99 firmware export.",
+    "tags": [
+      "ML",
+      "Physics",
+      "TinyML"
+    ],
+    "status": "Live",
+    "accent": "cyan",
+    "url": "projects/neural-drones/",
+    "repo": null,
+    "image": null,
+    "featured": true,
+    "pinned": false,
+    "listed": true
+  },
+  {
     "id": "applets",
     "title": "Interactive Applets",
     "eyebrow": "Browser Experiments",
     "summary": "Self-contained browser tools: arcade games, raymarched WebGL shaders, audio labs, and an EDA logic planner.",
-    "tags": ["Games", "Shaders", "Audio", "EDA"],
+    "tags": [
+      "Games",
+      "Shaders",
+      "Audio",
+      "EDA"
+    ],
     "status": "Live",
     "accent": "magenta",
     "url": "tools/",
