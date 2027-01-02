@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Thruster Drone Neuroevolution &amp; MCU Quantization</title>
+  <meta
+    name="description"
+    content="An interactive 9-chapter explorable explanation of 2D (3DOF) drone physics, tiny neural policies, neuroevolution, sim-to-real failure modes, quantization (FP32 to INT4), pruning, and C99 firmware export."
+  />
+  <link rel="stylesheet" href="./styles/tokens.css" />
+  <link rel="stylesheet" href="./styles/layout.css" />
+  <link rel="stylesheet" href="./styles/components.css" />
+  <script data-goatcounter="https://derkyzer.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+  <header class="app-header" id="app-header">
+    <div class="header-brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-title">THRUSTER<span class="brand-sep">/</span>TINYML</span>
+      <span class="header-chapter-pill" id="header-chapter-pill">Ch 1 · Fly It Yourself</span>
+    </div>
+    <nav class="header-actions" aria-label="Primary actions">
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-sim" title="Reset current episode">
+        Reset
+      </button>
+      <button type="button" class="btn btn-accent btn-sm" id="btn-sandbox-toggle" aria-pressed="false">
+        Skip to Full Sandbox
+      </button>
+    </nav>
+  </header>
+
+  <main class="app-shell" id="app-shell" data-mode="lesson" data-mobile-tab="world">
+    <!-- Essay Column (Chapters 1–9; collapsed in Full Sandbox mode) -->
+    <section class="essay-column" id="essay-column" aria-label="Interactive lesson chapters">
+      <div class="essay-intro">
+        <p class="eyebrow">EXPLORABLE EXPLANATION · 9 CHAPTERS</p>
+        <h1 class="hero-title">Teaching a 110-Number Brain to Fly — Then Shrinking It onto a Microcontroller</h1>
+        <p class="hero-lede">
+          No cloud backend. Just 3DOF physics, 40 evolving thruster drones, and real integer quantization you can export as C99 firmware.
+        </p>
+        <div class="hero-meta">
+          <span class="meta-chip">6 → 12 → 2 MLP</span>
+          <span class="meta-chip">440 B → 55 B</span>
+          <span class="meta-chip">Deterministic PRNG</span>
+        </div>
+      </div>
+
+      <div id="chapters-mount" class="chapters-mount"></div>
+
+      <footer class="essay-footer">
+        <p>Built with pure HTML5, CSS3, ES6 modules, and Canvas 2D. Zero runtime dependencies.</p>
+      </footer>
+    </section>
+
+    <!-- Sticky Stage Column (Desktop right 58% / Mobile top 42dvh) -->
+    <aside class="stage-column" id="stage-column" aria-label="Live simulation stage">
+      <!-- Segmented Tab Bar (primary on mobile, optional focus switch on desktop) -->
+      <div class="stage-tabs" role="tablist" aria-label="Stage view">
+        <button type="button" class="stage-tab is-active" role="tab" aria-selected="true" data-tab="world" id="tab-world">
+          World
+        </button>
+        <button type="button" class="stage-tab" role="tab" aria-selected="false" data-tab="brain" id="tab-brain">
+          Brain
+        </button>
+        <button type="button" class="stage-tab" role="tab" aria-selected="false" data-tab="precision" id="tab-precision">
+          Precision
+        </button>
+        <div class="stage-telemetry-inline" id="stage-telemetry-inline">
+          <span class="tel-item"><span class="tel-label">GEN</span> <strong id="tel-gen">1</strong></span>
+          <span class="tel-item"><span class="tel-label">FIT</span> <strong id="tel-fit">0.0</strong></span>
+          <span class="tel-item"><span class="tel-label">RAM</span> <strong id="tel-ram">440 B</strong></span>
+        </div>
+      </div>
+
+      <!-- Canvas Workspace -->
+      <div class="stage-views">
+        <!-- World Arena Panel -->
+        <div class="stage-panel panel-world is-mobile-active" id="panel-world" data-panel="world">
+          <canvas id="world-canvas" class="sim-canvas" aria-label="2D thruster drone physics arena"></canvas>
+
+          <div class="world-hud-top">
+            <span class="hud-badge" id="hud-mode-badge">Single Policy</span>
+            <span class="hud-badge hud-badge-sim" id="hud-sim-badge">Realistic Sim</span>
+            <span class="hud-badge hud-badge-warn is-hidden" id="hud-sabotage-badge"></span>
+          </div>
+
+          <!-- Mobile Multi-Touch Manual Flight Pads (visible in manual mode on coarse pointers) -->
+          <div class="touch-pads" id="touch-pads" aria-label="Manual thruster touch controls">
+            <button type="button" class="touch-pad touch-pad-left" id="pad-left" aria-label="Fire left thruster">
+              <span class="pad-key">L</span>
+              <span class="pad-sub">Left Nozzle</span>
+            </button>
+            <button type="button" class="touch-pad touch-pad-right" id="pad-right" aria-label="Fire right thruster">
+              <span class="pad-key">R</span>
+              <span class="pad-sub">Right Nozzle</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Lower Drawer: Brain | Precision + Sparkline -->
+        <div class="stage-subgrid">
+          <div class="stage-panel panel-brain" id="panel-brain" data-panel="brain">
+            <div class="panel-header">
+              <span>Live Brain <small>6 → <em id="brain-h-label">12</em> → 2</small></span>
+              <span class="panel-stat" id="brain-params-stat">110 params</span>
+            </div>
+            <canvas id="brain-canvas" class="sim-canvas" aria-label="Live neural network activations"></canvas>
+          </div>
+
+          <div class="stage-panel panel-precision" id="panel-precision" data-panel="precision">
+            <div class="panel-header">
+              <span>Quantization Ruler</span>
+              <span class="panel-stat" id="precision-stat">FP32 · 440 B</span>
+            </div>
+            <canvas id="quant-canvas" class="sim-canvas" aria-label="FP32 to INT8 to INT4 quantization ruler"></canvas>
+          </div>
+        </div>
+
+        <!-- Fitness Sparkline Strip -->
+        <div class="sparkline-strip" id="sparkline-mount" aria-label="Generation fitness sparkline"></div>
+      </div>
+
+      <!-- Context-Aware Controls Tray (Track C populates/updates) -->
+      <div class="controls-tray" id="controls-mount" aria-label="Simulation controls"></div>
+
+      <!-- Tap-to-Pin Term Definition Bar -->
+      <div class="term-def-bar is-hidden" id="term-def-bar" role="status" aria-live="polite">
+        <span class="term-def-text" id="term-def-text"></span>
+        <button type="button" class="term-def-close" id="term-def-close" aria-label="Clear highlight">×</button>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

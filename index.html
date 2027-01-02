@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<!-- Kyzer Weber · Vanilla HTML/CSS/JS + WebGL · Press Ctrl+K -->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<script>
+try{var t=localStorage.getItem('kyzer_theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}
+</script>
+<title>KYZER · Electronics &amp; Creative Technology</title>
+<meta name="description" content="Kyzer Weber — electronics engineering technician and creative technologist in Huntsville, AL. Experiments in Python, graphics pipelines, DSP audio, hardware, and interactive tools.">
+<meta property="og:title" content="KYZER · Electronics &amp; Creative Technology">
+<meta property="og:description" content="Experiments, projects, notes, and browser tools by Kyzer Weber — spanning precision electronics, creative code, graphics pipelines, and audio.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://kyzerweber.com/">
+<meta property="og:url" content="https://kyzerweber.com/">
+<meta property="og:image" content="https://kyzerweber.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="KYZER · Electronics &amp; Creative Technology">
+<meta name="twitter:description" content="Experiments, projects, notes, and browser tools by Kyzer Weber — spanning precision electronics, creative code, graphics pipelines, and audio.">
+<meta name="twitter:image" content="https://kyzerweber.com/og-image.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/theme.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/command-palette.css">
+<link rel="stylesheet" href="assets/css/home.css">
+<link rel="stylesheet" href="assets/css/dsp-scope.css">
+<link rel="stylesheet" href="assets/css/stress-bands.css">
+</head>
+
+
+<body class="dark-mode home-page">
+
+
+<!-- @partial:header -->
+<!-- Calibrated Title Bar -->
+<header class="title-bar">
+  <div class="nav-colophon-tag">
+    <div class="brand-cmy-static" aria-hidden="true">
+      <span class="swatch-rect rect-cyan"></span>
+      <span class="swatch-rect rect-magenta"></span>
+      <span class="swatch-rect rect-yellow"></span>
+    </div>
+  </div>
+
+
+  <canvas class="orbit-ring-canvas orbit-ring-canvas--back" id="orbitRingBack" aria-hidden="true"></canvas>
+
+  <svg class="hero-logo" id="heroLogo" viewBox="100 0 400 120" aria-label="KYZER WEBER Logo">
+    <defs>
+      <!-- Clip for upper/back half of rotated orbit (local ellipse center is y=40) -->
+      <clipPath id="orbitBackClip">
+        <rect x="240" y="10" width="120" height="30" />
+      </clipPath>
+      <!-- Clip for lower/front half of rotated orbit (local ellipse center is y=40) -->
+      <clipPath id="orbitFrontClip">
+        <rect x="240" y="40" width="120" height="44" />
+      </clipPath>
+    </defs>
+
+    <!-- Modern Tactical Accent Flourishes (Uniform transparency across all framing elements) -->
+    <g class="hero-flourish" id="heroFlourish">
+      <!-- Tactical Corner Crop Brackets (Taller vertical arm profile with generous padding) -->
+      <path id="flourishBracketTL" class="flourish-cmy" d="M 124 38 L 124 14 L 134 14" fill="none" stroke="var(--magenta)" stroke-width="1.2" />
+      <path id="flourishBracketBL" class="flourish-cmy" d="M 124 80 L 124 104 L 134 104" fill="none" stroke="var(--yellow)" stroke-width="1.2" />
+      <path id="flourishBracketTR" class="flourish-cmy" d="M 466 14 L 476 14 L 476 38" fill="none" stroke="var(--cyan)" stroke-width="1.2" />
+      <path id="flourishBracketBR" class="flourish-cmy" d="M 466 104 L 476 104 L 476 80" fill="none" stroke="var(--magenta)" stroke-width="1.2" />
+
+      <!-- Floating Precision Reticle Crosshairs (Colors randomized away from nearest letter) -->
+      <g class="flourish-blast-wrap" data-blast-id="reticle-1">
+        <g class="tactical-reticle reticle-1 flourish-cmy-group">
+          <line x1="-5" y1="0" x2="5" y2="0" stroke="var(--yellow)" stroke-width="1.1" />
+          <line x1="0" y1="-5" x2="0" y2="5" stroke="var(--yellow)" stroke-width="1.1" />
+          <circle r="2.2" fill="none" stroke="var(--yellow)" stroke-width="0.8" />
+        </g>
+      </g>
+      <g class="flourish-blast-wrap" data-blast-id="reticle-2">
+        <g class="tactical-reticle reticle-2 flourish-cmy-group">
+          <line x1="-4" y1="0" x2="4" y2="0" stroke="var(--cyan)" stroke-width="1.1" />
+          <line x1="0" y1="-4" x2="0" y2="4" stroke="var(--cyan)" stroke-width="1.1" />
+        </g>
+      </g>
+
+      <!-- Subtle Tactical Grey Bench Accents (Same uniform flourish transparency) -->
+      <g class="tactical-grey-accents">
+        <!-- Top Center Reticle Crosshair -->
+        <line x1="295" y1="14" x2="305" y2="14" stroke="var(--text-dim)" stroke-width="0.9" />
+        <line x1="300" y1="9" x2="300" y2="19" stroke="var(--text-dim)" stroke-width="0.9" />
+        <circle cx="300" cy="14" r="1.6" fill="none" stroke="var(--text-dim)" stroke-width="0.6" />
+
+        <!-- Micro Technical Annotation -->
+        <text x="142" y="15" font-family="'JetBrains Mono', monospace" font-size="5" font-weight="600" fill="var(--text-dim)" letter-spacing="0.12em">REF.01</text>
+
+        <!-- Segment Level Indicator (3 micro pips) -->
+        <rect x="344" y="12" width="3" height="3" fill="var(--text-dim)" />
+        <rect x="349" y="12" width="3" height="3" fill="var(--text-dim)" />
+        <rect x="354" y="12" width="3" height="3" fill="none" stroke="var(--text-dim)" stroke-width="0.7" />
+
+        <!-- 45-degree Tactical Chamfer Alignment Ticks -->
+        <line x1="130" y1="26" x2="135" y2="31" stroke="var(--text-dim)" stroke-width="0.8" />
+        <line x1="465" y1="87" x2="470" y2="92" stroke="var(--text-dim)" stroke-width="0.8" />
+
+        <!-- Bottom Center Fiducial -->
+        <circle cx="300" cy="107" r="1.2" fill="var(--text-dim)" />
+        <line x1="292" y1="107" x2="308" y2="107" stroke="var(--text-dim)" stroke-width="0.6" stroke-dasharray="1 2" />
+      </g>
+
+      <!-- Stepped Calibration / Vernier Scale (Increased width & stroke) -->
+      <path id="flourishVernier" d="M 168 108 L 248 108 M 168 108 L 168 103 M 184 108 L 184 104 M 200 108 L 200 103 M 216 108 L 216 104 M 232 108 L 232 103 M 248 108 L 248 104" fill="none" stroke="var(--text-dim)" stroke-width="1.3" />
+
+      <!-- Tactical Diamond Accent Pip (Uniform transparency) -->
+      <g class="flourish-blast-wrap" data-blast-id="diamond">
+        <polygon id="flourishDiamond" class="flourish-cmy flourish-pulse" points="412,14 416,18 412,22 408,18" fill="none" stroke="var(--cyan)" stroke-width="1.1" />
+      </g>
+
+      <!-- Technical Annotation in Micro Mono -->
+      <text id="flourishEdaText" x="372" y="107" font-family="'JetBrains Mono', monospace" font-size="6.5" font-weight="600" fill="var(--text-dim)" letter-spacing="0.08em">EDA BENCH</text>
+
+      <!-- Dynamic Accent Shapes Moving Around Hero Text (Color randomized) -->
+      <g class="flourish-blast-wrap" data-blast-id="drift-1">
+        <g class="hero-moving-shape shape-drift-1 flourish-cmy-group">
+          <polygon points="0,-7 6,0 0,7 -6,0" fill="none" stroke="var(--magenta)" stroke-width="1.3" />
+          <circle cx="0" cy="0" r="1.5" fill="var(--magenta)" />
+        </g>
+      </g>
+      <g class="flourish-blast-wrap" data-blast-id="drift-2">
+        <g class="hero-moving-shape shape-drift-2 flourish-cmy-group">
+          <line x1="-5" y1="0" x2="5" y2="0" stroke="var(--yellow)" stroke-width="1.2" />
+          <line x1="0" y1="-5" x2="0" y2="5" stroke="var(--yellow)" stroke-width="1.2" />
+          <rect x="-3" y="-3" width="6" height="6" fill="none" stroke="var(--yellow)" stroke-width="0.8" />
+        </g>
+      </g>
+      <g class="flourish-blast-wrap" data-blast-id="drift-3">
+        <g class="hero-moving-shape shape-drift-3 flourish-cmy-group">
+          <circle r="3" fill="none" stroke="var(--cyan)" stroke-width="1.2" />
+          <line x1="0" y1="-5" x2="0" y2="-8" stroke="var(--cyan)" stroke-width="1" />
+        </g>
+      </g>
+      <g class="flourish-blast-wrap" data-blast-id="drift-4">
+        <g class="hero-moving-shape shape-drift-4 flourish-cmy-group">
+          <path d="M -4 -3 L 4 -3 L 4 3 L -4 3" fill="none" stroke="var(--yellow)" stroke-width="1.1" />
+        </g>
+      </g>
+    </g>
+
+    <!-- Hero Letters Group (Shifted down with generous vertical padding above and below) -->
+    <g transform="translate(0, 14)" font-family="'JetBrains Mono', 'Inter', monospace" font-weight="700" font-size="82" letter-spacing="0">
+      <!-- WEBER Stepped Luminance Underlay (Slots 1, 2, 3) -->
+      <text x="164" y="70" text-anchor="middle" class="glyph-web-w" id="glyphW" fill="var(--weber-w)" opacity="1">W</text>
+      <text x="232" y="70" text-anchor="middle" class="glyph-web-e" id="glyphE" fill="var(--weber-e1)" opacity="1">E</text>
+      <text x="300" y="70" text-anchor="middle" class="glyph-web-b" id="glyphB" fill="var(--weber-b)" opacity="1">B</text>
+
+      <!-- KY CMY Overlay (Slots 1, 2) -->
+      <text x="164" y="70" text-anchor="middle" class="glyph-k voltage-startup" id="glyphK" fill="var(--cyan)">K</text>
+      <text x="232" y="70" text-anchor="middle" class="glyph-y voltage-startup" id="glyphY" fill="var(--magenta)">Y</text>
+
+      <!-- Z Glyph (Layered Between Dual-Canvas 3D Orbital Ring Back & Front Layers) -->
+      <text x="300" y="70" text-anchor="middle" class="glyph-z voltage-startup" id="glyphZ" fill="var(--yellow)">Z</text>
+
+      <!-- Interactive hit target synced to 3D-projected orbiting dot (pointer-only, excluded from Tab order) -->
+      <g class="orbit-dot-trigger" id="orbitDotTrigger" aria-hidden="true" focusable="false" transform="translate(300 54)" opacity="1">
+        <circle class="orbit-dot-hit" r="18" fill="transparent" />
+        <circle class="orbit-dot-focus" r="6.8" fill="none" stroke="none" stroke-width="0" />
+      </g>
+
+      <!-- Shared ER Suffix (Slots 4, 5) with Voltage Startup Flicker -->
+      <!-- Forked duplicate E (hidden at rest, matches primary E base value --weber-e2, completes W-E-B-E-R only during Preset #1) -->
+      <text x="368" y="70" text-anchor="middle" class="glyph-web-e2" id="glyphWebE2" fill="var(--weber-e2)" aria-hidden="true" opacity="0" style="display: none; pointer-events: none;">E</text>
+      <text x="368" y="70" text-anchor="middle" class="glyph-shared-e voltage-startup" id="glyphSharedE" fill="var(--weber-e2)">E</text>
+      <text x="436" y="70" text-anchor="middle" class="glyph-shared-r voltage-startup" id="glyphSharedR" fill="var(--weber-r)">R</text>
+    </g>
+  </svg>
+  <canvas class="orbit-ring-canvas orbit-ring-canvas--front" id="orbitRingFront" aria-hidden="true"></canvas>
+  <a href="./search/" class="search-toggle chroma-hover" id="searchToggle" aria-label="Search site" title="Search (Ctrl+K or /)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+      <circle cx="10.5" cy="10.5" r="6.5" stroke="var(--magenta)"></circle>
+      <line x1="15.5" y1="15.5" x2="21" y2="21" stroke="var(--cyan)"></line>
+    </svg>
+  </a>
+  <button class="a11y-toggle chroma-hover" id="a11yToggle" aria-label="Accessibility Settings" title="Accessibility Settings" data-tooltip="Accessibility Options">
+    <svg viewBox="0 0 160 160" role="img" aria-label="Accessibility Settings Icon">
+      <circle cx="80" cy="40" r="14" fill="var(--cyan)"></circle>
+      <path d="M 45 65 L 115 65 M 80 65 L 80 110 M 80 110 L 55 150 M 80 110 L 105 150" stroke="var(--yellow)" stroke-width="8" stroke-linecap="round"></path>
+    </svg>
+  </button>
+  <button class="tray-toggle chroma-hover" id="trayToggle" aria-label="Open Navigation Drawer">☰</button>
+</header>
+<!-- /@partial:header -->
+
+
+<!-- @partial:drawer -->
+<div class="content-tray" id="contentTray">
+  <nav class="icon-links" aria-label="Navigation Drawer">
+    <a href="./projects/" aria-label="Projects">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Projects Icon">
+        <title>Projects</title>
+        <defs>
+          <linearGradient id="gradient0" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="var(--cyan)" />
+            <stop offset="1" stop-color="var(--magenta)" />
+          </linearGradient>
+        </defs>
+        <rect fill="none" stroke="url(#gradient0)" stroke-width="6" height="50" width="80" x="40" y="55"></rect>
+        <line stroke="url(#gradient0)" stroke-width="6" x1="55" x2="105" y1="40" y2="40"></line>
+        <circle cx="80" cy="80" fill="var(--cyan)" r="8"></circle>
+      </svg>
+      <span class="drawer-label">Projects</span>
+    </a>
+    <a href="./systems/" aria-label="Systems">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Systems Icon">
+        <title>Systems</title>
+        <line stroke="var(--heading-color)" stroke-width="5" x1="80" y1="48" x2="48" y2="108"></line>
+        <line stroke="var(--heading-color)" stroke-width="5" x1="80" y1="48" x2="112" y2="108"></line>
+        <line stroke="var(--cyan)" stroke-width="4" x1="48" y1="108" x2="112" y2="108"></line>
+        <circle cx="80" cy="48" r="12" fill="none" stroke="var(--cyan)" stroke-width="6"></circle>
+        <circle cx="48" cy="108" r="11" fill="none" stroke="var(--magenta)" stroke-width="6"></circle>
+        <circle cx="112" cy="108" r="11" fill="none" stroke="var(--yellow)" stroke-width="6"></circle>
+      </svg>
+      <span class="drawer-label">Systems</span>
+    </a>
+    <a href="./tools/" aria-label="Tools">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Tools Icon">
+        <title>Tools</title>
+        <polygon fill="none" stroke="var(--cyan)" stroke-width="6" points="80,45 115,115 45,115"></polygon>
+        <circle cx="80" cy="90" fill="var(--magenta)" r="10"></circle>
+      </svg>
+      <span class="drawer-label">Tools</span>
+    </a>
+    <a href="./visuals/" aria-label="Visuals">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Visuals Icon">
+        <title>Visuals</title>
+        <polyline fill="none" stroke="var(--cyan)" stroke-width="6" points="40,66 40,48 58,48"></polyline>
+        <polyline fill="none" stroke="var(--cyan)" stroke-width="6" points="102,48 120,48 120,66"></polyline>
+        <polyline fill="none" stroke="var(--cyan)" stroke-width="6" points="40,94 40,112 58,112"></polyline>
+        <polyline fill="none" stroke="var(--cyan)" stroke-width="6" points="102,112 120,112 120,94"></polyline>
+        <circle cx="80" cy="80" r="18" fill="none" stroke="var(--magenta)" stroke-width="6"></circle>
+        <circle cx="80" cy="80" r="7" fill="var(--yellow)"></circle>
+      </svg>
+      <span class="drawer-label">Visuals</span>
+    </a>
+    <a href="#" id="themeToggle" aria-label="Toggle Theme">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Theme Toggle Icon">
+        <title>Toggle Theme</title>
+        <circle cx="80" cy="80" fill="none" stroke="var(--yellow)" stroke-width="6" r="30"></circle>
+        <circle cx="80" cy="80" fill="var(--cyan)" r="14"></circle>
+        <line stroke="var(--magenta)" stroke-width="4" x1="80" x2="80" y1="35" y2="45"></line>
+        <line stroke="var(--magenta)" stroke-width="4" x1="80" x2="80" y1="115" y2="125"></line>
+        <line stroke="var(--magenta)" stroke-width="4" x1="35" x2="45" y1="80" y2="80"></line>
+        <line stroke="var(--magenta)" stroke-width="4" x1="115" x2="125" y1="80" y2="80"></line>
+      </svg>
+      <span class="drawer-label">Theme</span>
+    </a>
+    <a href="./blog/" aria-label="Notes">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Notes Icon">
+        <title>Notes</title>
+        <defs>
+          <linearGradient id="gradient1" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="var(--magenta)" />
+            <stop offset="1" stop-color="var(--yellow)" />
+          </linearGradient>
+        </defs>
+        <rect fill="none" stroke="url(#gradient1)" stroke-width="6" height="70" width="60" x="50" y="45"></rect>
+        <line stroke="var(--heading-color)" stroke-width="4" x1="65" x2="95" y1="65" y2="65"></line>
+        <line stroke="var(--heading-color)" stroke-width="4" x1="65" x2="95" y1="85" y2="85"></line>
+        <line stroke="var(--heading-color)" stroke-width="4" x1="65" x2="85" y1="105" y2="105"></line>
+      </svg>
+      <span class="drawer-label">Notes</span>
+    </a>
+    <a href="./contact/" aria-label="Contact">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Contact Icon">
+        <title>Contact</title>
+        <rect fill="none" stroke="var(--yellow)" stroke-width="6" height="50" width="70" x="45" y="55"></rect>
+        <polyline fill="none" stroke="var(--cyan)" stroke-width="5" points="45,55 80,85 115,55"></polyline>
+      </svg>
+      <span class="drawer-label">Contact</span>
+    </a>
+  </nav>
+</div>
+<!-- /@partial:drawer -->
+
+<!-- @partial:a11y -->
+<div class="tray-a11y-panel" id="a11yPanel" aria-label="Accessibility Controls">
+  <div class="tray-a11y-header">
+    <span>ACCESSIBILITY</span>
+    <span style="font-size: 11px; color: var(--text-dim);">PREFERENCES</span>
+  </div>
+  <label class="tray-a11y-row">
+    <span>Reduced Motion</span>
+    <input type="checkbox" id="a11yReduceMotion" />
+  </label>
+  <label class="tray-a11y-row">
+    <span>High Contrast Borders</span>
+    <input type="checkbox" id="a11yHighContrast" />
+  </label>
+  <label class="tray-a11y-row">
+    <span>Disable Grid Waves</span>
+    <input type="checkbox" id="a11yDisableWaves" />
+  </label>
+  <label class="tray-a11y-row">
+    <span>Reader Friendly</span>
+    <input type="checkbox" id="a11yReaderFriendly" />
+  </label>
+  <label class="tray-a11y-row">
+    <span>Low Power Mode</span>
+    <input type="checkbox" id="a11yLowPower" />
+  </label>
+</div>
+<!-- /@partial:a11y -->
+
+
+<div class="tooltip" id="iconTooltip"></div>
+
+
+<div id="pageWrapper">
+  <div class="content-divider"></div>
+  <main>
+    <!-- Tactical Hero Cue Stack (Scope Trigger above Scroll Cue) -->
+    <div class="hero-cue-stack" id="heroCueStack">
+      <button
+        type="button"
+        class="scope-trigger chroma-hover"
+        id="scopeTrigger"
+        aria-expanded="false"
+        aria-controls="scopeDrawer"
+        title="Open interactive Signal / Filter Scope"
+      >
+        <svg class="scope-trigger-wave" viewBox="0 0 24 12" fill="none" aria-hidden="true">
+          <path d="M1 6 C4 1, 7 1, 10 6 C13 11, 16 11, 19 6 C20.5 3.5, 22 3.5, 23 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span>Signal Scope</span>
+        <span class="scope-trigger-dot" aria-hidden="true"></span>
+      </button>
+      <div class="scroll-cue" id="scrollCue" aria-hidden="true">
+        <span class="scroll-cue-label">SCROLL</span>
+        <span class="scroll-cue-arrow-wrap">
+          <svg class="scroll-cue-arrow" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+            <path d="M 3 6 L 8 11 L 13 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+      </div>
+    </div>
+
+    <!-- Collapsible Midpage Signal / Filter Scope Drawer -->
+    <section class="scope-drawer" id="scopeDrawer" aria-hidden="true" aria-label="Interactive Signal and Filter Scope">
+      <div class="scope-drawer-inner">
+        <div class="tech-panel panel-brackets glow-container scope-drawer-panel">
+          <span class="bracket-tr"></span>
+          <span class="bracket-bl"></span>
+          <div class="scope-drawer-meta">
+            <span class="pip pip-cyan live-pip"></span>
+            <span>LAB · SIGNAL / FILTER SCOPE</span>
+            <div class="scope-meta-actions">
+              <button type="button" class="scope-close-btn" id="scopeCloseBtn" aria-label="Close Signal Scope drawer">Close ×</button>
+            </div>
+          </div>
+
+          <div class="dsp-widget" id="dspScope" tabindex="0">
+            <div class="dsp-header">
+              <div class="dsp-title-wrap">
+                <div class="dsp-title">Live DSP Bench</div>
+                <div class="dsp-note-pill" id="dspNotePill">A3</div>
+              </div>
+              <div class="dsp-actions">
+                <button type="button" class="dsp-btn wave-btn active" data-wave="sawtooth">Saw</button>
+                <button type="button" class="dsp-btn wave-btn" data-wave="square">Sq</button>
+                <button type="button" class="dsp-btn wave-btn" data-wave="triangle">Tri</button>
+                <button type="button" class="dsp-btn wave-btn" data-wave="sine">Sin</button>
+                <button type="button" class="dsp-btn mic-btn" id="dspMicToggle" title="Use live microphone input" aria-pressed="false">Mic</button>
+                <div class="dsp-divider"></div>
+                <button type="button" class="dsp-btn hold-btn" id="dspHoldToggle" title="Freeze trace (Space)" aria-pressed="false">Hold</button>
+                <button type="button" class="dsp-btn audio-btn" id="dspAudioToggle" aria-pressed="false">Audio: Off</button>
+              </div>
+            </div>
+
+            <div class="dsp-screens">
+              <div class="screen-box">
+                <div class="screen-overlay-top">
+                  <div class="screen-label" id="dspWaveLabel"><span>TIME</span> · TRIGGERED</div>
+                  <div class="screen-overlay-actions">
+                    <button type="button" class="screen-chip draw-chip" id="dspDrawToggle" title="Sketch your own waveform" aria-pressed="false">Draw</button>
+                    <button type="button" class="screen-chip" id="dspViewToggle" title="Cycle view: Scope / Epicycles / X-Y Phase">Epicycles</button>
+                  </div>
+                </div>
+                <canvas id="dspWaveCanvas"></canvas>
+              </div>
+              <div class="screen-box">
+                <div class="screen-overlay-top">
+                  <div class="screen-label fft"><span>FFT</span> · BODE / LOG</div>
+                  <button type="button" class="screen-chip filter-chip" id="dspFilterToggle" title="Cycle filter mode">LPF 12dB</button>
+                </div>
+                <canvas id="dspFftCanvas"></canvas>
+              </div>
+            </div>
+
+            <div class="dsp-controls">
+              <div class="control-group">
+                <div class="control-header">
+                  <span>Fundamental</span>
+                  <span class="control-val" id="dspFreqVal">220 Hz</span>
+                </div>
+                <input type="range" id="dspFreqSlider" min="55" max="1200" step="1" value="220" aria-label="Fundamental frequency">
+              </div>
+              <div class="control-group">
+                <div class="control-header">
+                  <span>Filter Cutoff</span>
+                  <span class="control-val cutoff" id="dspCutoffVal">1.80 kHz</span>
+                </div>
+                <input type="range" class="cutoff-slider" id="dspCutoffSlider" min="0" max="1000" step="1" value="670" aria-label="Filter cutoff frequency">
+              </div>
+              <div class="control-group">
+                <div class="control-header">
+                  <span>Resonance (Q)</span>
+                  <span class="control-val res" id="dspQVal">1.60</span>
+                </div>
+                <input type="range" class="q-slider" id="dspQSlider" min="0" max="1000" step="1" value="350" aria-label="Filter resonance Q">
+              </div>
+            </div>
+
+            <!-- Touch-only 1-octave ribbon mini-keyboard (hidden on desktop fine pointers) -->
+            <div class="dsp-touch-keys" id="dspTouchKeys" role="group" aria-label="Touch synthesizer keyboard">
+              <button type="button" class="dsp-oct-btn" id="dspOctDown" aria-label="Octave down">−</button>
+              <div class="dsp-key-strip" id="dspKeyStrip">
+                <button type="button" class="dsp-key" data-semi="0" aria-label="C">C</button>
+                <button type="button" class="dsp-key is-sharp" data-semi="1" aria-label="C sharp">C#</button>
+                <button type="button" class="dsp-key" data-semi="2" aria-label="D">D</button>
+                <button type="button" class="dsp-key is-sharp" data-semi="3" aria-label="D sharp">D#</button>
+                <button type="button" class="dsp-key" data-semi="4" aria-label="E">E</button>
+                <button type="button" class="dsp-key" data-semi="5" aria-label="F">F</button>
+                <button type="button" class="dsp-key is-sharp" data-semi="6" aria-label="F sharp">F#</button>
+                <button type="button" class="dsp-key" data-semi="7" aria-label="G">G</button>
+                <button type="button" class="dsp-key is-sharp" data-semi="8" aria-label="G sharp">G#</button>
+                <button type="button" class="dsp-key" data-semi="9" aria-label="A">A</button>
+                <button type="button" class="dsp-key is-sharp" data-semi="10" aria-label="A sharp">A#</button>
+                <button type="button" class="dsp-key" data-semi="11" aria-label="B">B</button>
+                <button type="button" class="dsp-key" data-semi="12" aria-label="High C">C</button>
+              </div>
+              <button type="button" class="dsp-oct-btn" id="dspOctUp" aria-label="Octave up">+</button>
+            </div>
+
+            <div class="dsp-footer">
+              <div class="dsp-status" id="dspStatusLine" aria-live="polite">
+                Drag yellow node for <strong>Cutoff / Q</strong> · Dbl-click screens to cycle modes
+              </div>
+              <div class="dsp-status dsp-hint-desktop">
+                <strong>Shift+drag</strong> draw wave · Keys <strong>A–K</strong> · <strong>Z/X</strong> oct · <strong>Space</strong> hold
+              </div>
+              <div class="dsp-status dsp-hint-touch">
+                Tap <strong>Draw</strong> to sketch · Slide keys to play · Drag wave for pitch
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hero / Introductory Section -->
+    <div class="hero-stage-3d" id="heroStage3d">
+    <section class="tech-panel panel-brackets glow-container hero-section" id="heroSection">
+      <div class="hero-3d-plane hero-3d-shadow" aria-hidden="true"></div>
+      <div class="hero-3d-plane hero-3d-fill" aria-hidden="true"></div>
+      <div class="hero-3d-plane hero-3d-border" aria-hidden="true"></div>
+      <span class="bracket-tr"></span>
+      <span class="bracket-bl"></span>
+      <div class="panel-meta">
+        <span class="pip pip-cyan"></span>
+        <span class="meta-label">00 · INTRO</span>
+        <span class="meta-end coord">SOUTHEAST US</span>
+      </div>
+
+
+      <div class="hero-tagline chroma-hover">Electronics Engineering Technician &amp; Creative Technologist</div>
+      <h1 class="hero-title chroma-hover">Hi, Welcome, Hello.</h1>
+      <p class="hero-copy">
+        A playground for my experiments, custom tools, and interactive visual ideas.
+      </p>
+
+
+      <div class="hero-cta-row">
+        <a href="./projects/" class="btn btn-primary">Projects <span class="arrow" aria-hidden="true">→</span></a>
+        <a href="./tools/" class="btn btn-primary btn-magenta">Tools <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+
+
+      <div class="colophon-strip">
+        <span class="colophon-label">STACK</span>
+        <a class="colophon-item colophon-link" href="./search/?tag=Systems">Systems</a>
+        <span class="colophon-sep">·</span>
+        <a class="colophon-item colophon-link" href="./search/?tag=Audio">Audio</a>
+        <span class="colophon-sep">·</span>
+        <a class="colophon-item colophon-link" href="./search/?tag=DSP">DSP</a>
+        <span class="colophon-sep">·</span>
+        <a class="colophon-item colophon-link" href="./search/?tag=EDA">EDA</a>
+        <span class="colophon-sep">·</span>
+        <a class="colophon-item colophon-link" href="./search/?tag=Shaders">Shaders</a>
+        <span class="colophon-sep">·</span>
+        <a class="colophon-item colophon-link" href="./search/?tag=UI%2FUX">UI/UX</a>
+        <button type="button" class="palette-hint-btn" data-open-palette title="Open command palette" aria-label="Open command palette (Ctrl+K)">
+          <kbd class="palette-hint-kbd">Ctrl+K</kbd>
+          <span>Palette</span>
+        </button>
+      </div>
+    </section>
+    </div>
+
+
+    <!-- Clipped WebGL Photoelastic Stress-Bands Accent Divider (collapses cleanly if WebGL unavailable) -->
+    <div class="stress-bands-strip" data-stress-bands-slot aria-hidden="true"></div>
+
+
+    <!-- Featured Projects Section (01 · FEATURED) -->
+    <section class="tech-panel panel-brackets glow-container featured-section" id="featuredProjects">
+      <span class="bracket-tr"></span>
+      <span class="bracket-bl"></span>
+      <div class="panel-meta">
+        <span class="pip pip-yellow"></span>
+        <span class="meta-label">01 · FEATURED</span>
+        <span class="meta-end coord">SELECTED WORK</span>
+      </div>
+
+      <div class="featured-header">
+        <h2 class="section-heading chroma-hover">Featured Projects</h2>
+        <a href="projects/" class="btn btn-ghost">All projects <span class="arrow">→</span></a>
+      </div>
+
+      <div class="featured-grid cmy-cycle" id="featuredProjectsGrid">
+        <!-- @partial:featured-projects -->
+        <article class="featured-card project-card panel-inset has-telemetry">
+            <div class="featured-card-media-wrap">
+              <img class="featured-card-media featured-slide is-active" src="./assets/img/previews/allo.webp" alt="Allo" width="960" height="540" decoding="async" />
+            </div>
+            <div class="featured-card-top">
+              <span class="featured-eyebrow">Python Agent Runtime · Microkernel</span>
+              <span class="featured-status">In Development</span>
+            </div>
+            <h3 class="featured-title">Allo</h3>
+            <p class="featured-summary">Local-first Python agent runtime with a microkernel architecture, policy gates, deterministic checks, and append-only logs.</p>
+            <ul class="featured-tags" aria-label="Tags">
+              <li><a class="featured-tag" href="./search/?tag=Systems">Systems</a></li>
+              <li><a class="featured-tag" href="./search/?tag=Architecture">Architecture</a></li>
+            </ul>
+            <div class="featured-actions">
+              <a href="./projects/allo/" class="btn btn-primary">Open Allo <span class="arrow" aria-hidden="true">↗</span></a>
+            </div>
+          <div class="telemetry-peek" aria-hidden="true">
+            <div class="telemetry-peek-head">
+              <span class="telemetry-role">Python Agent Runtime · Microkernel</span>
+              <span class="telemetry-sig-label">16:9 FEED</span>
+            </div>
+            <div class="telemetry-peek-actions">
+              <a href="./projects/allo/" class="telemetry-action-link" tabindex="-1">OPEN PROJECT ↗</a>
+            </div>
+          </div>
+          </article>
+
+        <article class="featured-card project-card panel-inset has-telemetry">
+            <div class="featured-card-media-wrap">
+              <img class="featured-card-media featured-slide is-active" src="./assets/img/previews/offaxis-01.webp" alt="OFF-AXIS" width="960" height="540" decoding="async" />
+              <img class="featured-card-media featured-slide" src="./assets/img/previews/offaxis-02.webp" alt="" width="960" height="540" decoding="async" aria-hidden="true" />
+              <img class="featured-card-media featured-slide" src="./assets/img/previews/offaxis-03.webp" alt="" width="960" height="540" decoding="async" aria-hidden="true" />
+              <img class="featured-card-media featured-slide" src="./assets/img/previews/offaxis-04.webp" alt="" width="960" height="540" decoding="async" aria-hidden="true" />
+              <span class="card-frame-counter" aria-hidden="true">01 / 04</span>
+              <button type="button" class="card-frame-cycle-btn" aria-label="Next preview frame (1 of 4)">01 / 04 ▸</button>
+              <span class="card-frame-live" aria-live="polite" aria-atomic="true"></span>
+            </div>
+            <div class="featured-card-top">
+              <span class="featured-eyebrow">6-DOF Zero-G Arena Shooter</span>
+              <span class="featured-status">Prototype</span>
+            </div>
+            <h3 class="featured-title">OFF-AXIS</h3>
+            <p class="featured-summary">Interactive teaser and flight-optics prototype for a 6-DOF zero-gravity arena shooter with thermal view and flight instrumentation.</p>
+            <ul class="featured-tags" aria-label="Tags">
+              <li><a class="featured-tag" href="./search/?tag=Games">Games</a></li>
+              <li><a class="featured-tag" href="./search/?tag=6-DOF">6-DOF</a></li>
+              <li><a class="featured-tag" href="./search/?tag=Prototype">Prototype</a></li>
+            </ul>
+            <div class="featured-actions">
+              <a href="./projects/offaxis/" class="btn btn-primary btn-magenta">Open OFF-AXIS <span class="arrow" aria-hidden="true">↗</span></a>
+            </div>
+          <div class="telemetry-peek" aria-hidden="true">
+            <div class="telemetry-peek-head">
+              <span class="telemetry-role">6-DOF Zero-G Arena Shooter</span>
+              <span class="telemetry-sig-label">4 FRAMES</span>
+            </div>
+            <div class="telemetry-peek-actions">
+              <a href="./projects/offaxis/" class="telemetry-action-link" tabindex="-1">OPEN PROJECT ↗</a>
+            </div>
+          </div>
+          </article>
+
+        <article class="featured-card project-card panel-inset has-telemetry">
+            <div class="featured-card-media-wrap">
+              <img class="featured-card-media featured-slide is-active" src="./assets/img/previews/neural-drones.webp" alt="Neural Drones" width="960" height="540" decoding="async" />
+            </div>
+            <div class="featured-card-top">
+              <span class="featured-eyebrow">Neuroevolution · TinyML Quantization</span>
+              <span class="featured-status">Live</span>
+            </div>
+            <h3 class="featured-title">Neural Drones</h3>
+            <p class="featured-summary">Interactive 9-chapter explorable explanation of 3DOF thruster drone physics, 6→12→2 neuroevolution, sim-to-real failure modes, FP32→INT8→INT4 quantization, pruning, and C99 firmware export.</p>
+            <ul class="featured-tags" aria-label="Tags">
+              <li><a class="featured-tag" href="./search/?tag=ML">ML</a></li>
+              <li><a class="featured-tag" href="./search/?tag=Physics">Physics</a></li>
+              <li><a class="featured-tag" href="./search/?tag=TinyML">TinyML</a></li>
+            </ul>
+            <div class="featured-actions">
+              <a href="./projects/neural-drones/" class="btn btn-primary btn-yellow">Open Neural Drones <span class="arrow" aria-hidden="true">↗</span></a>
+            </div>
+          <div class="telemetry-peek" aria-hidden="true">
+            <div class="telemetry-peek-head">
+              <span class="telemetry-role">Neuroevolution · TinyML Quantization</span>
+              <span class="telemetry-sig-label">16:9 FEED</span>
+            </div>
+            <div class="telemetry-peek-actions">
+              <a href="./projects/neural-drones/" class="telemetry-action-link" tabindex="-1">OPEN PROJECT ↗</a>
+            </div>
+          </div>
+          </article>
+
+        <article class="featured-card project-card panel-inset has-telemetry">
+            <div class="featured-card-media-wrap">
+              <img class="featured-card-media featured-slide is-active" src="./assets/img/previews/applets.webp" alt="Interactive Applets" width="960" height="540" decoding="async" />
+            </div>
+            <div class="featured-card-top">
+              <span class="featured-eyebrow">Browser Experiments</span>
+              <span class="featured-status">Live</span>
+            </div>
+            <h3 class="featured-title">Interactive Applets</h3>
+            <p class="featured-summary">Self-contained browser tools: arcade games, raymarched WebGL shaders, audio labs, and an EDA logic planner.</p>
+            <ul class="featured-tags" aria-label="Tags">
+              <li><a class="featured-tag" href="./search/?tag=Games">Games</a></li>
+              <li><a class="featured-tag" href="./search/?tag=Shaders">Shaders</a></li>
+              <li><a class="featured-tag" href="./search/?tag=Audio">Audio</a></li>
+              <li><a class="featured-tag" href="./search/?tag=EDA">EDA</a></li>
+            </ul>
+            <div class="featured-actions">
+              <a href="./tools/" class="btn btn-primary">Open Interactive Applets <span class="arrow" aria-hidden="true">↗</span></a>
+            </div>
+          <div class="telemetry-peek" aria-hidden="true">
+            <div class="telemetry-peek-head">
+              <span class="telemetry-role">Browser Experiments</span>
+              <span class="telemetry-sig-label">16:9 FEED</span>
+            </div>
+            <div class="telemetry-peek-actions">
+              <a href="./tools/" class="telemetry-action-link" tabindex="-1">OPEN PROJECT ↗</a>
+            </div>
+          </div>
+          </article>
+        <!-- /@partial:featured-projects -->
+      </div>
+    </section>
+
+
+    <!-- Dual Columns: 02 · SYSTEM & 03 · SIGNALS (moved below Featured for a more modest flow) -->
+    <section class="dual-columns" id="mod01Anchor">
+      <article class="tech-panel panel-brackets glow-container column-panel">
+        <span class="bracket-tr"></span>
+        <span class="bracket-bl"></span>
+        <div class="panel-meta">
+          <span class="pip pip-cyan"></span>
+          <span class="meta-label">02 · SYSTEM</span>
+          <span class="meta-end coord">CRAFT &amp; CODE</span>
+        </div>
+        <h2 class="chroma-hover">System</h2>
+        <p>
+          I like tools with moving parts. Usually the fastest way to learn how something works is to build a small version of it myself, mixing math, code, and interface design.
+        </p>
+      </article>
+
+
+      <article class="tech-panel panel-brackets glow-container column-panel">
+        <span class="bracket-tr"></span>
+        <span class="bracket-bl"></span>
+        <div class="panel-meta">
+          <span class="pip pip-magenta"></span>
+          <span class="meta-label">03 · SIGNALS</span>
+          <span class="meta-end coord">AFTER HOURS</span>
+        </div>
+        <h2 class="chroma-hover">Signals</h2>
+        <p>
+          Not everything I build lives on a screen. After hours I tinker with game mechanics and make music. To reset, it's lifting, technical trails, dusty backroads, or late-night FPS lobbies.
+        </p>
+      </article>
+    </section>
+
+
+    <!-- Interactive Technical Specimen Archive (temporarily hidden until real media is ready) -->
+    <section class="tech-panel panel-brackets glow-container gallery-container" id="archiveGallery" hidden>
+      <span class="bracket-tr"></span>
+      <span class="bracket-bl"></span>
+      <div class="panel-meta">
+        <span class="pip pip-cyan"></span>
+        <span class="meta-label">04 · ARCHIVE</span>
+        <span class="meta-end coord" id="galleryCount">FIG. 01 / 04</span>
+      </div>
+
+
+      <div class="gallery-viewport panel-inset">
+        <img class="gallery-img-elem" id="galleryImage" alt="Technical specimen diagram" />
+      </div>
+
+
+      <div class="gallery-info-strip panel-inset">
+        <div class="gallery-info-text">
+          <div class="gallery-title" id="galleryTitle">FIG. 01 · VECTOR TRACING &amp; CONTOUR SYNTHESIS</div>
+          <div class="gallery-desc" id="galleryDesc">Algorithmic edge detection, Bezier spline extraction, and mathematical contour reconstruction pipelines.</div>
+        </div>
+        <a id="galleryCta" class="btn btn-secondary gallery-cta" hidden></a>
+      </div>
+
+
+      <div class="gallery-nav" id="galleryNav">
+        <button class="nav-step-btn active" type="button" data-index="0">01 · TRACE</button>
+        <button class="nav-step-btn" type="button" data-index="1">02 · DSP</button>
+        <button class="nav-step-btn" type="button" data-index="2">03 · BENCH</button>
+        <button class="nav-step-btn" type="button" data-index="3">04 · RECON</button>
+      </div>
+    </section>
+  </main>
+
+
+  <!-- @partial:footer -->
+  <footer class="triple-footer">
+    <div class="footer-col footer-col-location">
+      <h3>
+        <span class="footer-pip" style="background: var(--cyan);"></span>
+        <span>LOCATION</span>
+      </h3>
+      <div class="footer-meta">
+        <p><strong>BASE</strong> <span>Huntsville, AL</span></p>
+        <p><strong>REGION</strong> <span>Southeast US</span></p>
+        <p><strong>ZONE</strong> <span>CST · UTC-6</span></p>
+      </div>
+    </div>
+
+    <div class="footer-col footer-col-nav">
+      <h3>
+        <span class="footer-pip" style="background: var(--magenta);"></span>
+        <span>NAVIGATION</span>
+      </h3>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="./" class="chroma-hover" aria-current="page">Home</a>
+        <a href="./projects/" class="chroma-hover">Projects</a>
+        <a href="./systems/" class="chroma-hover">Systems</a>
+        <a href="./tools/" class="chroma-hover">Tools</a>
+        <a href="./visuals/" class="chroma-hover">Visuals</a>
+        <a href="./blog/" class="chroma-hover">Notes</a>
+        <a href="./contact/" class="chroma-hover">Contact</a>
+      </nav>
+    </div>
+
+    <div class="footer-col footer-col-links">
+      <h3>
+        <span class="footer-pip" style="background: var(--yellow);"></span>
+        <span>LINKS</span>
+      </h3>
+      <nav class="footer-nav" aria-label="Links">
+        <a href="https://github.com/derkyzer" class="chroma-hover" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.linkedin.com/in/kyzerw" class="chroma-hover" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="./contact/" class="chroma-hover">Contact</a>
+      </nav>
+    </div>
+
+    <div class="footer-bottom-bar">
+      <p class="footer-tagline">Electronics Engineering Technician &amp; Creative Technologist</p>
+      <p class="footer-bottom-text">KYZER WEBER © 2027 · Huntsville, AL · Cookieless analytics · No tracking</p>
+    </div>
+  </footer>
+  <!-- /@partial:footer -->
+</div>
+
+
+<button class="back-to-top chroma-hover" id="backToTop" aria-label="Back to Top">
+  <svg viewBox="0 0 24 24">
+    <polyline points="18 15 12 9 6 15"></polyline>
+  </svg>
+</button>
+
+
+<script src="assets/js/grid-shader.js" defer></script>
+<script src="assets/js/stress-bands-shader.js" defer></script>
+<script src="assets/js/core.js" defer></script>
+<script src="assets/js/command-palette.js" defer></script>
+<script src="assets/js/dsp-scope.js" defer></script>
+<script src="assets/js/home.js" defer></script>
+</body>
+</html>

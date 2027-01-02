@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<script>
+try{var t=localStorage.getItem('kyzer_theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}
+</script>
+<title>KYZER · Visuals</title>
+<meta name="description" content="Unified visual archive of real WebGL2 GLSL shader captures, Godot 4 in-engine prototypes, artwork, and EXIF-stripped photography from Kyzer Weber.">
+<meta property="og:title" content="KYZER · Visuals">
+<meta property="og:description" content="Unified visual archive of GLSL shader captures, in-engine prototypes, artwork, and photography.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kyzerweber.com/visuals/">
+<meta property="og:image" content="https://kyzerweber.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="KYZER · Visuals">
+<meta name="twitter:description" content="Unified visual archive of GLSL shader captures, in-engine prototypes, artwork, and photography.">
+<meta name="twitter:image" content="https://kyzerweber.com/og-image.png">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="../favicon-48.png">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/theme.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/command-palette.css">
+<link rel="stylesheet" href="../assets/css/media-frame.css">
+<link rel="stylesheet" href="../assets/css/lightbox.css">
+<link rel="stylesheet" href="../assets/css/visuals.css">
+</head>
+
+<body class="dark-mode subpage">
+
+<!-- @partial:header -->
+<header class="title-bar">
+  <div class="nav-colophon-tag">
+    <a href="../" class="subpage-brand-kyzer" aria-label="Return to KYZER Home" data-tooltip="KYZER Home"><span class="morph-slot"><span class="swatch-rect rect-cyan"></span><span class="morph-char char-k">K</span></span><span class="morph-slot"><span class="swatch-rect rect-magenta"></span><span class="morph-char char-y">Y</span></span><span class="morph-slot"><span class="swatch-rect rect-yellow"></span><span class="morph-char char-z">Z</span></span><span class="morph-suffix"><span class="morph-char char-e">E</span><span class="morph-char char-r">R</span></span></a>
+  </div>
+
+  <div class="subpage-title-center mono">07 · VISUALS</div>
+
+  <a href="../search/" class="search-toggle chroma-hover" id="searchToggle" aria-label="Search site" title="Search (Ctrl+K or /)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+      <circle cx="10.5" cy="10.5" r="6.5" stroke="var(--magenta)"></circle>
+      <line x1="15.5" y1="15.5" x2="21" y2="21" stroke="var(--cyan)"></line>
+    </svg>
+  </a>
+  <button class="a11y-toggle chroma-hover" id="a11yToggle" aria-label="Accessibility Settings" title="Accessibility Settings" data-tooltip="Accessibility Options">
+    <svg viewBox="0 0 160 160" role="img" aria-label="Accessibility Settings Icon">
+      <circle cx="80" cy="40" r="14" fill="var(--cyan)"></circle>
+      <path d="M 45 65 L 115 65 M 80 65 L 80 110 M 80 110 L 55 150 M 80 110 L 105 150" stroke="var(--yellow)" stroke-width="8" stroke-linecap="round"></path>
+    </svg>
+  </button>
+  <button class="tray-toggle chroma-hover" id="trayToggle" aria-label="Open Navigation Drawer">☰</button>
+</header>
+<!-- /@partial:header -->
+
+<!-- @partial:drawer -->
+<div class="content-tray" id="contentTray">
+  <nav class="icon-links" aria-label="Navigation Drawer">
+    <a href="../projects/" aria-label="Projects">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Projects Icon">
+        <title>Projects</title>
+        <defs>
+          <linearGradient id="gradient0" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="var(--cyan)" />
+            <stop offset="1" stop-color="var(--magenta)" />
+          </linearGradient>
+        </defs>
+        <rect fill="none" stroke="url(#gradient0)" stroke-width="6" height="50" width="80" x="40" y="55"></rect>
+        <line stroke="url(#gradient0)" stroke-width="6" x1="55" x2="105" y1="40" y2="40"></line>
+        <circle cx="80" cy="80" fill="var(--cyan)" r="8"></circle>
+      </svg>
+      <span class="drawer-label">Projects</span>
+    </a>
+    <a href="../systems/" aria-label="Systems">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Systems Icon">
+        <title>Systems</title>
+        <line stroke="var(--heading-color)" stroke-width="5" x1="80" y1="48" x2="48" y2="108"></line>
+        <line stroke="var(--heading-color)" stroke-width="5" x1="80" y1="48" x2="112" y2="108"></line>
+        <line stroke="var(--cyan)" stroke-width="4" x1="48" y1="108" x2="112" y2="108"></line>
+        <circle cx="80" cy="48" r="12" fill="none" stroke="var(--cyan)" stroke-width="6"></circle>
+        <circle cx="48" cy="108" r="11" fill="none" stroke="var(--magenta)" stroke-width="6"></circle>
+        <circle cx="112" cy="108" r="11" fill="none" stroke="var(--yellow)" stroke-width="6"></circle>
+      </svg>
+      <span class="drawer-label">Systems</span>
+    </a>
+    <a href="../tools/" aria-label="Tools">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Tools Icon">
+        <title>Tools</title>
+        <polygon fill="none" stroke="var(--cyan)" stroke-width="6" points="80,45 115,115 45,115"></polygon>
+        <circle cx="80" cy="90" fill="var(--magenta)" r="10"></circle>
+      </svg>
+      <span class="drawer-label">Tools</span>
+    </a>
+    <a href="../visuals/" aria-label="Visuals" aria-current="page">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Visuals Icon">
+        <title>Visuals</title>
+        <polyline fill="none" stroke="var(--cyan)" stroke-width="6" points="40,66 40,48 58,48"></polyline>
+        <polyline fill="none" stroke="var(--cyan)" stroke-width="6" points="102,48 120,48 120,66"></polyline>
+        <polyline fill="none" stroke="var(--cyan)" stroke-width="6" points="40,94 40,112 58,112"></polyline>
+        <polyline fill="none" stroke="var(--cyan)" stroke-width="6" points="102,112 120,112 120,94"></polyline>
+        <circle cx="80" cy="80" r="18" fill="none" stroke="var(--magenta)" stroke-width="6"></circle>
+        <circle cx="80" cy="80" r="7" fill="var(--yellow)"></circle>
+      </svg>
+      <span class="drawer-label">Visuals</span>
+    </a>
+    <a href="#" id="themeToggle" aria-label="Toggle Theme">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Theme Toggle Icon">
+        <title>Toggle Theme</title>
+        <circle cx="80" cy="80" fill="none" stroke="var(--yellow)" stroke-width="6" r="30"></circle>
+        <circle cx="80" cy="80" fill="var(--cyan)" r="14"></circle>
+        <line stroke="var(--magenta)" stroke-width="4" x1="80" x2="80" y1="35" y2="45"></line>
+        <line stroke="var(--magenta)" stroke-width="4" x1="80" x2="80" y1="115" y2="125"></line>
+        <line stroke="var(--magenta)" stroke-width="4" x1="35" x2="45" y1="80" y2="80"></line>
+        <line stroke="var(--magenta)" stroke-width="4" x1="115" x2="125" y1="80" y2="80"></line>
+      </svg>
+      <span class="drawer-label">Theme</span>
+    </a>
+    <a href="../blog/" aria-label="Notes">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Notes Icon">
+        <title>Notes</title>
+        <defs>
+          <linearGradient id="gradient1" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="var(--magenta)" />
+            <stop offset="1" stop-color="var(--yellow)" />
+          </linearGradient>
+        </defs>
+        <rect fill="none" stroke="url(#gradient1)" stroke-width="6" height="70" width="60" x="50" y="45"></rect>
+        <line stroke="var(--heading-color)" stroke-width="4" x1="65" x2="95" y1="65" y2="65"></line>
+        <line stroke="var(--heading-color)" stroke-width="4" x1="65" x2="95" y1="85" y2="85"></line>
+        <line stroke="var(--heading-color)" stroke-width="4" x1="65" x2="85" y1="105" y2="105"></line>
+      </svg>
+      <span class="drawer-label">Notes</span>
+    </a>
+    <a href="../contact/" aria-label="Contact">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Contact Icon">
+        <title>Contact</title>
+        <rect fill="none" stroke="var(--yellow)" stroke-width="6" height="50" width="70" x="45" y="55"></rect>
+        <polyline fill="none" stroke="var(--cyan)" stroke-width="5" points="45,55 80,85 115,55"></polyline>
+      </svg>
+      <span class="drawer-label">Contact</span>
+    </a>
+  </nav>
+</div>
+<!-- /@partial:drawer -->
+
+<!-- @partial:a11y -->
+<div class="tray-a11y-panel" id="a11yPanel" aria-label="Accessibility Controls">
+  <div class="tray-a11y-header">
+    <span>ACCESSIBILITY</span>
+    <span style="font-size: 11px; color: var(--text-dim);">PREFERENCES</span>
+  </div>
+  <label class="tray-a11y-row">
+    <span>Reduced Motion</span>
+    <input type="checkbox" id="a11yReduceMotion" />
+  </label>
+  <label class="tray-a11y-row">
+    <span>High Contrast Borders</span>
+    <input type="checkbox" id="a11yHighContrast" />
+  </label>
+  <label class="tray-a11y-row">
+    <span>Disable Grid Waves</span>
+    <input type="checkbox" id="a11yDisableWaves" />
+  </label>
+  <label class="tray-a11y-row">
+    <span>Reader Friendly</span>
+    <input type="checkbox" id="a11yReaderFriendly" />
+  </label>
+  <label class="tray-a11y-row">
+    <span>Low Power Mode</span>
+    <input type="checkbox" id="a11yLowPower" />
+  </label>
+</div>
+<!-- /@partial:a11y -->
+
+<div class="tooltip" id="iconTooltip"></div>
+
+<div id="pageWrapper">
+  <div class="content-divider"></div>
+
+  <main class="subpage-content visuals-main">
+    <section class="subpage-hero visuals-hero tech-panel panel-brackets glow-container">
+      <div class="bracket-tr"></div>
+      <div class="bracket-bl"></div>
+
+      <div class="subpage-badge">
+        <span class="pip pip-magenta"></span>
+        <span>07 · VISUALS</span>
+      </div>
+
+      <h1 class="subpage-title chroma-hover">Visuals</h1>
+      <p class="subpage-desc">
+        Curated stills across real WebGL2 GLSL shader captures, Godot 4 in-engine prototypes, AI-assisted album artwork, and upcoming EXIF-stripped photography. Every frame carries explicit provenance and opens full-size in the inspector.
+      </p>
+    </section>
+
+    <section class="visuals-workspace" id="visualsWorkspace" aria-label="Visuals Gallery">
+      <div class="visuals-toolbar tech-panel" role="toolbar" aria-label="Gallery category filters and status">
+        <div class="visuals-filter-chips" id="visualsFilterChips" role="group" aria-label="Filter visuals by category">
+          <button type="button" class="vis-chip is-active" data-category="all" aria-pressed="true">
+            <span class="vis-chip-label">ALL</span>
+          </button>
+        </div>
+
+        <div class="visuals-toolbar-meta">
+          <span class="visuals-count mono" id="visualsCountReadout">LOADING ARCHIVE…</span>
+          <span class="visuals-meta-sep" aria-hidden="true">·</span>
+          <span class="visuals-hint mono" aria-hidden="true">CLICK FRAME TO INSPECT · ← / → IN VIEWER</span>
+        </div>
+
+        <div class="sr-only" id="visualsLiveRegion" role="status" aria-live="polite" aria-atomic="true"></div>
+      </div>
+
+      <div class="visuals-grid" id="visualsGrid" aria-busy="true">
+        <div class="visuals-loading tech-panel mono" id="visualsLoading">
+          <span class="pip pip-cyan"></span>
+          <span>LOADING VISUALS MANIFEST…</span>
+        </div>
+      </div>
+
+      <div class="visuals-empty tech-panel panel-brackets" id="visualsEmpty" hidden>
+        <div class="bracket-tr"></div>
+        <div class="bracket-bl"></div>
+        <div class="visuals-empty-code mono" id="visualsEmptyCode">00 · CHANNEL STANDBY</div>
+        <h2 class="visuals-empty-title" id="visualsEmptyTitle">No Frames Published Yet</h2>
+        <p class="visuals-empty-desc" id="visualsEmptyDesc">
+          No items are published in this category yet.
+        </p>
+        <button type="button" class="btn btn-primary" id="visualsResetFilterBtn">SHOW ALL VISUALS</button>
+      </div>
+
+      <div class="visuals-error tech-panel" id="visualsError" role="alert" hidden>
+        <div class="visuals-error-code mono">MANIFEST FETCH ERROR</div>
+        <p class="visuals-error-msg" id="visualsErrorMsg">Unable to load visuals-manifest.v1.json.</p>
+        <button type="button" class="btn btn-secondary" id="visualsRetryBtn">RETRY LOAD</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- @partial:footer -->
+  <footer class="triple-footer">
+    <div class="footer-col footer-col-location">
+      <h3>
+        <span class="footer-pip" style="background: var(--cyan);"></span>
+        <span>LOCATION</span>
+      </h3>
+      <div class="footer-meta">
+        <p><strong>BASE</strong> <span>Huntsville, AL</span></p>
+        <p><strong>REGION</strong> <span>Southeast US</span></p>
+        <p><strong>ZONE</strong> <span>CST · UTC-6</span></p>
+      </div>
+    </div>
+
+    <div class="footer-col footer-col-nav">
+      <h3>
+        <span class="footer-pip" style="background: var(--magenta);"></span>
+        <span>NAVIGATION</span>
+      </h3>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="../" class="chroma-hover">Home</a>
+        <a href="../projects/" class="chroma-hover">Projects</a>
+        <a href="../systems/" class="chroma-hover">Systems</a>
+        <a href="../tools/" class="chroma-hover">Tools</a>
+        <a href="../visuals/" class="chroma-hover" aria-current="page">Visuals</a>
+        <a href="../blog/" class="chroma-hover">Notes</a>
+        <a href="../contact/" class="chroma-hover">Contact</a>
+      </nav>
+    </div>
+
+    <div class="footer-col footer-col-links">
+      <h3>
+        <span class="footer-pip" style="background: var(--yellow);"></span>
+        <span>LINKS</span>
+      </h3>
+      <nav class="footer-nav" aria-label="Links">
+        <a href="https://github.com/derkyzer" class="chroma-hover" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.linkedin.com/in/kyzerw" class="chroma-hover" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="../contact/" class="chroma-hover">Contact</a>
+      </nav>
+    </div>
+
+    <div class="footer-bottom-bar">
+      <p class="footer-tagline">Electronics Engineering Technician &amp; Creative Technologist</p>
+      <p class="footer-bottom-text">KYZER WEBER © 2027 · Huntsville, AL · Cookieless analytics · No tracking</p>
+    </div>
+  </footer>
+  <!-- /@partial:footer -->
+</div>
+
+<button class="back-to-top chroma-hover" id="backToTop" aria-label="Back to Top">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <polyline points="18 15 12 9 6 15"></polyline>
+  </svg>
+</button>
+
+<script src="../assets/js/grid-shader.js" defer></script>
+<script src="../assets/js/core.js" defer></script>
+<script src="../assets/js/command-palette.js" defer></script>
+<script src="../assets/js/media-frame.js" defer></script>
+<script src="../assets/js/lightbox.js" defer></script>
+<script src="../assets/js/visuals.js" defer></script>
+</body>
+</html>

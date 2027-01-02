@@ -1,0 +1,533 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+  <defs>
+    
+    <linearGradient id="goldMain" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0d36e" />
+      <stop offset="48%" stop-color="#d6ae3e" />
+      <stop offset="100%" stop-color="#a88022" />
+    </linearGradient>
+
+    <linearGradient id="goldVertical" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f2d675" />
+      <stop offset="50%" stop-color="#d4aa3b" />
+      <stop offset="100%" stop-color="#b58b25" />
+    </linearGradient>
+
+    <linearGradient id="ringGold" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#f3d87a" />
+      <stop offset="18%" stop-color="#d6ad3e" />
+      <stop offset="46%" stop-color="#f5de84" />
+      <stop offset="76%" stop-color="#cfa434" />
+      <stop offset="100%" stop-color="#b88b24" />
+    </linearGradient>
+
+    <linearGradient id="ringCyan" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#1cc3e3" />
+      <stop offset="28%" stop-color="#3cf2ff" />
+      <stop offset="55%" stop-color="#22daf2" />
+      <stop offset="85%" stop-color="#36ecff" />
+      <stop offset="100%" stop-color="#18a8c7" />
+    </linearGradient>
+
+    <radialGradient id="domeGlassBase" cx="34%" cy="28%" r="70%">
+      <stop offset="0%" stop-color="#f5feff" />
+      <stop offset="26%" stop-color="#d4f2f7" />
+      <stop offset="60%" stop-color="#9ad4e0" />
+      <stop offset="88%" stop-color="#6aaec0" />
+      <stop offset="100%" stop-color="#4e899e" />
+    </radialGradient>
+
+    <linearGradient id="domeGlassOverlay" x1="20%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16" />
+      <stop offset="48%" stop-color="#c4f0f8" stop-opacity="0.05" />
+      <stop offset="100%" stop-color="#174459" stop-opacity="0.16" />
+    </linearGradient>
+
+    <linearGradient id="hullBodyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#647d96" />
+      <stop offset="18%" stop-color="#475f78" />
+      <stop offset="52%" stop-color="#2f4359" />
+      <stop offset="84%" stop-color="#3c546e" />
+      <stop offset="100%" stop-color="#25364a" />
+    </linearGradient>
+
+    <linearGradient id="hullLipGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#9ab0c4" />
+      <stop offset="30%" stop-color="#7c94ab" />
+      <stop offset="70%" stop-color="#5d748c" />
+      <stop offset="100%" stop-color="#475d73" />
+    </linearGradient>
+
+    
+    <clipPath id="domeClip">
+      <path d="M 236 526 A 264 264 0 0 1 764 526 A 264 60 0 0 1 236 526 Z" />
+    </clipPath>
+
+    
+    <clipPath id="ringBackClip">
+      <rect x="0" y="0" width="1000" height="482" />
+    </clipPath>
+    <clipPath id="ringFrontClip">
+      <rect x="0" y="479" width="1000" height="521" />
+    </clipPath>
+
+    
+    <g id="orbitalRingExact">
+      
+      <path fill="#142033" fill-rule="evenodd" d="
+        M 44 480 A 456 112 0 1 0 956 480 A 456 112 0 1 0 44 480 Z
+        M 134 480 A 366 64 0 1 0 866 480 A 366 64 0 1 0 134 480 Z" />
+
+      
+      <path fill="url(#ringGold)" fill-rule="evenodd" d="
+        M 54 480 A 446 105 0 1 0 946 480 A 446 105 0 1 0 54 480 Z
+        M 86 480 A 414 91 0 1 0 914 480 A 414 91 0 1 0 86 480 Z" />
+
+      
+      <path fill="url(#ringCyan)" fill-rule="evenodd" d="
+        M 86 480 A 414 91 0 1 0 914 480 A 414 91 0 1 0 86 480 Z
+        M 106 480 A 394 81 0 1 0 894 480 A 394 81 0 1 0 106 480 Z" />
+
+      
+      <path fill="#15809c" fill-rule="evenodd" d="
+        M 106 480 A 394 81 0 1 0 894 480 A 394 81 0 1 0 106 480 Z
+        M 119 480 A 381 74 0 1 0 881 480 A 381 74 0 1 0 119 480 Z" />
+
+      
+      <path fill="#e5be4f" fill-rule="evenodd" d="
+        M 119 480 A 381 74 0 1 0 881 480 A 381 74 0 1 0 119 480 Z
+        M 126 480 A 374 70 0 1 0 874 480 A 374 70 0 1 0 126 480 Z" />
+    </g>
+
+    
+    <path id="badgeOuterSilhouette" d="
+      M 500 88
+      A 412 412 0 0 1 760 180
+      L 824 176
+      L 820 240
+      A 412 412 0 0 1 912 500
+      A 412 412 0 0 1 820 760
+      L 824 824
+      L 760 820
+      A 412 412 0 0 1 500 912
+      A 412 412 0 0 1 240 820
+      L 176 824
+      L 180 760
+      A 412 412 0 0 1 88 500
+      A 412 412 0 0 1 180 240
+      L 176 176
+      L 240 180
+      A 412 412 0 0 1 500 88 Z" />
+
+    
+    <path id="badgeGoldFrame" d="
+      M 500 106
+      A 394 394 0 0 1 752 197
+      L 805 195
+      L 803 248
+      A 394 394 0 0 1 894 500
+      A 394 394 0 0 1 803 752
+      L 805 805
+      L 752 803
+      A 394 394 0 0 1 500 894
+      A 394 394 0 0 1 248 803
+      L 195 805
+      L 197 752
+      A 394 394 0 0 1 106 500
+      A 394 394 0 0 1 197 248
+      L 195 195
+      L 248 197
+      A 394 394 0 0 1 500 106 Z" />
+  </defs>
+
+  
+  
+  
+  <g id="outer-badge">
+    <use href="#badgeOuterSilhouette" fill="#142033" />
+    <use href="#badgeGoldFrame" fill="#18263b" stroke="url(#goldMain)" stroke-width="9" stroke-linejoin="miter" />
+
+    <circle cx="500" cy="500" r="358" fill="none" stroke="#2c4159" stroke-width="46" />
+    <circle cx="500" cy="500" r="374" fill="none" stroke="#3c5673" stroke-width="8" stroke-dasharray="95 28 52 24" />
+    <circle cx="500" cy="500" r="340" fill="none" stroke="#172538" stroke-width="7" />
+
+    <g fill="#142033">
+      <polygon points="116,476 184,484 184,516 116,524" />
+      <polygon points="884,476 816,484 816,516 884,524" />
+      <path d="M 136 376 L 176 388 L 160 444 L 122 436 Z" fill="#1d2f45" stroke="#142033" stroke-width="4" />
+      <path d="M 164 294 L 200 318 L 178 362 L 142 344 Z" fill="#1d2f45" stroke="#142033" stroke-width="4" />
+      <path d="M 864 376 L 824 388 L 840 444 L 878 436 Z" fill="#1d2f45" stroke="#142033" stroke-width="4" />
+      <path d="M 864 624 L 824 612 L 840 556 L 878 564 Z" fill="#1d2f45" stroke="#142033" stroke-width="4" />
+    </g>
+
+    <circle cx="500" cy="500" r="332" fill="#0e1a2b" />
+
+    <line x1="126" y1="500" x2="162" y2="500" stroke="url(#goldMain)" stroke-width="8" />
+    <line x1="838" y1="500" x2="874" y2="500" stroke="url(#goldMain)" stroke-width="8" />
+
+    <g id="diagonal-ticks">
+      <line x1="738" y1="262" x2="764" y2="236" stroke="url(#goldMain)" stroke-width="8" />
+      <line x1="700" y1="300" x2="726" y2="274" stroke="#28e0ff" stroke-width="6.5" />
+      <line x1="738" y1="738" x2="764" y2="764" stroke="url(#goldMain)" stroke-width="8" />
+      <line x1="700" y1="700" x2="726" y2="726" stroke="#28e0ff" stroke-width="6.5" />
+      <line x1="262" y1="738" x2="236" y2="764" stroke="url(#goldMain)" stroke-width="8" />
+      <line x1="300" y1="700" x2="274" y2="726" stroke="#28e0ff" stroke-width="6.5" />
+      <line x1="262" y1="262" x2="236" y2="236" stroke="url(#goldMain)" stroke-width="8" />
+      <line x1="300" y1="300" x2="274" y2="274" stroke="#28e0ff" stroke-width="6.5" />
+    </g>
+
+    <g id="hud-cyan">
+      <path d="M 294 188 A 370 370 0 0 1 358 156 L 364 176 A 348 348 0 0 0 308 204 Z" fill="#28e0ff" />
+      <path d="M 706 188 A 370 370 0 0 0 642 156 L 636 176 A 348 348 0 0 1 692 204 Z" fill="#28e0ff" />
+      <path d="M 294 812 A 370 370 0 0 0 358 844 L 364 824 A 348 348 0 0 1 308 796 Z" fill="#28e0ff" />
+      <path d="M 706 812 A 370 370 0 0 1 642 844 L 636 824 A 348 348 0 0 0 692 796 Z" fill="#28e0ff" />
+
+      <path d="M 294 260 A 316 316 0 0 1 402 198" fill="none" stroke="#28e0ff" stroke-width="6" stroke-linecap="round" />
+      <path d="M 598 198 A 316 316 0 0 1 706 260" fill="none" stroke="#28e0ff" stroke-width="6" stroke-linecap="round" />
+      <path d="M 294 740 A 316 316 0 0 0 402 802" fill="none" stroke="#28e0ff" stroke-width="6" stroke-linecap="round" />
+      <path d="M 598 802 A 316 316 0 0 0 706 740" fill="none" stroke="#28e0ff" stroke-width="6" stroke-linecap="round" />
+
+      <path d="M 768 332 A 316 316 0 0 1 802 596" fill="none" stroke="#28e0ff" stroke-width="6" stroke-linecap="round" />
+      <path d="M 186 558 A 316 316 0 0 1 186 442" fill="none" stroke="#28e0ff" stroke-width="6" stroke-linecap="round" />
+      <path d="M 200 404 A 316 316 0 0 1 262 292" fill="none" stroke="#28e0ff" stroke-width="6" stroke-dasharray="18 14" stroke-linecap="round" />
+    </g>
+  </g>
+
+  
+  
+  
+  <g transform="rotate(-25.5 500 480)" clip-path="url(#ringBackClip)">
+    <use href="#orbitalRingExact" />
+  </g>
+
+  
+  
+  
+  <g id="station-base">
+    <path d="M 384 714 L 414 758 C 460 774, 540 774, 586 758 L 616 714 Z" fill="#2d4159" stroke="#142033" stroke-width="8" stroke-linejoin="round" />
+    <path d="M 326 656 L 358 724 C 430 748, 570 748, 642 724 L 674 656 Z" fill="#3a526d" stroke="#142033" stroke-width="8" stroke-linejoin="round" />
+
+    <path d="M 358 692 C 440 720, 560 720, 642 692" fill="none" stroke="#142033" stroke-width="6.5" />
+    <line x1="382" y1="684" x2="394" y2="730" stroke="#142033" stroke-width="5" />
+    <line x1="618" y1="684" x2="606" y2="730" stroke="#142033" stroke-width="5" />
+    <path d="M 418 708 L 430 738" stroke="url(#goldMain)" stroke-width="10" stroke-linecap="round" />
+    <path d="M 582 708 L 570 738" stroke="url(#goldMain)" stroke-width="10" stroke-linecap="round" />
+
+    <path d="M 212 536 L 212 612 A 288 68 0 0 0 788 612 L 788 536 Z" fill="url(#hullBodyGrad)" stroke="#142033" stroke-width="9" stroke-linejoin="round" />
+    <path d="M 214 584 A 286 64 0 0 0 786 584" fill="none" stroke="#142033" stroke-width="5" />
+    <path d="M 214 602 A 286 64 0 0 0 786 602" fill="none" stroke="#536d87" stroke-width="2.5" opacity="0.55" />
+
+    <line x1="264" y1="572" x2="264" y2="642" stroke="#142033" stroke-width="5.5" />
+    <line x1="336" y1="588" x2="336" y2="660" stroke="#142033" stroke-width="5.5" />
+    <line x1="564" y1="598" x2="564" y2="672" stroke="#142033" stroke-width="5.5" />
+    <line x1="654" y1="586" x2="654" y2="658" stroke="#142033" stroke-width="5.5" />
+    <line x1="744" y1="564" x2="744" y2="634" stroke="#142033" stroke-width="5.5" />
+
+    <polygon points="238,596 250,601 250,628 238,623" fill="#28e0ff" stroke="#142033" stroke-width="4" />
+    <polygon points="268,610 294,618 294,630 268,622" fill="url(#goldMain)" stroke="#142033" stroke-width="4" />
+
+    <g id="airlock-module">
+      <path d="M 588 602 L 634 596 L 646 616 L 646 686 L 634 700 L 588 704 L 598 688 L 598 620 Z" fill="#a37b1f" stroke="#142033" stroke-width="6" stroke-linejoin="round" />
+      <polygon points="588,602 634,596 646,616 604,622" fill="#f0d36e" stroke="#142033" stroke-width="4.5" stroke-linejoin="round" />
+      <polygon points="604,622 646,616 646,686 604,692" fill="url(#goldMain)" stroke="#142033" stroke-width="4.5" stroke-linejoin="round" />
+      <polygon points="612,633 637,630 637,676 612,679" fill="#142033" />
+      <polygon points="616,638 633,636 633,671 616,673" fill="#2be4ff" />
+    </g>
+
+    <g id="circuit-panel">
+      <polygon points="666,624 738,606 738,642 666,660" fill="#142336" stroke="#142033" stroke-width="4.5" stroke-linejoin="round" />
+      <polyline points="673,646 697,640 705,624 728,618" fill="none" stroke="#28e0ff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+      <rect x="705" y="634" width="6" height="5" fill="#28e0ff" transform="skewY(-14)" />
+      <rect x="716" y="634" width="6" height="5" fill="#28e0ff" transform="skewY(-14)" />
+      <rect x="727" y="634" width="6" height="5" fill="#28e0ff" transform="skewY(-14)" />
+      <polygon points="774,578 785,571 785,606 774,613" fill="#28e0ff" stroke="#142033" stroke-width="3.5" />
+    </g>
+
+    <ellipse cx="500" cy="536" rx="288" ry="66" fill="url(#hullLipGrad)" stroke="#142033" stroke-width="9" />
+    <ellipse cx="500" cy="531" rx="270" ry="59" fill="#172a3d" stroke="url(#goldMain)" stroke-width="8.5" />
+  </g>
+
+  
+  
+  
+  <g id="biodome">
+    <g clip-path="url(#domeClip)">
+      
+      <rect x="220" y="245" width="560" height="360" fill="url(#domeGlassBase)" />
+
+      
+      <path d="M 228 492 Q 320 448 418 468 Q 452 476 472 470 L 472 595 L 228 595 Z" fill="#8bc9cc" opacity="0.50" />
+      <path d="M 528 474 Q 585 452 652 468 Q 716 482 772 474 L 772 595 L 528 595 Z" fill="#86c6ca" opacity="0.48" />
+
+      
+      
+      
+      <g id="plants-left">
+        
+        <g fill="#64ba88">
+          
+          <polygon points="244,548 242,516 236,512 244,504 238,494 248,488 244,474 256,460 264,476 274,474 264,488 276,492 264,506 274,514 262,526 266,548" />
+
+          
+          <polygon points="298,546 286,514 268,508 286,496 266,486 285,476 266,462 286,454 272,438 290,432 280,416 296,412 296,396 308,412 322,408 312,426 328,426 314,444 334,448 316,464 336,472 318,486 334,496 316,512 320,546" />
+
+          
+          <polygon points="322,548 332,512 320,502 338,494 328,480 348,474 342,458 362,454 360,438 378,446 390,438 380,456 396,458 380,474 396,480 376,494 388,504 366,516 356,548" />
+
+          
+          <polygon points="348,556 364,518 376,528 394,494 402,520 422,504 420,530 444,514 446,536 468,524 468,588 348,588" />
+        </g>
+
+        
+        <g fill="#38a66c">
+          
+          <polygon points="242,542 258,502 270,518 286,488 296,514 318,494 326,522 346,506 356,532 378,512 388,538 416,524 432,534 452,520 468,536 468,592 242,592" />
+          
+          <polygon points="338,554 316,498 332,516 346,482 356,516 372,486 368,524 390,498 378,554" />
+        </g>
+
+        
+        <g fill="#15825a">
+          
+          <polygon points="240,536 280,532 326,542 382,548 468,556 468,595 240,595" />
+
+          
+          <polygon points="268,562 242,504 264,534 256,484 276,528 282,478 290,528 308,488 298,536 326,506 304,562" />
+
+          
+          <polygon points="376,580 334,518 366,546 350,494 378,538 378,484 390,538 414,492 400,544 434,512 408,556 446,536 410,580" />
+
+          
+          <polygon points="414,588 424,554 440,558 450,542 468,546 468,592 414,592" />
+        </g>
+
+        
+        <g fill="#2da874">
+          <polygon points="274,560 272,508 282,538 294,504 292,560" />
+          <polygon points="380,578 368,518 384,548 398,514 398,578" />
+        </g>
+        <path d="M 244 548 Q 308 556 364 566 Q 416 574 468 574 L 468 595 L 244 595 Z" fill="#0e6648" opacity="0.65" />
+      </g>
+
+      
+      
+      
+      <g id="plants-right">
+        
+        <g fill="#60b88d">
+          <polygon points="534,556 548,518 566,528 578,494 596,510 612,482 632,494 652,468 674,484 696,474 714,506 714,582 534,582" />
+        </g>
+
+        
+        <g id="right-tropical-palm">
+          
+          <g fill="#13855d">
+            
+            <polygon points="634,564 644,492 664,492 678,564" />
+
+            
+            <polygon points="648,494 624,468 608,452 622,448 614,432 630,432 626,414 646,420 656,412 664,432 652,440 666,448 656,462 660,492" />
+
+            
+            <polygon points="652,492 658,452 668,426 686,412 698,424 686,434 704,438 690,450 704,458 684,468 666,494" />
+
+            
+            <polygon points="648,494 618,476 584,468 596,456 614,458 604,446 626,450 622,438 642,456 654,490" />
+
+            
+            <polygon points="644,502 612,494 578,506 592,488 614,484 606,476 632,480 648,496" />
+
+            
+            <polygon points="656,494 682,466 712,448 734,454 716,464 728,472 702,474 712,482 682,482 660,498" />
+
+            
+            <polygon points="658,504 688,488 724,484 742,496 718,500 726,508 696,504 662,512" />
+          </g>
+
+          
+          <g fill="#0b6345">
+            <polygon points="648,494 620,478 588,470 618,472 648,488" />
+            <polygon points="654,492 668,450 686,420 676,452 662,494" />
+            <polygon points="658,496 692,474 726,458 694,468 656,490" />
+          </g>
+
+          
+          <g fill="#2ea877">
+            <polygon points="646,472 630,444 628,418 644,432 652,470" />
+            <polygon points="658,478 682,456 710,448 688,464 662,484" />
+          </g>
+        </g>
+
+        
+        <g fill="#1f9468">
+          <polygon points="704,562 714,514 726,528 742,476 744,516 758,492 756,554" />
+        </g>
+        <g fill="#52ba86">
+          <polygon points="728,546 736,506 744,520 754,486 750,546" />
+        </g>
+
+        
+        <g id="right-foreground-bushes">
+          
+          <polygon points="534,578 548,542 568,548 584,528 604,540 622,518 644,530 666,514 688,526 710,516 730,528 750,518 760,536 760,595 534,595" fill="#18845d" />
+
+          
+          <polygon points="544,578 560,550 580,556 598,538 618,550 638,542 642,590 544,590" fill="#31a676" />
+          <polygon points="644,576 662,546 682,554 704,538 724,548 744,544 744,586 644,586" fill="#299e70" />
+
+          
+          <polygon points="596,576 586,526 600,552 608,518 610,554 628,524 614,578" fill="#10704f" />
+
+          
+          <path d="M 534 568 Q 612 566 688 554 Q 726 548 760 540 L 760 595 L 534 595 Z" fill="#0d6145" opacity="0.72" />
+        </g>
+      </g>
+
+      
+      
+      
+      <g id="glass-facets">
+        
+        <polygon points="405.0,384.8 335.5,369.0 442.1,317.7" fill="#ffffff" opacity="0.62" />
+        <polygon points="335.5,369.0 384.3,294.9 442.1,317.7" fill="#ffffff" opacity="0.48" />
+        <polygon points="500.0,390.6 405.0,384.8 442.1,317.7" fill="#ffffff" opacity="0.38" />
+        <polygon points="442.1,317.7 384.3,294.9 500.0,268.9" fill="#ffffff" opacity="0.40" />
+        <polygon points="326.9,469.0 335.5,369.0 405.0,384.8" fill="#ffffff" opacity="0.26" />
+        <polygon points="335.5,369.0 307.6,345.0 384.3,294.9" fill="#e8fbff" opacity="0.28" />
+        <polygon points="326.9,469.0 263.6,444.1 335.5,369.0" fill="#ffffff" opacity="0.18" />
+        <polygon points="436.6,483.4 326.9,469.0 405.0,384.8" fill="#ffffff" opacity="0.12" />
+
+        
+        <polygon points="500.0,390.6 595.0,384.8 557.9,317.7" fill="#d4f6ff" opacity="0.14" />
+        <polygon points="595.0,384.8 664.5,369.0 557.9,317.7" fill="#82d4e6" opacity="0.24" />
+        <polygon points="557.9,317.7 615.7,294.9 500.0,268.9" fill="#70c6db" opacity="0.22" />
+        <polygon points="664.5,369.0 615.7,294.9 557.9,317.7" fill="#4aaac4" opacity="0.32" />
+        <polygon points="664.5,369.0 692.4,345.0 615.7,294.9" fill="#2d84a3" opacity="0.38" />
+        <polygon points="673.1,469.0 664.5,369.0 595.0,384.8" fill="#68bfd4" opacity="0.18" />
+        <polygon points="673.1,469.0 736.4,444.1 664.5,369.0" fill="#3b97b5" opacity="0.28" />
+        <polygon points="736.4,444.1 692.4,345.0 664.5,369.0" fill="#237291" opacity="0.36" />
+        <polygon points="736.4,444.1 743.7,424.5 692.4,345.0" fill="#185570" opacity="0.42" />
+        <polygon points="728.6,556.0 736.4,444.1 673.1,469.0" fill="#257591" opacity="0.20" />
+        <polygon points="728.6,556.0 764.0,526.0 736.4,444.1" fill="#16526b" opacity="0.30" />
+      </g>
+
+      
+      
+      
+      <g id="glass-hard-streaks">
+        
+        <polygon points="366,282 426,268 308,434 268,420" fill="#ffffff" opacity="0.72" />
+        
+        <polygon points="438,266 462,262 350,438 332,434" fill="#ffffff" opacity="0.52" />
+        
+        <polygon points="304,332 324,316 254,442 244,436" fill="#ffffff" opacity="0.62" />
+        
+        <path d="M 262 422 A 256 256 0 0 1 446 270" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity="0.68" />
+
+        
+        <polygon points="562,270 618,286 732,456 694,468" fill="#1f6885" opacity="0.34" />
+        
+        <path d="M 622 292 A 248 248 0 0 1 752 496 L 732 504 A 226 226 0 0 0 606 312 Z" fill="#165570" opacity="0.38" />
+        
+        <path d="M 696 340 A 256 256 0 0 1 756 498" fill="none" stroke="#9cf2ff" stroke-width="5" stroke-linecap="round" opacity="0.52" />
+      </g>
+
+      
+      <rect x="220" y="245" width="560" height="360" fill="url(#domeGlassOverlay)" />
+
+      
+      
+      
+      <g id="geodesic-struts-main" fill="none" stroke="#142033" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round">
+        
+        <polyline points="263.6,444.1 326.9,469.0 436.6,483.4 563.4,483.4 673.1,469.0 736.4,444.1" />
+        
+        <polyline points="307.6,345.0 335.5,369.0 405.0,384.8 500.0,390.6 595.0,384.8 664.5,369.0 692.4,345.0" />
+        
+        <polyline points="384.3,294.9 442.1,317.7 557.9,317.7 615.7,294.9" />
+
+        
+        <line x1="500.0" y1="586.0" x2="436.6" y2="483.4" />
+        <line x1="368.0" y1="578.0" x2="436.6" y2="483.4" />
+        <line x1="368.0" y1="578.0" x2="326.9" y2="469.0" />
+        <line x1="271.4" y1="556.0" x2="326.9" y2="469.0" />
+        <line x1="271.4" y1="556.0" x2="263.6" y2="444.1" />
+        <line x1="500.0" y1="586.0" x2="563.4" y2="483.4" />
+        <line x1="632.0" y1="578.0" x2="563.4" y2="483.4" />
+        <line x1="632.0" y1="578.0" x2="673.1" y2="469.0" />
+        <line x1="728.6" y1="556.0" x2="673.1" y2="469.0" />
+        <line x1="728.6" y1="556.0" x2="736.4" y2="444.1" />
+
+        
+        <line x1="436.6" y1="483.4" x2="500.0" y2="390.6" />
+        <line x1="436.6" y1="483.4" x2="405.0" y2="384.8" />
+        <line x1="326.9" y1="469.0" x2="405.0" y2="384.8" />
+        <line x1="326.9" y1="469.0" x2="335.5" y2="369.0" />
+        <line x1="263.6" y1="444.1" x2="335.5" y2="369.0" />
+        <line x1="563.4" y1="483.4" x2="500.0" y2="390.6" />
+        <line x1="563.4" y1="483.4" x2="595.0" y2="384.8" />
+        <line x1="673.1" y1="469.0" x2="595.0" y2="384.8" />
+        <line x1="673.1" y1="469.0" x2="664.5" y2="369.0" />
+        <line x1="736.4" y1="444.1" x2="664.5" y2="369.0" />
+
+        
+        <line x1="500.0" y1="390.6" x2="442.1" y2="317.7" />
+        <line x1="405.0" y1="384.8" x2="442.1" y2="317.7" />
+        <line x1="335.5" y1="369.0" x2="442.1" y2="317.7" />
+        <line x1="335.5" y1="369.0" x2="384.3" y2="294.9" />
+        <line x1="500.0" y1="390.6" x2="557.9" y2="317.7" />
+        <line x1="595.0" y1="384.8" x2="557.9" y2="317.7" />
+        <line x1="664.5" y1="369.0" x2="557.9" y2="317.7" />
+        <line x1="664.5" y1="369.0" x2="615.7" y2="294.9" />
+
+        
+        <line x1="442.1" y1="317.7" x2="500.0" y2="268.9" />
+        <line x1="384.3" y1="294.9" x2="500.0" y2="268.9" />
+        <line x1="557.9" y1="317.7" x2="500.0" y2="268.9" />
+        <line x1="615.7" y1="294.9" x2="500.0" y2="268.9" />
+      </g>
+
+      
+      <g id="geodesic-struts-rim" fill="none" stroke="#142033" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+        <line x1="236.0" y1="526.0" x2="263.6" y2="444.1" />
+        <line x1="263.6" y1="444.1" x2="256.3" y2="424.5" />
+        <line x1="263.6" y1="444.1" x2="307.6" y2="345.0" />
+        <line x1="307.6" y1="345.0" x2="384.3" y2="294.9" />
+        <line x1="384.3" y1="294.9" x2="376.0" y2="292.2" />
+        <line x1="384.3" y1="294.9" x2="444.3" y2="267.7" />
+        <line x1="764.0" y1="526.0" x2="736.4" y2="444.1" />
+        <line x1="736.4" y1="444.1" x2="743.7" y2="424.5" />
+        <line x1="736.4" y1="444.1" x2="692.4" y2="345.0" />
+        <line x1="692.4" y1="345.0" x2="615.7" y2="294.9" />
+        <line x1="615.7" y1="294.9" x2="624.0" y2="292.2" />
+        <line x1="615.7" y1="294.9" x2="555.7" y2="267.7" />
+      </g>
+    </g>
+
+    
+    <path d="M 236 526 A 264 264 0 0 1 764 526 A 264 60 0 0 1 236 526 Z" fill="none" stroke="#142033" stroke-width="9" />
+  </g>
+
+  
+  
+  
+  <g id="polarity-arrow">
+    <path d="M 500 20 L 588 202 L 538 180 L 538 820 L 588 798 L 500 980 L 412 798 L 462 820 L 462 180 L 412 202 Z" fill="#142033" stroke="#142033" stroke-width="8" stroke-linejoin="miter" />
+    <path d="M 500 54 L 568 186 L 528 170 L 528 830 L 568 814 L 500 946 L 432 814 L 472 830 L 472 170 L 432 186 Z" fill="#142033" stroke="url(#goldVertical)" stroke-width="8.5" stroke-linejoin="miter" />
+
+    <polygon points="500,90 540,162 511,150 511,210 500,222 489,210 489,150 460,162" fill="#2be4ff" />
+    <polygon points="489,220 500,231 511,220 511,233 500,244 489,233" fill="#2be4ff" />
+    <polygon points="489,243 500,254 511,243 511,256 500,267 489,256" fill="#2be4ff" />
+    <polygon points="496,268 500,272 504,268 504,732 500,728 496,732" fill="#2be4ff" />
+    <polygon points="489,757 500,746 511,757 511,744 500,733 489,744" fill="#2be4ff" />
+    <polygon points="489,780 500,769 511,780 511,767 500,756 489,767" fill="#2be4ff" />
+    <polygon points="500,910 540,838 511,850 511,790 500,778 489,790 489,850 460,838" fill="#2be4ff" />
+  </g>
+
+  
+  
+  
+  <g transform="rotate(-25.5 500 480)" clip-path="url(#ringFrontClip)">
+    <use href="#orbitalRingExact" />
+  </g>
+</svg>

@@ -1,0 +1,404 @@
+/* KYZER ?bench=1 Thin Overlay Client — Dev / Loopback Adapter UI
+ * Loaded lazily by assets/js/core.js on ?bench=1 or Alt+Shift+.
+ * Self-contained: zero external URLs, fonts, or CDNs.
+ */
+
+.bench-pointer-shield {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483640;
+  cursor: crosshair;
+  background: rgba(0, 255, 255, 0.02);
+  display: none;
+  touch-action: none;
+}
+
+.bench-pointer-shield.is-active {
+  display: block;
+}
+
+.bench-highlight {
+  position: fixed;
+  z-index: 2147483641;
+  pointer-events: none;
+  border: 1.5px solid var(--cyan, #00FFFF);
+  background: rgba(0, 255, 255, 0.08);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+  display: none;
+  box-sizing: border-box;
+}
+
+.bench-highlight.is-selected {
+  border-color: var(--magenta, #FF00FF);
+  background: rgba(255, 0, 255, 0.07);
+}
+
+.bench-highlight.is-active {
+  display: block;
+}
+
+.bench-highlight-label {
+  position: absolute;
+  left: -1px;
+  top: -20px;
+  max-width: 340px;
+  padding: 2px 6px;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: #0b0b0b;
+  color: var(--cyan, #00FFFF);
+  border: 1px solid var(--cyan, #00FFFF);
+}
+
+.bench-highlight.is-selected .bench-highlight-label {
+  color: var(--magenta, #FF00FF);
+  border-color: var(--magenta, #FF00FF);
+}
+
+.bench-launcher {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 2147483645;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-color, #f0f0f0);
+  background: var(--panel-bg, #161616);
+  border: 1px solid var(--cyan, #00FFFF);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+
+.bench-launcher:hover {
+  background: var(--panel-bg-alt, #1f1f1f);
+}
+
+.bench-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-muted, #888888);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.bench-dot.is-ok {
+  background: #22c55e;
+  box-shadow: 0 0 6px rgba(34, 197, 94, 0.65);
+}
+
+.bench-dot.is-warn {
+  background: var(--yellow, #FFFF00);
+}
+
+.bench-dot.is-err {
+  background: #ef4444;
+}
+
+.bench-panel {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  bottom: 52px;
+  width: 390px;
+  max-width: calc(100vw - 24px);
+  z-index: 2147483646;
+  display: none;
+  flex-direction: column;
+  background: var(--panel-bg, #141414);
+  color: var(--text-color, #f0f0f0);
+  border: 1px solid var(--panel-border-bright, #3a3a3a);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.4;
+  box-sizing: border-box;
+}
+
+.bench-panel *,
+.bench-panel *::before,
+.bench-panel *::after {
+  box-sizing: border-box;
+}
+
+.bench-panel.is-open {
+  display: flex;
+}
+
+.bench-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--panel-bg-alt, #1c1c1c);
+  border-bottom: 1px solid var(--panel-border, #262626);
+}
+
+.bench-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cyan-text, #00FFFF);
+}
+
+.bench-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bench-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bench-section {
+  border: 1px solid var(--panel-border, #262626);
+  background: rgba(0, 0, 0, 0.14);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+html[data-theme="light"] .bench-section {
+  background: rgba(0, 0, 0, 0.025);
+}
+
+.bench-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary, #aaaaaa);
+}
+
+.bench-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.bench-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.bench-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bench-field label {
+  font-size: 10px;
+  color: var(--text-muted, #888888);
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.bench-input,
+.bench-select,
+.bench-textarea {
+  width: 100%;
+  background: var(--bg-color, #0e0e0e);
+  color: var(--text-color, #f0f0f0);
+  border: 1px solid var(--panel-border-bright, #3a3a3a);
+  padding: 4px 6px;
+  font-family: inherit;
+  font-size: 11px;
+}
+
+.bench-textarea {
+  min-height: 54px;
+  resize: vertical;
+}
+
+.bench-btn {
+  appearance: none;
+  background: var(--panel-bg-alt, #1f1f1f);
+  color: var(--text-color, #f0f0f0);
+  border: 1px solid var(--panel-border-bright, #3a3a3a);
+  padding: 4px 8px;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.bench-btn:hover:not(:disabled) {
+  border-color: var(--cyan, #00FFFF);
+  color: var(--cyan-text, #00FFFF);
+}
+
+.bench-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.bench-btn-primary {
+  border-color: var(--cyan, #00FFFF);
+  color: var(--cyan-text, #00FFFF);
+}
+
+.bench-btn-magenta {
+  border-color: var(--magenta, #FF00FF);
+  color: var(--magenta-text, #FF00FF);
+}
+
+.bench-btn-yellow {
+  border-color: var(--yellow, #FFFF00);
+  color: var(--yellow-text, #FFFF00);
+}
+
+.bench-btn.is-active {
+  background: var(--cyan, #00FFFF);
+  color: #050505;
+  border-color: var(--cyan, #00FFFF);
+}
+
+.bench-btn-magenta.is-active {
+  background: var(--magenta, #FF00FF);
+  color: #050505;
+  border-color: var(--magenta, #FF00FF);
+}
+
+.bench-meta {
+  font-size: 10px;
+  color: var(--text-secondary, #aaaaaa);
+  word-break: break-word;
+}
+
+.bench-meta strong {
+  color: var(--text-color, #f0f0f0);
+}
+
+.bench-origin-box {
+  padding: 5px 6px;
+  background: var(--bg-color, #0e0e0e);
+  border: 1px dashed var(--panel-border-bright, #3a3a3a);
+  font-size: 10px;
+  color: var(--text-secondary, #aaaaaa);
+  word-break: break-all;
+}
+
+.bench-status {
+  padding: 4px 6px;
+  font-size: 10px;
+  border-left: 2px solid var(--cyan, #00FFFF);
+  background: rgba(0, 255, 255, 0.05);
+  color: var(--text-secondary, #d4d4d4);
+  word-break: break-word;
+}
+
+.bench-status.is-err {
+  border-left-color: #ef4444;
+  background: rgba(239, 68, 68, 0.08);
+  color: #fca5a5;
+}
+
+html[data-theme="light"] .bench-status.is-err {
+  color: #991b1b;
+}
+
+.bench-status.is-ok {
+  border-left-color: #22c55e;
+  background: rgba(34, 197, 94, 0.08);
+}
+
+.bench-diff {
+  margin: 0;
+  padding: 6px;
+  max-height: 180px;
+  overflow: auto;
+  background: #090909;
+  color: #e5e5e5;
+  border: 1px solid var(--panel-border, #262626);
+  font-family: inherit;
+  font-size: 10px;
+  line-height: 1.35;
+  white-space: pre;
+}
+
+.bench-telemetry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.bench-chip {
+  padding: 2px 5px;
+  border: 1px solid var(--panel-border-bright, #3a3a3a);
+  background: var(--bg-color, #0e0e0e);
+  font-size: 10px;
+  color: var(--text-secondary, #cccccc);
+}
+
+.bench-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  color: var(--text-secondary, #aaaaaa);
+  cursor: pointer;
+}
+
+.bench-color-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bench-color-wrap input[type="color"] {
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--panel-border-bright, #3a3a3a);
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.bench-hint {
+  font-size: 10px;
+  color: var(--text-muted, #888888);
+}
+
+/* Viewport preset framing when user picks a width preset */
+body.bench-viewport-preview {
+  margin-left: auto !important;
+  margin-right: auto !important;
+  border-left: 1px dashed var(--yellow, #FFFF00);
+  border-right: 1px dashed var(--yellow, #FFFF00);
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35);
+}

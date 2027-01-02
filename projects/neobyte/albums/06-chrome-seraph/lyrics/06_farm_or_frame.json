@@ -1,0 +1,288 @@
+{
+  "format": "cmyk-lyric-sync/v1",
+  "title": "Farm or Frame? (Edit)",
+  "album": "Chrome Seraph",
+  "slug": "06_farm_or_frame",
+  "trimStart": 0,
+  "trimEnd": 0,
+  "lyrics": [
+    {
+      "text": "You don’t chase it, you don’t name it"
+    },
+    {
+      "text": "You just walk and let it bloom"
+    },
+    {
+      "text": "You can feel it, before it's said"
+    },
+    {
+      "text": "When the room adjusts to you"
+    },
+    {
+      "text": "You don’t force it, you don’t frame it"
+    },
+    {
+      "text": "Didn’t plan it, didn’t try"
+    },
+    {
+      "text": "By the time they think to clock it"
+    },
+    {
+      "text": "It’s already multiplied"
+    },
+    {
+      "text": "You said less, they leaned in"
+    },
+    {
+      "text": "And you let it hang around"
+    },
+    {
+      "text": "Nothing moved, but it did"
+    },
+    {
+      "text": "Guess it hits a little different now"
+    },
+    {
+      "text": "You can tell when someone’s pushing"
+    },
+    {
+      "text": "Hear it tighten in the sound"
+    },
+    {
+      "text": "There’s a difference between reaching"
+    },
+    {
+      "text": "and letting things come around"
+    },
+    {
+      "text": "Funny how it always happens"
+    },
+    {
+      "text": "right when you stop reaching out"
+    },
+    {
+      "text": "You don’t ask if it’s landing,"
+    },
+    {
+      "text": "but it lands without a doubt"
+    },
+    {
+      "text": "You don’t chase it, you don’t name it"
+    },
+    {
+      "text": "You just walk and let it bloom"
+    },
+    {
+      "text": "You can feel it, before it's said"
+    },
+    {
+      "text": "When the room adjusts to you"
+    },
+    {
+      "text": "You don’t force it, you don’t frame it"
+    },
+    {
+      "text": "Didn’t plan it, didn’t try"
+    },
+    {
+      "text": "By the time they think to clock it"
+    },
+    {
+      "text": "It’s already multiplied"
+    },
+    {
+      "text": "Some set angles, set the lens"
+    },
+    {
+      "text": "Try to tell you what to see"
+    },
+    {
+      "text": "Build a moment, sell a story"
+    },
+    {
+      "text": "Call it presence, call it “me”"
+    },
+    {
+      "text": "Explained the joke, but it dies out"
+    },
+    {
+      "text": "Left it overexposed"
+    },
+    {
+      "text": "Tried to shape the way it looked"
+    },
+    {
+      "text": "And killed the part that glows"
+    },
+    {
+      "text": "They call it luck, they call it timing"
+    },
+    {
+      "text": "Try to copy, miss the cue"
+    },
+    {
+      "text": "They can frame it all they want"
+    },
+    {
+      "text": "It won’t follow unless it's \"you\""
+    },
+    {
+      "text": "Farm or frame, different moves"
+    },
+    {
+      "text": "One collects, One consumes"
+    },
+    {
+      "text": "You can pose, You can claim it"
+    },
+    {
+      "text": "Or you leave, and it moves"
+    },
+    {
+      "text": "You don’t chase it, you don’t name it"
+    },
+    {
+      "text": "You just move and let it grow"
+    },
+    {
+      "text": "When you're gone it still lingers"
+    },
+    {
+      "text": "That’s the part they're meant to know"
+    },
+    {
+      "text": "You don’t force it, you don’t frame it"
+    },
+    {
+      "text": "Didn’t plan it, didn’t try"
+    },
+    {
+      "text": "If they feel it, they don’t question"
+    },
+    {
+      "text": "If they question, it goes quiet..."
+    }
+  ],
+  "peaks": [
+    0.53,
+    0.4,
+    0.38,
+    0.46,
+    0.38,
+    0.44,
+    0.54,
+    0.58,
+    0.63,
+    0.7,
+    0.81,
+    0.64,
+    0.57,
+    0.73,
+    0.62,
+    0.43,
+    0.84,
+    0.39,
+    0.43,
+    0.54,
+    0.78,
+    0.63,
+    0.59,
+    0.81,
+    0.71,
+    0.71,
+    0.66,
+    0.74,
+    0.65,
+    0.75,
+    0.76,
+    0.66,
+    0.74,
+    0.63,
+    0.82,
+    0.63,
+    0.9,
+    0.66,
+    0.54,
+    0.53,
+    0.74,
+    0.44,
+    0.56,
+    0.56,
+    0.77,
+    0.78,
+    0.87,
+    0.83,
+    0.82,
+    0.9,
+    0.89,
+    0.76,
+    0.7,
+    0.77,
+    0.85,
+    0.77,
+    0.84,
+    1.0,
+    0.79,
+    0.63,
+    0.67,
+    0.72,
+    0.69,
+    0.35,
+    0.88,
+    0.7,
+    0.61,
+    0.79,
+    0.86,
+    0.64,
+    0.65,
+    0.76,
+    0.79,
+    0.79,
+    0.88,
+    0.73,
+    0.73,
+    0.57,
+    0.77,
+    0.75,
+    0.69,
+    0.53,
+    0.49,
+    0.64,
+    0.64,
+    0.54,
+    0.51,
+    0.53,
+    0.73,
+    0.84,
+    0.77,
+    0.74,
+    0.71,
+    0.75,
+    0.92,
+    0.63,
+    0.69,
+    0.5,
+    0.49,
+    0.62,
+    0.65,
+    0.49,
+    0.8,
+    0.82,
+    0.78,
+    0.75,
+    0.84,
+    0.92,
+    0.71,
+    0.93,
+    0.9,
+    0.81,
+    0.84,
+    0.78,
+    0.79,
+    0.57,
+    0.55,
+    0.83,
+    0.52,
+    0.33
+  ]
+}

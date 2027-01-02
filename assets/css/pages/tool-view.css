@@ -1,0 +1,361 @@
+/* Tool Container Viewer */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-color);
+}
+
+.tool-viewer-wrapper {
+  width: 95%;
+  max-width: 95vw;
+  margin: 72px auto 0 auto;
+  height: calc(100vh - 72px);
+  height: calc(100dvh - 72px);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 10;
+}
+
+.tool-viewer-container {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  background: #000000;
+  border: 1px solid var(--panel-border-bright);
+  border-bottom: none;
+  border-radius: 0;
+  box-shadow: 0 -4px 28px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  box-sizing: border-box;
+}
+
+body.light-mode .tool-viewer-container {
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* Tactical Controls Bar */
+.tool-toolbar {
+  height: 46px;
+  background: var(--panel-bg);
+  border-bottom: 1px solid var(--panel-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  gap: 12px;
+  flex-shrink: 0;
+  z-index: 20;
+  user-select: none;
+}
+
+.tool-toolbar-left,
+.tool-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.tool-meta-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--cyan);
+  background: var(--panel-bg-alt);
+  border: 1px solid var(--panel-border);
+  border-radius: 0;
+  padding: 5px 10px;
+  max-width: 420px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tool-meta-badge .pip {
+  flex-shrink: 0;
+}
+
+.tool-meta-badge .pip-live {
+  animation: tool-pip-pulse 2s ease-in-out infinite;
+}
+
+@keyframes tool-pip-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.tool-btn {
+  background: var(--panel-bg-alt);
+  border: 1px solid var(--panel-border);
+  border-radius: 0;
+  color: var(--text-color);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  padding: 6px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tool-btn:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  background: rgba(var(--cyan-rgb), 0.08);
+}
+
+.tool-btn:active {
+  transform: scale(0.98);
+}
+
+.tool-btn:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+  z-index: 2;
+}
+
+.tool-btn.active {
+  background: rgba(var(--cyan-rgb), 0.15);
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.tool-control-group {
+  display: inline-flex;
+  border: 1px solid var(--panel-border);
+  border-radius: 0;
+  overflow: hidden;
+  background: var(--panel-bg-alt);
+}
+
+.tool-control-group .tool-btn {
+  border: none;
+  border-radius: 0;
+  border-right: 1px solid var(--panel-border);
+  padding: 6px 9px;
+}
+
+.tool-control-group .tool-btn:last-child {
+  border-right: none;
+}
+
+/* Viewport & Iframe */
+.tool-frame-viewport {
+  flex: 1 1 auto;
+  position: relative;
+  width: 100%;
+  height: calc(100% - 46px);
+  background: #000000;
+  overflow: hidden;
+}
+
+#toolIframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+  transform-origin: 0 0;
+  transition: transform 0.12s ease-out;
+}
+
+/* Loading Overlay */
+.frame-loading-overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--panel-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--cyan);
+  z-index: 15;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.frame-loading-overlay.loaded {
+  opacity: 0;
+}
+
+.spinner {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--panel-border-bright);
+  border-top-color: var(--cyan);
+  border-radius: 50%;
+  animation: tool-view-spin 0.7s linear infinite;
+}
+
+@keyframes tool-view-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Fullscreen Mode */
+.tool-viewer-container:fullscreen,
+.tool-viewer-container:-webkit-full-screen {
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: 100vw !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  border: none !important;
+}
+
+/* Reduced Motion */
+body.reduce-motion .spinner,
+body.reduce-motion .tool-meta-badge .pip-live {
+  animation: none;
+}
+
+body.reduce-motion .tool-btn,
+body.reduce-motion #toolIframe,
+body.reduce-motion .frame-loading-overlay {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner,
+  .tool-meta-badge .pip-live {
+    animation: none;
+  }
+
+  .tool-btn,
+  #toolIframe,
+  .frame-loading-overlay {
+    transition: none;
+  }
+}
+
+/* Responsive Rules */
+@media (max-width: 980px) {
+  .tool-toolbar {
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 8px;
+    padding: 0 10px;
+  }
+
+  .tool-toolbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tool-toolbar-left,
+  .tool-toolbar-right {
+    flex-shrink: 0;
+  }
+
+  .tool-meta-badge {
+    max-width: 180px;
+  }
+
+  .tool-btn {
+    padding: 6px 8px;
+  }
+}
+
+@media (max-width: 768px) {
+  .tool-viewer-wrapper {
+    width: 98%;
+    max-width: 98vw;
+    margin-top: 68px;
+    height: calc(100vh - 68px);
+    height: calc(100dvh - 68px);
+  }
+
+  .tool-toolbar {
+    padding: 0 8px;
+    gap: 6px;
+    height: 42px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tool-toolbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tool-btn .btn-text {
+    display: none;
+  }
+
+  .tool-meta-badge {
+    max-width: 140px;
+    font-size: var(--fs-micro);
+    padding: 4px 6px;
+  }
+}
+
+/* Keyboard Shortcuts Popover Chip */
+.tool-shortcuts-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.tool-shortcuts-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 12px;
+  min-width: 132px;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border-bright);
+  border-radius: 0;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.tool-shortcuts-popover[hidden] {
+  display: none;
+}
+
+.tool-shortcuts-popover kbd {
+  display: inline-block;
+  min-width: 24px;
+  margin-right: 6px;
+  padding: 1px 4px;
+  text-align: center;
+  font-family: inherit;
+  font-size: 10px;
+  color: var(--heading-color);
+  background: var(--panel-bg-alt);
+  border: 1px solid var(--panel-border-bright);
+  border-radius: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tool-shortcuts-wrap:hover .tool-shortcuts-popover[hidden],
+  .tool-shortcuts-wrap:focus-within .tool-shortcuts-popover[hidden] {
+    display: flex;
+  }
+}

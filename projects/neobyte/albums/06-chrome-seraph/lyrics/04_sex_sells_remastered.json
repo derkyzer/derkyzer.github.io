@@ -1,0 +1,318 @@
+{
+  "format": "cmyk-lyric-sync/v1",
+  "title": "Sex Sells (Remastered)",
+  "album": "Chrome Seraph",
+  "slug": "04_sex_sells_remastered",
+  "trimStart": 0,
+  "trimEnd": 0,
+  "lyrics": [
+    {
+      "text": "Lights lean closer when you walk"
+    },
+    {
+      "text": "Rooms get quiet when you talk"
+    },
+    {
+      "text": "Nothing loud, nothing said"
+    },
+    {
+      "text": "Still it lands inside your head"
+    },
+    {
+      "text": "Certain looks feel pre-approved"
+    },
+    {
+      "text": "Certain moods just slide you through"
+    },
+    {
+      "text": "You don’t rush, you don’t fight"
+    },
+    {
+      "text": "Still you’re moving on the beat tonight"
+    },
+    {
+      "text": "You swear it’s you who chose the way"
+    },
+    {
+      "text": "But the floor tilts just the same"
+    },
+    {
+      "text": "Every step feels self-made"
+    },
+    {
+      "text": "Funny how it’s all arranged"
+    },
+    {
+      "text": "Sex sells"
+    },
+    {
+      "text": "Under the skin"
+    },
+    {
+      "text": "Not a thought—just pulling you in"
+    },
+    {
+      "text": "Sex sells"
+    },
+    {
+      "text": "Low and slow"
+    },
+    {
+      "text": "Before you ask, your body knows"
+    },
+    {
+      "text": "No spell"
+    },
+    {
+      "text": "No tell"
+    },
+    {
+      "text": "Just a signal ringing well"
+    },
+    {
+      "text": "Familiar faces feel like home"
+    },
+    {
+      "text": "Even when you’re not alone"
+    },
+    {
+      "text": "Comfort hums in borrowed tones"
+    },
+    {
+      "text": "Feels like yours, but it’s on loan"
+    },
+    {
+      "text": "Certain words calm everything"
+    },
+    {
+      "text": "Certain smiles make you lean"
+    },
+    {
+      "text": "You don’t question what it means"
+    },
+    {
+      "text": "You just stay inside the scene"
+    },
+    {
+      "text": "You call it timing, call it fate"
+    },
+    {
+      "text": "But it hits you all the same"
+    },
+    {
+      "text": "Every want feels hand-delivered"
+    },
+    {
+      "text": "Like it knew you’d hesitate"
+    },
+    {
+      "text": "Sex cells"
+    },
+    {
+      "text": "In the air"
+    },
+    {
+      "text": "Not desire—just something there"
+    },
+    {
+      "text": "Sex cells"
+    },
+    {
+      "text": "Soft control"
+    },
+    {
+      "text": "Feels like fate, feels natural"
+    },
+    {
+      "text": "No push"
+    },
+    {
+      "text": "But you fell"
+    },
+    {
+      "text": "To a pattern you know well"
+    },
+    {
+      "text": "Nothing broken, nothing new"
+    },
+    {
+      "text": "Just old signals passing through"
+    },
+    {
+      "text": "If it feels like you just knew"
+    },
+    {
+      "text": "Ask who learned what pulls at you"
+    },
+    {
+      "text": "Sex cells"
+    },
+    {
+      "text": "Glow and fade"
+    },
+    {
+      "text": "Every move already made"
+    },
+    {
+      "text": "Sex cells"
+    },
+    {
+      "text": "Clean design"
+    },
+    {
+      "text": "Feels like choice, feels like mine"
+    },
+    {
+      "text": "No sin"
+    },
+    {
+      "text": "No hell"
+    },
+    {
+      "text": "Just a system running well"
+    },
+    {
+      "text": "Sex cells"
+    },
+    {
+      "text": "Say it light"
+    },
+    {
+      "text": "Not attraction—just alignment"
+    },
+    {
+      "text": "If you felt it"
+    },
+    {
+      "text": "Couldn’t tell"
+    },
+    {
+      "text": "That wasn’t magic…"
+    },
+    {
+      "text": "That’s how it felt"
+    }
+  ],
+  "peaks": [
+    0.29,
+    0.47,
+    0.39,
+    0.4,
+    0.42,
+    0.41,
+    0.53,
+    0.93,
+    0.83,
+    0.86,
+    0.88,
+    0.74,
+    0.85,
+    0.87,
+    0.83,
+    0.85,
+    0.87,
+    0.84,
+    0.86,
+    0.95,
+    0.83,
+    0.69,
+    1.0,
+    0.89,
+    0.84,
+    0.85,
+    0.91,
+    0.8,
+    0.5,
+    0.83,
+    0.79,
+    0.86,
+    0.86,
+    0.85,
+    0.85,
+    0.81,
+    0.86,
+    0.88,
+    0.89,
+    0.92,
+    0.82,
+    0.55,
+    0.6,
+    0.71,
+    0.91,
+    0.83,
+    0.84,
+    0.82,
+    0.8,
+    0.84,
+    0.83,
+    0.82,
+    0.82,
+    0.84,
+    0.85,
+    0.82,
+    0.83,
+    0.78,
+    0.86,
+    0.81,
+    0.84,
+    0.86,
+    0.83,
+    0.83,
+    0.79,
+    0.5,
+    0.88,
+    0.96,
+    0.8,
+    0.8,
+    0.75,
+    0.89,
+    0.87,
+    0.9,
+    0.78,
+    0.84,
+    0.77,
+    0.62,
+    0.43,
+    0.39,
+    0.38,
+    0.6,
+    0.71,
+    0.67,
+    0.56,
+    0.74,
+    0.58,
+    0.56,
+    0.72,
+    0.78,
+    0.62,
+    0.67,
+    0.48,
+    0.55,
+    0.86,
+    0.86,
+    0.81,
+    0.81,
+    0.79,
+    0.83,
+    0.8,
+    0.89,
+    0.76,
+    0.83,
+    0.88,
+    0.79,
+    0.88,
+    0.87,
+    0.83,
+    0.87,
+    0.8,
+    0.62,
+    0.49,
+    0.45,
+    0.81,
+    0.43,
+    0.38,
+    0.28,
+    0.39,
+    0.08
+  ]
+}

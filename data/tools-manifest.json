@@ -1,0 +1,331 @@
+{
+  "generatedAt": "2027-01-02T01:05:28+00:00",
+  "count": 17,
+  "tools": [
+    {
+      "id": "applets-audio-lyric-sync-studio",
+      "title": "Lyric-Sync Studio",
+      "filename": "lyric-sync-studio.html",
+      "path": "applets/audio/lyric-sync-studio.html",
+      "category": "AUDIO",
+      "url": "tools/applets/audio/lyric-sync-studio.html",
+      "viewerUrl": "tools/view.html?file=applets/audio/lyric-sync-studio.html",
+      "updatedAt": "2027-01-01T14:30:15-06:00",
+      "sizeBytes": 112008,
+      "summary": "Multi-track album staging, two-handed lyric timestamping, and ID3v2.3 export.",
+      "keywords": [
+        "Audio",
+        "Lyrics",
+        "LRC",
+        "ID3"
+      ]
+    },
+    {
+      "id": "applets-audio-orbital-loop-studio",
+      "title": "Orbital Loop Studio",
+      "filename": "orbital-loop-studio.html",
+      "path": "applets/audio/orbital-loop-studio.html",
+      "category": "AUDIO",
+      "url": "tools/applets/audio/orbital-loop-studio.html",
+      "viewerUrl": "tools/view.html?file=applets/audio/orbital-loop-studio.html",
+      "updatedAt": "2027-01-01T14:30:15-06:00",
+      "sizeBytes": 110808,
+      "summary": "6-band EQ, BPM grid, auto-seam finder, and equal-power loop crossfades.",
+      "keywords": [
+        "Audio",
+        "DSP",
+        "Synth",
+        "Loop"
+      ]
+    },
+    {
+      "id": "applets-audio-wavefold-synth",
+      "title": "Wavefold Synth Lab",
+      "filename": "wavefold-synth.html",
+      "path": "applets/audio/wavefold-synth.html",
+      "category": "AUDIO",
+      "url": "tools/applets/audio/wavefold-synth.html",
+      "viewerUrl": "tools/view.html?file=applets/audio/wavefold-synth.html",
+      "updatedAt": "2027-01-01T14:30:15-06:00",
+      "sizeBytes": 111229,
+      "summary": "Real-time wavefolding synthesizer with oscilloscope and filter shaping.",
+      "keywords": [
+        "Audio",
+        "DSP",
+        "Synth",
+        "Wavefolder",
+        "FFT",
+        "Oscilloscope"
+      ]
+    },
+    {
+      "id": "applets-dev-code-inbox",
+      "title": "Code Inbox",
+      "filename": "code-inbox.html",
+      "path": "applets/dev/code-inbox.html",
+      "category": "UTIL",
+      "url": "tools/applets/dev/code-inbox.html",
+      "viewerUrl": "tools/view.html?file=applets/dev/code-inbox.html",
+      "updatedAt": "2027-01-01T14:30:15-06:00",
+      "sizeBytes": 43918,
+      "summary": "Local snippet scratchpad for storing and copying code notes offline.",
+      "keywords": [
+        "Dev",
+        "Code",
+        "Scratchpad",
+        "Notes",
+        "Snippets",
+        "Offline",
+        "Utility"
+      ]
+    },
+    {
+      "id": "applets-dev-keygen",
+      "title": "KEYGEN",
+      "filename": "keygen.html",
+      "path": "applets/dev/keygen.html",
+      "category": "UTIL",
+      "url": "tools/applets/dev/keygen.html",
+      "viewerUrl": "tools/view.html?file=applets/dev/keygen.html",
+      "updatedAt": "2027-01-01T14:30:15-06:00",
+      "sizeBytes": 106215,
+      "summary": "Local deterministic key and token generator with copy-ready output.",
+      "keywords": [
+        "Dev",
+        "Security",
+        "Password",
+        "Passphrase",
+        "CSPRNG",
+        "Crypto",
+        "Entropy",
+        "Utility"
+      ]
+    },
+    {
+      "id": "applets-eda-logicforge",
+      "title": "LogicForge EDA",
+      "filename": "logicforge.html",
+      "path": "applets/eda/logicforge.html",
+      "category": "EDA",
+      "url": "tools/applets/eda/logicforge.html",
+      "viewerUrl": "tools/view.html?file=applets/eda/logicforge.html",
+      "updatedAt": "2027-01-01T14:30:15-06:00",
+      "sizeBytes": 105049,
+      "summary": "Gate, FSM, and Verilog planner with live logic inspection.",
+      "keywords": [
+        "EDA",
+        "Logic",
+        "FSM",
+        "Verilog",
+        "Hardware"
+      ]
+    },
+    {
+      "id": "applets-games-brickbreak",
+      "title": "Breaker",
+      "filename": "brickbreak.html",
+      "path": "applets/games/brickbreak.html",
+      "category": "GAME",
+      "url": "tools/applets/games/brickbreak.html",
+      "viewerUrl": "tools/view.html?file=applets/games/brickbreak.html",
+      "updatedAt": "2027-01-01T14:30:15-06:00",
+      "sizeBytes": 37520,
+      "summary": "Arcade brick-breaking game with paddle physics and stage progression.",
+      "keywords": [
+        "Games",
+        "Arcade",
+        "Canvas"
+      ]
+    },
+    {
+      "id": "applets-games-pong",
+      "title": "Pong",
+      "filename": "pong.html",
+      "path": "applets/games/pong.html",
+      "category": "GAME",
+      "url": "tools/applets/games/pong.html",
+      "viewerUrl": "tools/view.html?file=applets/games/pong.html",
+      "updatedAt": "2027-01-01T14:30:15-06:00",
+      "sizeBytes": 33781,
+      "summary": "Two-paddle arcade match with ball speed escalation and score tracking.",
+      "keywords": [
+        "Games",
+        "Arcade",
+        "Canvas"
+      ]
+    },
+    {
+      "id": "applets-games-snake",
+      "title": "Snake",
+      "filename": "snake.html",
+      "path": "applets/games/snake.html",
+      "category": "GAME",
+      "url": "tools/applets/games/snake.html",
+      "viewerUrl": "tools/view.html?file=applets/games/snake.html",
+      "updatedAt": "2027-01-01T14:30:15-06:00",
+      "sizeBytes": 33057,
+      "summary": "Grid-based arcade snake game with food pickups and collision detection.",
+      "keywords": [
+        "Games",
+        "Arcade",
+        "Canvas"
+      ]
+    },
+    {
+      "id": "applets-games-sudoku",
+      "title": "Process Sudoku",
+      "filename": "sudoku.html",
+      "path": "applets/games/sudoku.html",
+      "category": "GAME",
+      "url": "tools/applets/games/sudoku.html",
+      "viewerUrl": "tools/view.html?file=applets/games/sudoku.html",
+      "updatedAt": "2027-01-01T14:30:15-06:00",
+      "sizeBytes": 40463,
+      "summary": "Logic puzzle board with candidate notes, conflict checks, and undo.",
+      "keywords": [
+        "Games",
+        "Puzzle",
+        "Canvas"
+      ]
+    },
+    {
+      "id": "applets-image-glitch-studio",
+      "title": "Glitch Studio",
+      "filename": "glitch-studio.html",
+      "path": "applets/image/glitch-studio.html",
+      "category": "IMAGE",
+      "url": "tools/applets/image/glitch-studio.html",
+      "viewerUrl": "tools/view.html?file=applets/image/glitch-studio.html",
+      "updatedAt": "2027-01-01T14:30:15-06:00",
+      "sizeBytes": 95336,
+      "summary": "Client-side image glitch and displacement processor with PNG export.",
+      "keywords": [
+        "Image",
+        "Glitch",
+        "Canvas",
+        "Effects",
+        "PNG",
+        "Creative"
+      ]
+    },
+    {
+      "id": "applets-image-image-caliper",
+      "title": "Image Caliper",
+      "filename": "image-caliper.html",
+      "path": "applets/image/image-caliper.html",
+      "category": "IMAGE",
+      "url": "tools/applets/image/image-caliper.html",
+      "viewerUrl": "tools/view.html?file=applets/image/image-caliper.html",
+      "updatedAt": "2027-01-01T14:30:15-06:00",
+      "sizeBytes": 111197,
+      "summary": "Pixel ruler and angle measurement overlay for local image inspection.",
+      "keywords": [
+        "Image",
+        "Metrology",
+        "Ruler",
+        "Measurement",
+        "Canvas",
+        "Utility"
+      ]
+    },
+    {
+      "id": "applets-math-fourier-epicycles",
+      "title": "Fourier Epicycles Lab",
+      "filename": "fourier-epicycles.html",
+      "path": "applets/math/fourier-epicycles.html",
+      "category": "LAB",
+      "url": "tools/applets/math/fourier-epicycles.html",
+      "viewerUrl": "tools/view.html?file=applets/math/fourier-epicycles.html",
+      "updatedAt": "2027-01-01T14:30:15-06:00",
+      "sizeBytes": 98267,
+      "summary": "Animated phasor circle chain driven by custom waveform harmonics.",
+      "keywords": [
+        "Math",
+        "Fourier",
+        "DFT",
+        "Epicycles",
+        "Canvas",
+        "Audio"
+      ]
+    },
+    {
+      "id": "applets-math-spinor-visualizer",
+      "title": "Spinor Visualizer",
+      "filename": "spinor-visualizer.html",
+      "path": "applets/math/spinor-visualizer.html",
+      "category": "LAB",
+      "url": "tools/applets/math/spinor-visualizer.html",
+      "viewerUrl": "tools/view.html?file=applets/math/spinor-visualizer.html",
+      "updatedAt": "2027-01-01T14:30:15-06:00",
+      "sizeBytes": 79733,
+      "summary": "3D SU(2) rotation and Bloch sphere visualizer for spinor states.",
+      "keywords": [
+        "Math",
+        "Physics",
+        "Spinor",
+        "SU2",
+        "Quaternion",
+        "Bloch",
+        "3D"
+      ]
+    },
+    {
+      "id": "applets-physics-bezier-optics",
+      "title": "B\u00e9zier Optics Lab",
+      "filename": "bezier-optics.html",
+      "path": "applets/physics/bezier-optics.html",
+      "category": "LAB",
+      "url": "tools/applets/physics/bezier-optics.html",
+      "viewerUrl": "tools/view.html?file=applets/physics/bezier-optics.html",
+      "updatedAt": "2027-01-01T14:30:15-06:00",
+      "sizeBytes": 96834,
+      "summary": "2D ray reflection and refraction bench with draggable B\u00e9zier curves.",
+      "keywords": [
+        "Physics",
+        "Optics",
+        "Bezier",
+        "Raytracing",
+        "Refraction",
+        "Canvas"
+      ]
+    },
+    {
+      "id": "applets-physics-fluid-sim",
+      "title": "Fluid Sim",
+      "filename": "fluid-sim.html",
+      "path": "applets/physics/fluid-sim.html",
+      "category": "LAB",
+      "url": "tools/applets/physics/fluid-sim.html",
+      "viewerUrl": "tools/view.html?file=applets/physics/fluid-sim.html",
+      "updatedAt": "2027-01-01T14:30:15-06:00",
+      "sizeBytes": 102955,
+      "summary": "2D incompressible grid fluid solver with velocity and dye injection.",
+      "keywords": [
+        "Physics",
+        "Fluid",
+        "Simulation",
+        "WebGL",
+        "Navier-Stokes",
+        "Canvas"
+      ]
+    },
+    {
+      "id": "applets-shaders-shader-lab",
+      "title": "Shader Lab",
+      "filename": "shader-lab.html",
+      "path": "applets/shaders/shader-lab.html",
+      "category": "LAB",
+      "url": "tools/applets/shaders/shader-lab.html",
+      "viewerUrl": "tools/view.html?file=applets/shaders/shader-lab.html",
+      "updatedAt": "2027-01-01T14:30:15-06:00",
+      "sizeBytes": 100562,
+      "summary": "Live GLSL fragment shader editor with error readout and uniforms.",
+      "keywords": [
+        "Shaders",
+        "GLSL",
+        "WebGL",
+        "Optics"
+      ]
+    }
+  ]
+}

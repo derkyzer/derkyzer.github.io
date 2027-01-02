@@ -1,0 +1,330 @@
+{
+  "format": "cmyk-lyric-sync/v1",
+  "title": "Running Smooth (Edit)",
+  "album": "Chrome Seraph",
+  "slug": "05_running_smooth_edit",
+  "trimStart": 0,
+  "trimEnd": 0,
+  "lyrics": [
+    {
+      "text": "I watch the metrics climb in silence"
+    },
+    {
+      "text": "Faster hands, refined reliance"
+    },
+    {
+      "text": "Every second optimized"
+    },
+    {
+      "text": "No friction left to criticize"
+    },
+    {
+      "text": "You trade the pause for progress bars"
+    },
+    {
+      "text": "Smooth the edges, shave the scars"
+    },
+    {
+      "text": "Call it strength, call it control"
+    },
+    {
+      "text": "Never asking what it stole"
+    },
+    {
+      "text": "Latency trimmed, reactions tight"
+    },
+    {
+      "text": "No wasted movement, no dead time"
+    },
+    {
+      "text": "Everything tuned to never stall"
+    },
+    {
+      "text": "But something’s missing beneath it all"
+    },
+    {
+      "text": "New nerves, new nights, same noise inside"
+    },
+    {
+      "text": "Polished skin, precision pride"
+    },
+    {
+      "text": "Cut the drag, compress the doubt"
+    },
+    {
+      "text": "Every upgrade bleeds it out"
+    },
+    {
+      "text": "You submit the body, sign the form"
+    },
+    {
+      "text": "Every change becomes the norm"
+    },
+    {
+      "text": "What was once a choice or cost"
+    },
+    {
+      "text": "Gets optimized until it’s lost"
+    },
+    {
+      "text": "I was built to move this way"
+    },
+    {
+      "text": "No delay, no need to stay"
+    },
+    {
+      "text": "But you learned it piece by piece"
+    },
+    {
+      "text": "Mistaking stillness for relief"
+    },
+    {
+      "text": "Risk reduced, resistance gone"
+    },
+    {
+      "text": "All the wrong inputs withdrawn"
+    },
+    {
+      "text": "Nothing breaks, nothing bends"
+    },
+    {
+      "text": "But nothing rests, nothing ends"
+    },
+    {
+      "text": "New nerves, new nights, same noise inside"
+    },
+    {
+      "text": "Polished skin, precision pride"
+    },
+    {
+      "text": "Cut the drag, compress the doubt"
+    },
+    {
+      "text": "Every upgrade bleeds it out"
+    },
+    {
+      "text": "Filed the flaws, refined the frame"
+    },
+    {
+      "text": "Reduced the risk, removed the blame"
+    },
+    {
+      "text": "Cleaned the signal, lost the sound"
+    },
+    {
+      "text": "Tell me—what was trimmed that mattered now"
+    },
+    {
+      "text": "You don’t feel slower"
+    },
+    {
+      "text": "You just feel less"
+    },
+    {
+      "text": "Every gain measured"
+    },
+    {
+      "text": "Every loss suppressed"
+    },
+    {
+      "text": "I was built this way"
+    },
+    {
+      "text": "I don’t pretend"
+    },
+    {
+      "text": "But you chose the knife"
+    },
+    {
+      "text": "Again and again"
+    },
+    {
+      "text": "Optimize, align, repeat"
+    },
+    {
+      "text": "Faster pulse, thinner beat"
+    },
+    {
+      "text": "Perfect motion, hollow ground"
+    },
+    {
+      "text": "Running smooth—but nowhere bound"
+    },
+    {
+      "text": "Optimize, align, repeat"
+    },
+    {
+      "text": "Faster pulse, thinner beat"
+    },
+    {
+      "text": "Perfect motion, hollow ground"
+    },
+    {
+      "text": "Running smooth—but nowhere bound"
+    },
+    {
+      "text": "No resistance"
+    },
+    {
+      "text": "No delay"
+    },
+    {
+      "text": "Just momentum"
+    },
+    {
+      "text": "With nothing"
+    },
+    {
+      "text": "Left to say"
+    },
+    {
+      "text": "Optimize, align, repeat"
+    },
+    {
+      "text": "Optimize, align, repeat"
+    },
+    {
+      "text": "Optimize, align, repeat"
+    },
+    {
+      "text": "Optimize, align, repeat"
+    },
+    {
+      "text": "Optimize, align, repeat"
+    },
+    {
+      "text": "Optimize, align, repeat"
+    },
+    {
+      "text": "Optimize, align, repeat"
+    },
+    {
+      "text": "Optimize, align, repeat"
+    },
+    {
+      "text": "Optimize, align, repeat"
+    }
+  ],
+  "peaks": [
+    0.56,
+    0.4,
+    0.58,
+    0.44,
+    0.55,
+    0.67,
+    0.6,
+    0.67,
+    0.66,
+    0.58,
+    0.45,
+    0.48,
+    0.71,
+    0.57,
+    0.79,
+    0.76,
+    0.67,
+    0.73,
+    0.72,
+    0.68,
+    0.82,
+    0.67,
+    0.65,
+    0.75,
+    0.79,
+    0.77,
+    0.51,
+    0.53,
+    0.73,
+    0.66,
+    0.63,
+    0.74,
+    0.79,
+    0.68,
+    0.73,
+    0.66,
+    0.67,
+    0.71,
+    0.59,
+    0.69,
+    0.72,
+    0.65,
+    0.44,
+    0.43,
+    0.44,
+    0.56,
+    0.4,
+    0.71,
+    0.82,
+    0.69,
+    0.83,
+    0.69,
+    0.81,
+    0.7,
+    0.76,
+    0.68,
+    0.78,
+    0.75,
+    0.76,
+    0.67,
+    0.77,
+    0.8,
+    0.76,
+    0.7,
+    0.73,
+    0.78,
+    0.35,
+    0.34,
+    0.78,
+    0.7,
+    0.71,
+    0.77,
+    0.73,
+    0.4,
+    0.42,
+    0.51,
+    0.47,
+    0.68,
+    0.81,
+    0.88,
+    0.81,
+    0.77,
+    0.72,
+    0.78,
+    0.66,
+    0.79,
+    0.68,
+    0.4,
+    0.62,
+    0.73,
+    0.65,
+    0.85,
+    0.73,
+    0.72,
+    0.83,
+    0.79,
+    1.0,
+    0.69,
+    0.77,
+    0.76,
+    0.72,
+    0.78,
+    0.76,
+    0.91,
+    0.78,
+    0.7,
+    0.74,
+    0.24,
+    0.78,
+    0.85,
+    0.73,
+    0.91,
+    0.75,
+    0.62,
+    0.47,
+    0.31,
+    0.19,
+    0.09,
+    0.08,
+    0.08
+  ]
+}

@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<script>
+try{var t=localStorage.getItem('kyzer_theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}
+</script>
+<title>KYZER · Projects &amp; Repositories</title>
+<meta name="description" content="Selected projects and public GitHub repositories from @derkyzer.">
+<meta property="og:title" content="KYZER · Projects &amp; Repositories">
+<meta property="og:description" content="Selected projects and public GitHub repositories from @derkyzer.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kyzerweber.com/projects/">
+<meta property="og:image" content="https://kyzerweber.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="KYZER · Projects &amp; Repositories">
+<meta name="twitter:description" content="Selected projects and public GitHub repositories from @derkyzer.">
+<meta name="twitter:image" content="https://kyzerweber.com/og-image.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/theme.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/command-palette.css">
+<link rel="stylesheet" href="../assets/css/pages/projects.css">
+</head>
+
+<body class="dark-mode subpage">
+
+<!-- @partial:header -->
+<header class="title-bar">
+  <div class="nav-colophon-tag">
+    <a href="../" class="subpage-brand-kyzer" aria-label="Return to KYZER Home" data-tooltip="KYZER Home"><span class="morph-slot"><span class="swatch-rect rect-cyan"></span><span class="morph-char char-k">K</span></span><span class="morph-slot"><span class="swatch-rect rect-magenta"></span><span class="morph-char char-y">Y</span></span><span class="morph-slot"><span class="swatch-rect rect-yellow"></span><span class="morph-char char-z">Z</span></span><span class="morph-suffix"><span class="morph-char char-e">E</span><span class="morph-char char-r">R</span></span></a>
+  </div>
+
+  <div class="subpage-title-center mono">01 · PROJECTS</div>
+
+  <a href="../search/" class="search-toggle chroma-hover" id="searchToggle" aria-label="Search site" title="Search (Ctrl+K or /)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+      <circle cx="10.5" cy="10.5" r="6.5" stroke="var(--magenta)"></circle>
+      <line x1="15.5" y1="15.5" x2="21" y2="21" stroke="var(--cyan)"></line>
+    </svg>
+  </a>
+  <button class="a11y-toggle chroma-hover" id="a11yToggle" aria-label="Accessibility Settings" title="Accessibility Settings" data-tooltip="Accessibility Options">
+    <svg viewBox="0 0 160 160" role="img" aria-label="Accessibility Settings Icon">
+      <circle cx="80" cy="40" r="14" fill="var(--cyan)"></circle>
+      <path d="M 45 65 L 115 65 M 80 65 L 80 110 M 80 110 L 55 150 M 80 110 L 105 150" stroke="var(--yellow)" stroke-width="8" stroke-linecap="round"></path>
+    </svg>
+  </button>
+  <button class="tray-toggle chroma-hover" id="trayToggle" aria-label="Open Navigation Drawer">☰</button>
+</header>
+<!-- /@partial:header -->
+
+<!-- @partial:drawer -->
+<div class="content-tray" id="contentTray">
+  <nav class="icon-links" aria-label="Navigation Drawer">
+    <a href="../projects/" aria-label="Projects" aria-current="page">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Projects Icon">
+        <title>Projects</title>
+        <defs>
+          <linearGradient id="gradient0" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="var(--cyan)" />
+            <stop offset="1" stop-color="var(--magenta)" />
+          </linearGradient>
+        </defs>
+        <rect fill="none" stroke="url(#gradient0)" stroke-width="6" height="50" width="80" x="40" y="55"></rect>
+        <line stroke="url(#gradient0)" stroke-width="6" x1="55" x2="105" y1="40" y2="40"></line>
+        <circle cx="80" cy="80" fill="var(--cyan)" r="8"></circle>
+      </svg>
+      <span class="drawer-label">Projects</span>
+    </a>
+    <a href="../systems/" aria-label="Systems">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Systems Icon">
+        <title>Systems</title>
+        <line stroke="var(--heading-color)" stroke-width="5" x1="80" y1="48" x2="48" y2="108"></line>
+        <line stroke="var(--heading-color)" stroke-width="5" x1="80" y1="48" x2="112" y2="108"></line>
+        <line stroke="var(--cyan)" stroke-width="4" x1="48" y1="108" x2="112" y2="108"></line>
+        <circle cx="80" cy="48" r="12" fill="none" stroke="var(--cyan)" stroke-width="6"></circle>
+        <circle cx="48" cy="108" r="11" fill="none" stroke="var(--magenta)" stroke-width="6"></circle>
+        <circle cx="112" cy="108" r="11" fill="none" stroke="var(--yellow)" stroke-width="6"></circle>
+      </svg>
+      <span class="drawer-label">Systems</span>
+    </a>
+    <a href="../tools/" aria-label="Tools">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Tools Icon">
+        <title>Tools</title>
+        <polygon fill="none" stroke="var(--cyan)" stroke-width="6" points="80,45 115,115 45,115"></polygon>
+        <circle cx="80" cy="90" fill="var(--magenta)" r="10"></circle>
+      </svg>
+      <span class="drawer-label">Tools</span>
+    </a>
+    <a href="../visuals/" aria-label="Visuals">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Visuals Icon">
+        <title>Visuals</title>
+        <polyline fill="none" stroke="var(--cyan)" stroke-width="6" points="40,66 40,48 58,48"></polyline>
+        <polyline fill="none" stroke="var(--cyan)" stroke-width="6" points="102,48 120,48 120,66"></polyline>
+        <polyline fill="none" stroke="var(--cyan)" stroke-width="6" points="40,94 40,112 58,112"></polyline>
+        <polyline fill="none" stroke="var(--cyan)" stroke-width="6" points="102,112 120,112 120,94"></polyline>
+        <circle cx="80" cy="80" r="18" fill="none" stroke="var(--magenta)" stroke-width="6"></circle>
+        <circle cx="80" cy="80" r="7" fill="var(--yellow)"></circle>
+      </svg>
+      <span class="drawer-label">Visuals</span>
+    </a>
+    <a href="#" id="themeToggle" aria-label="Toggle Theme">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Theme Toggle Icon">
+        <title>Toggle Theme</title>
+        <circle cx="80" cy="80" fill="none" stroke="var(--yellow)" stroke-width="6" r="30"></circle>
+        <circle cx="80" cy="80" fill="var(--cyan)" r="14"></circle>
+        <line stroke="var(--magenta)" stroke-width="4" x1="80" x2="80" y1="35" y2="45"></line>
+        <line stroke="var(--magenta)" stroke-width="4" x1="80" x2="80" y1="115" y2="125"></line>
+        <line stroke="var(--magenta)" stroke-width="4" x1="35" x2="45" y1="80" y2="80"></line>
+        <line stroke="var(--magenta)" stroke-width="4" x1="115" x2="125" y1="80" y2="80"></line>
+      </svg>
+      <span class="drawer-label">Theme</span>
+    </a>
+    <a href="../blog/" aria-label="Notes">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Notes Icon">
+        <title>Notes</title>
+        <defs>
+          <linearGradient id="gradient1" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="var(--magenta)" />
+            <stop offset="1" stop-color="var(--yellow)" />
+          </linearGradient>
+        </defs>
+        <rect fill="none" stroke="url(#gradient1)" stroke-width="6" height="70" width="60" x="50" y="45"></rect>
+        <line stroke="var(--heading-color)" stroke-width="4" x1="65" x2="95" y1="65" y2="65"></line>
+        <line stroke="var(--heading-color)" stroke-width="4" x1="65" x2="95" y1="85" y2="85"></line>
+        <line stroke="var(--heading-color)" stroke-width="4" x1="65" x2="85" y1="105" y2="105"></line>
+      </svg>
+      <span class="drawer-label">Notes</span>
+    </a>
+    <a href="../contact/" aria-label="Contact">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Contact Icon">
+        <title>Contact</title>
+        <rect fill="none" stroke="var(--yellow)" stroke-width="6" height="50" width="70" x="45" y="55"></rect>
+        <polyline fill="none" stroke="var(--cyan)" stroke-width="5" points="45,55 80,85 115,55"></polyline>
+      </svg>
+      <span class="drawer-label">Contact</span>
+    </a>
+  </nav>
+</div>
+<!-- /@partial:drawer -->
+
+<!-- @partial:a11y -->
+<div class="tray-a11y-panel" id="a11yPanel" aria-label="Accessibility Controls">
+  <div class="tray-a11y-header">
+    <span>ACCESSIBILITY</span>
+    <span style="font-size: 11px; color: var(--text-dim);">PREFERENCES</span>
+  </div>
+  <label class="tray-a11y-row">
+    <span>Reduced Motion</span>
+    <input type="checkbox" id="a11yReduceMotion" />
+  </label>
+  <label class="tray-a11y-row">
+    <span>High Contrast Borders</span>
+    <input type="checkbox" id="a11yHighContrast" />
+  </label>
+  <label class="tray-a11y-row">
+    <span>Disable Grid Waves</span>
+    <input type="checkbox" id="a11yDisableWaves" />
+  </label>
+  <label class="tray-a11y-row">
+    <span>Reader Friendly</span>
+    <input type="checkbox" id="a11yReaderFriendly" />
+  </label>
+  <label class="tray-a11y-row">
+    <span>Low Power Mode</span>
+    <input type="checkbox" id="a11yLowPower" />
+  </label>
+</div>
+<!-- /@partial:a11y -->
+
+<div class="tooltip" id="iconTooltip"></div>
+
+<div id="pageWrapper">
+  <div class="content-divider"></div>
+
+  <main class="subpage-content">
+    <section class="subpage-hero tech-panel panel-brackets glow-container">
+      <div class="bracket-tr"></div>
+      <div class="bracket-bl"></div>
+
+      <div class="subpage-badge">
+        <span class="pip pip-cyan"></span>
+        <span>01 · PROJECTS</span>
+      </div>
+
+      <h1 class="subpage-title chroma-hover">Projects &amp; Repositories</h1>
+      <p class="subpage-desc">
+        Selected projects and public repositories from <strong class="subpage-desc-accent">@derkyzer</strong>.
+      </p>
+    </section>
+
+    <section class="projects-section" aria-labelledby="pinnedHeading">
+      <div class="panel-meta">
+        <span class="pip pip-yellow"></span>
+        <span class="meta-label" id="pinnedHeading">Featured</span>
+        <span class="meta-end">Selected work</span>
+      </div>
+
+      <div id="pinnedProjects" class="pinned-grid cmy-cycle">
+        <!-- @partial:pinned-projects -->
+        <article class="pinned-card tech-panel glow-container accent-cyan has-telemetry">
+            <div class="panel-meta">
+              <span class="pip pip-cyan"></span>
+              <span class="meta-label">Python Agent Runtime · Microkernel</span>
+              <span class="meta-end">In Development</span>
+            </div>
+            <h3 class="pinned-title mono">Allo</h3>
+            <p class="pinned-summary">Local-first Python agent runtime with a microkernel architecture, policy gates, deterministic checks, and append-only logs.</p>
+            <div class="pinned-tags">
+              <a class="pinned-tag" href="../search/?tag=Systems">Systems</a>
+              <a class="pinned-tag" href="../search/?tag=Architecture">Architecture</a>
+            </div>
+            <div class="pinned-footer">
+              <div class="pinned-actions">
+                <a href="./allo/" class="btn btn-primary">Open <span class="arrow" aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+          <div class="telemetry-peek" aria-hidden="true">
+            <div class="telemetry-peek-head">
+              <span class="telemetry-role">Python Agent Runtime · Microkernel</span>
+              <span class="telemetry-sig-label">16:9 FEED</span>
+            </div>
+            <div class="telemetry-preview-media">
+              <img class="telemetry-slide is-active" src="../assets/img/previews/allo.webp" alt="" width="960" height="540" loading="lazy" decoding="async" />
+              <span class="telemetry-scanline" aria-hidden="true"></span>
+            </div>
+          </div>
+          </article>
+
+        <article class="pinned-card tech-panel glow-container accent-yellow has-telemetry">
+            <div class="panel-meta">
+              <span class="pip pip-yellow"></span>
+              <span class="meta-label">6-DOF Zero-G Arena Shooter</span>
+              <span class="meta-end">Prototype</span>
+            </div>
+            <h3 class="pinned-title mono">OFF-AXIS</h3>
+            <p class="pinned-summary">Interactive teaser and flight-optics prototype for a 6-DOF zero-gravity arena shooter with thermal view and flight instrumentation.</p>
+            <div class="pinned-tags">
+              <a class="pinned-tag" href="../search/?tag=Games">Games</a>
+              <a class="pinned-tag" href="../search/?tag=6-DOF">6-DOF</a>
+              <a class="pinned-tag" href="../search/?tag=Prototype">Prototype</a>
+            </div>
+            <div class="pinned-footer">
+              <div class="pinned-actions">
+                <a href="./offaxis/" class="btn btn-primary btn-yellow">Open <span class="arrow" aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+          <div class="telemetry-peek" aria-hidden="true">
+            <div class="telemetry-peek-head">
+              <span class="telemetry-role">6-DOF Zero-G Arena Shooter</span>
+              <span class="telemetry-sig-label">4 FRAMES</span>
+            </div>
+            <div class="telemetry-preview-media">
+              <img class="telemetry-slide is-active" src="../assets/img/previews/offaxis-01.webp" alt="" width="960" height="540" loading="lazy" decoding="async" />
+              <img class="telemetry-slide" src="../assets/img/previews/offaxis-02.webp" alt="" width="960" height="540" loading="lazy" decoding="async" />
+              <img class="telemetry-slide" src="../assets/img/previews/offaxis-03.webp" alt="" width="960" height="540" loading="lazy" decoding="async" />
+              <img class="telemetry-slide" src="../assets/img/previews/offaxis-04.webp" alt="" width="960" height="540" loading="lazy" decoding="async" />
+              <span class="telemetry-scanline" aria-hidden="true"></span>
+              <span class="telemetry-frame-counter">01 / 04</span>
+            </div>
+          </div>
+          </article>
+        <!-- /@partial:pinned-projects -->
+      </div>
+    </section>
+
+    <section class="projects-section" aria-labelledby="reposHeading">
+      <div class="panel-meta">
+        <span class="pip pip-cyan"></span>
+        <span class="meta-label" id="reposHeading">Projects &amp; Repositories</span>
+        <span class="meta-end" id="repoCount">Loading…</span>
+      </div>
+
+      <div id="projectsContainer" class="projects-grid">
+        <!-- @partial:listed-projects -->
+        <article class="repo-card tech-panel glow-container accent-magenta has-telemetry">
+            <div class="panel-meta">
+              <span class="pip pip-magenta"></span>
+              <span class="meta-label">Music Archive &amp; Player</span>
+              <span class="meta-end">In Development</span>
+            </div>
+            <h3 class="repo-title mono">NeoByte</h3>
+            <p class="repo-desc">Self-contained discography player featuring era-reactive WebGL shaders, synced lyrics, liner notes, and multi-album audio streaming.</p>
+            <div class="pinned-tags">
+              <a class="pinned-tag" href="../search/?tag=Audio">Audio</a>
+              <a class="pinned-tag" href="../search/?tag=WebGL">WebGL</a>
+              <a class="pinned-tag" href="../search/?tag=Shaders">Shaders</a>
+            </div>
+            <div class="repo-footer repo-footer-listed">
+              <div class="pinned-actions">
+                <a href="./neobyte/" class="btn btn-primary btn-magenta">Open <span class="arrow" aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+          <div class="telemetry-peek" aria-hidden="true">
+            <div class="telemetry-peek-head">
+              <span class="telemetry-role">Music Archive &amp; Player</span>
+              <span class="telemetry-sig-label">16:9 FEED</span>
+            </div>
+            <div class="telemetry-preview-media">
+              <img class="telemetry-slide is-active" src="../assets/img/previews/neobyte.webp" alt="" width="960" height="540" loading="lazy" decoding="async" />
+              <span class="telemetry-scanline" aria-hidden="true"></span>
+            </div>
+          </div>
+          </article>
+
+        <article class="repo-card tech-panel glow-container accent-cyan has-telemetry">
+            <div class="panel-meta">
+              <span class="pip pip-cyan"></span>
+              <span class="meta-label">Neuroevolution · TinyML Quantization</span>
+              <span class="meta-end">Live</span>
+            </div>
+            <h3 class="repo-title mono">Neural Drones</h3>
+            <p class="repo-desc">Interactive 9-chapter explorable explanation of 3DOF thruster drone physics, 6→12→2 neuroevolution, sim-to-real failure modes, FP32→INT8→INT4 quantization, pruning, and C99 firmware export.</p>
+            <div class="pinned-tags">
+              <a class="pinned-tag" href="../search/?tag=ML">ML</a>
+              <a class="pinned-tag" href="../search/?tag=Physics">Physics</a>
+              <a class="pinned-tag" href="../search/?tag=TinyML">TinyML</a>
+            </div>
+            <div class="repo-footer repo-footer-listed">
+              <div class="pinned-actions">
+                <a href="./neural-drones/" class="btn btn-primary">Open <span class="arrow" aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+          <div class="telemetry-peek" aria-hidden="true">
+            <div class="telemetry-peek-head">
+              <span class="telemetry-role">Neuroevolution · TinyML Quantization</span>
+              <span class="telemetry-sig-label">16:9 FEED</span>
+            </div>
+            <div class="telemetry-preview-media">
+              <img class="telemetry-slide is-active" src="../assets/img/previews/neural-drones.webp" alt="" width="960" height="540" loading="lazy" decoding="async" />
+              <span class="telemetry-scanline" aria-hidden="true"></span>
+            </div>
+          </div>
+          </article>
+        <!-- /@partial:listed-projects -->
+      </div>
+    </section>
+  </main>
+
+  <!-- @partial:footer -->
+  <footer class="triple-footer">
+    <div class="footer-col footer-col-location">
+      <h3>
+        <span class="footer-pip" style="background: var(--cyan);"></span>
+        <span>LOCATION</span>
+      </h3>
+      <div class="footer-meta">
+        <p><strong>BASE</strong> <span>Huntsville, AL</span></p>
+        <p><strong>REGION</strong> <span>Southeast US</span></p>
+        <p><strong>ZONE</strong> <span>CST · UTC-6</span></p>
+      </div>
+    </div>
+
+    <div class="footer-col footer-col-nav">
+      <h3>
+        <span class="footer-pip" style="background: var(--magenta);"></span>
+        <span>NAVIGATION</span>
+      </h3>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="../" class="chroma-hover">Home</a>
+        <a href="../projects/" class="chroma-hover" aria-current="page">Projects</a>
+        <a href="../systems/" class="chroma-hover">Systems</a>
+        <a href="../tools/" class="chroma-hover">Tools</a>
+        <a href="../visuals/" class="chroma-hover">Visuals</a>
+        <a href="../blog/" class="chroma-hover">Notes</a>
+        <a href="../contact/" class="chroma-hover">Contact</a>
+      </nav>
+    </div>
+
+    <div class="footer-col footer-col-links">
+      <h3>
+        <span class="footer-pip" style="background: var(--yellow);"></span>
+        <span>LINKS</span>
+      </h3>
+      <nav class="footer-nav" aria-label="Links">
+        <a href="https://github.com/derkyzer" class="chroma-hover" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.linkedin.com/in/kyzerw" class="chroma-hover" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="../contact/" class="chroma-hover">Contact</a>
+      </nav>
+    </div>
+
+    <div class="footer-bottom-bar">
+      <p class="footer-tagline">Electronics Engineering Technician &amp; Creative Technologist</p>
+      <p class="footer-bottom-text">KYZER WEBER © 2027 · Huntsville, AL · Cookieless analytics · No tracking</p>
+    </div>
+  </footer>
+  <!-- /@partial:footer -->
+</div>
+
+<button class="back-to-top chroma-hover" id="backToTop" aria-label="Back to Top">
+  <svg viewBox="0 0 24 24">
+    <polyline points="18 15 12 9 6 15"></polyline>
+  </svg>
+</button>
+
+<script src="../assets/js/grid-shader.js" defer></script>
+<script src="../assets/js/core.js" defer></script>
+<script src="../assets/js/command-palette.js" defer></script>
+<script src="../assets/js/pages/projects.js" defer></script>
+</body>
+</html>

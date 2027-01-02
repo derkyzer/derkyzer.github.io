@@ -1,0 +1,2791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="keywords" content="Math, Fourier, DFT, Epicycles, Canvas, Audio">
+  <title>Fourier Epicycles Lab</title>
+  <style>
+    :root {
+      /* Contract Tokens */
+      --bg: #0d0f12;
+      --panel: #13161b;
+      --panel-deep: #0a0c0f;
+      --border: #262b33;
+      --border-hi: #3a424e;
+      --text: #e2e8f0;
+      --muted: #7a8599;
+      --cyan: #00e5ff;
+      --magenta: #ff007f;
+      --yellow: #ffe600;
+      --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius: 0px;
+
+      /* Legacy Aliases */
+      --surface: var(--panel);
+      --surface-alt: #181c24;
+      --border-strong: var(--border-hi);
+      --cyan-rgb: 0, 229, 255;
+      --magenta-rgb: 255, 0, 127;
+      --yellow-rgb: 255, 230, 0;
+      --text-muted: var(--muted);
+      --text-dim: #627285;
+      --heading: #f2f6fa;
+      --stage-bg: var(--panel-deep);
+      --overlay-bg: rgba(13, 15, 18, 0.86);
+      --track-bg: rgba(255, 255, 255, 0.22);
+      --scrollbar-thumb: rgba(255, 255, 255, 0.18);
+      --grid-line: rgba(255, 255, 255, 0.05);
+      --axis-line: rgba(0, 229, 255, 0.16);
+      --mono: var(--font-mono);
+      --sans: var(--font-ui);
+      --sidebar-w: 312px;
+      --topbar-h: 42px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f3f6fa;
+      --panel: #ffffff;
+      --panel-deep: #f8fafd;
+      --border: rgba(12, 18, 28, 0.14);
+      --border-hi: rgba(12, 18, 28, 0.28);
+      --text: #1c2430;
+      --muted: #4b5868;
+      --cyan: #00778a;
+      --magenta: #a80088;
+      --yellow: #8c6200;
+      --surface: var(--panel);
+      --surface-alt: #eef2f7;
+      --border-strong: var(--border-hi);
+      --cyan-rgb: 0, 119, 138;
+      --magenta-rgb: 168, 0, 136;
+      --yellow-rgb: 140, 98, 0;
+      --text-muted: var(--muted);
+      --text-dim: #6c7a8c;
+      --heading: #0b111a;
+      --stage-bg: var(--panel-deep);
+      --overlay-bg: rgba(255, 255, 255, 0.88);
+      --track-bg: rgba(12, 18, 28, 0.2);
+      --scrollbar-thumb: rgba(12, 18, 28, 0.22);
+      --grid-line: rgba(12, 18, 28, 0.06);
+      --axis-line: rgba(0, 119, 138, 0.22);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+      border-radius: 0;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 1px;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      max-width: 100vw;
+      overflow: hidden;
+    }
+
+    /* Top Bar */
+    .topbar {
+      flex: 0 0 auto;
+      height: var(--topbar-h);
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      z-index: 40;
+      min-width: 0;
+    }
+
+    .brand-slot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      border-right: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--heading);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-pip {
+      width: 7px;
+      height: 7px;
+      background: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .tablist {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: stretch;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      min-width: 0;
+    }
+
+    .tablist::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 16px;
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--border);
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--heading);
+      background: rgba(var(--cyan-rgb), 0.04);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.08);
+      border-bottom-color: var(--cyan);
+    }
+
+    .tab-btn:focus-visible {
+      outline-offset: -2px;
+    }
+
+    .tab-idx {
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+
+    .tab-btn[aria-selected="true"] .tab-idx {
+      color: var(--cyan);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: stretch;
+      flex-shrink: 0;
+      border-left: 1px solid var(--border);
+    }
+
+    .icon-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 13px;
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .icon-action-btn:last-child {
+      border-right: none;
+    }
+
+    .icon-action-btn:hover {
+      color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.06);
+    }
+
+    .icon-action-btn[aria-expanded="true"] {
+      color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.08);
+    }
+
+    .icon-action-btn.audio-on {
+      color: var(--magenta);
+      background: rgba(var(--magenta-rgb), 0.12);
+    }
+
+    .icon-action-btn:focus-visible {
+      outline-offset: -2px;
+    }
+
+    .audio-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--text-dim);
+      flex-shrink: 0;
+    }
+
+    .icon-action-btn.audio-on .audio-dot {
+      background: var(--magenta);
+    }
+
+    /* Workspace */
+    .workspace {
+      position: relative;
+      flex: 1 1 auto;
+      display: flex;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .control-sidebar {
+      flex: 0 0 var(--sidebar-w);
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      z-index: 30;
+    }
+
+    .app-shell.sidebar-collapsed .control-sidebar {
+      display: none;
+    }
+
+    .sidebar-scroll {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+    }
+
+    .sidebar-group {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-group:last-child {
+      border-bottom: none;
+      padding-bottom: 4px;
+    }
+
+    .group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .group-title {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .group-meta {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      color: var(--cyan);
+      letter-spacing: 0.04em;
+    }
+
+    .group-meta.magenta {
+      color: var(--magenta);
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .btn-row.tri {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .btn-row.penta {
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .lab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 29px;
+      padding: 4px 7px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.12s ease, color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .lab-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.08);
+    }
+
+    .lab-btn:active {
+      transform: scale(0.98);
+    }
+
+    .lab-btn.is-active {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: #05070a;
+    }
+
+    html[data-theme="light"] .lab-btn.is-active {
+      color: #ffffff;
+    }
+
+    .lab-btn.is-active:hover {
+      opacity: 0.9;
+    }
+
+    .lab-btn.is-paused {
+      border-color: rgba(var(--yellow-rgb), 0.6);
+      color: var(--yellow);
+      background: rgba(var(--yellow-rgb), 0.08);
+    }
+
+    .lab-btn.is-magenta {
+      border-color: rgba(var(--magenta-rgb), 0.55);
+      color: var(--magenta);
+      background: rgba(var(--magenta-rgb), 0.08);
+    }
+
+    .lab-btn.is-magenta.is-active {
+      background: var(--magenta);
+      border-color: var(--magenta);
+      color: #05070a;
+    }
+
+    html[data-theme="light"] .lab-btn.is-magenta.is-active {
+      color: #ffffff;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+
+    .preset-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 28px;
+      padding: 4px 7px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 10px;
+      text-align: left;
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color 0.12s ease, color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--heading);
+    }
+
+    .preset-btn.active {
+      border-color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.12);
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    .preset-key {
+      flex: 0 0 auto;
+      font-size: 9px;
+      color: var(--text-dim);
+      min-width: 10px;
+    }
+
+    .preset-btn.active .preset-key {
+      color: var(--cyan);
+    }
+
+    .preset-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Toggle pills */
+    .toggle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+
+    .toggle-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 27px;
+      padding: 4px 7px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color 0.12s ease, color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .toggle-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--heading);
+    }
+
+    .toggle-btn[aria-pressed="true"] {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(var(--cyan-rgb), 0.09);
+    }
+
+    .toggle-state {
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    /* Sliders */
+    .lab-control {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .lab-control-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .lab-control label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .lab-readout {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--cyan);
+      white-space: nowrap;
+    }
+
+    input[type="range"].lab-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 18px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"].lab-slider::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 2px;
+      background: var(--track-bg);
+    }
+
+    input[type="range"].lab-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 11px;
+      height: 14px;
+      margin-top: -6px;
+      background: var(--cyan);
+      border: 1px solid var(--bg);
+    }
+
+    input[type="range"].lab-slider:hover::-webkit-slider-thumb {
+      background: var(--heading);
+      border-color: var(--cyan);
+    }
+
+    input[type="range"].lab-slider::-moz-range-track {
+      width: 100%;
+      height: 2px;
+      background: var(--track-bg);
+      border: none;
+    }
+
+    input[type="range"].lab-slider::-moz-range-thumb {
+      width: 11px;
+      height: 14px;
+      background: var(--cyan);
+      border: 1px solid var(--bg);
+    }
+
+    /* Spectrum Panel */
+    .spectrum-wrap {
+      position: relative;
+      width: 100%;
+      height: 92px;
+      background: var(--stage-bg);
+      border: 1px solid var(--border);
+    }
+
+    #spectrumCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .freq-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .freq-table th {
+      text-align: left;
+      color: var(--text-dim);
+      font-weight: 600;
+      padding: 2px 4px;
+      border-bottom: 1px solid var(--border);
+      letter-spacing: 0.04em;
+    }
+
+    .freq-table td {
+      padding: 2px 4px;
+      border-bottom: 1px solid rgba(var(--cyan-rgb), 0.06);
+      color: var(--text);
+    }
+
+    .freq-table td.col-num,
+    .freq-table th.col-num {
+      text-align: right;
+    }
+
+    .freq-table tr.is-inactive td {
+      color: var(--text-dim);
+    }
+
+    .freq-table tr.is-dominant td:first-child {
+      color: var(--magenta);
+      font-weight: 700;
+    }
+
+    /* Import textarea */
+    .import-area {
+      width: 100%;
+      min-height: 62px;
+      max-height: 140px;
+      resize: vertical;
+      background: var(--stage-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 8px;
+      font-family: var(--mono);
+      font-size: 10px;
+      line-height: 1.4;
+    }
+
+    .import-area::placeholder {
+      color: var(--text-dim);
+    }
+
+    .import-status {
+      font-family: var(--mono);
+      font-size: 10px;
+      line-height: 1.35;
+      color: var(--text-muted);
+      min-height: 14px;
+    }
+
+    .import-status.ok {
+      color: var(--cyan);
+    }
+
+    .import-status.err {
+      color: var(--magenta);
+    }
+
+    .select-input {
+      width: 100%;
+      height: 28px;
+      padding: 0 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 10px;
+      cursor: pointer;
+    }
+
+    .inline-select-row {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .inline-select-row label {
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .sidebar-hint {
+      font-family: var(--mono);
+      font-size: 10px;
+      line-height: 1.5;
+      color: var(--text-dim);
+    }
+
+    /* Main Stage */
+    .stage-panel {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 0;
+      background: var(--stage-bg);
+      overflow: hidden;
+    }
+
+    #stageCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    #stageCanvas.mode-pan {
+      cursor: grab;
+    }
+
+    #stageCanvas.mode-pan:active {
+      cursor: grabbing;
+    }
+
+    .stage-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      max-width: calc(100% - 24px);
+      padding: 6px 10px;
+      background: var(--overlay-bg);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--heading);
+    }
+
+    .stage-badge-accent {
+      color: var(--cyan);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .stage-badge-mag {
+      color: var(--magenta);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .stage-badge-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .stage-tip {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 6px 10px;
+      background: var(--overlay-bg);
+      border: 1px solid var(--border);
+      border-right: 2px solid var(--magenta);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      pointer-events: none;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .stage-info {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      max-width: min(460px, calc(100% - 320px));
+      padding: 8px 11px;
+      background: var(--overlay-bg);
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--cyan);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .stage-info-math {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--cyan);
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .stage-info-coord {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+    }
+
+    .drawer-backdrop {
+      display: none;
+    }
+
+    @media (max-width: 980px) {
+      .brand-slot {
+        display: none;
+      }
+      .stage-tip {
+        display: none;
+      }
+      .stage-info {
+        max-width: calc(100% - 24px);
+        bottom: 60px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      :root {
+        --topbar-h: 44px;
+        --sidebar-w: min(312px, 88vw);
+      }
+
+      .tab-btn {
+        padding: 0 11px;
+        font-size: 10px;
+        gap: 5px;
+      }
+
+      .icon-action-btn {
+        padding: 0 10px;
+        font-size: 10px;
+      }
+
+      .control-sidebar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: var(--sidebar-w);
+        max-width: 100%;
+        box-shadow: 12px 0 36px rgba(0, 0, 0, 0.65);
+        z-index: 35;
+      }
+
+      .sidebar-scroll {
+        padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .app-shell:not(.sidebar-collapsed) .drawer-backdrop {
+        display: block;
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.48);
+        z-index: 32;
+      }
+
+      .stage-badge {
+        top: 10px;
+        left: 10px;
+        font-size: 10px;
+        padding: 5px 8px;
+        gap: 7px;
+      }
+
+      .stage-info {
+        left: 10px;
+        right: 10px;
+        bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+        max-width: none;
+        padding: 6px 9px;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .icon-label-text {
+        display: none;
+      }
+      .stage-badge-mag {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tab-btn, .icon-action-btn, .lab-btn, .preset-btn, .toggle-btn {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <header class="topbar">
+      <div class="brand-slot">
+        <span class="brand-pip" aria-hidden="true"></span>
+        <span>Fourier Epicycles Lab</span>
+      </div>
+
+      <nav class="tablist" role="tablist" aria-label="Interaction mode">
+        <button type="button" class="tab-btn" role="tab" id="tabDraw" data-mode="draw" aria-selected="true" tabindex="0">
+          <span class="tab-idx">01</span>
+          <span>· Draw</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tabPan" data-mode="pan" aria-selected="false" tabindex="-1">
+          <span class="tab-idx">02</span>
+          <span>· Pan / Inspect</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" class="icon-action-btn" id="audioToggleBtn" aria-pressed="false" aria-label="Toggle Web Audio additive synthesizer">
+          <span class="audio-dot" aria-hidden="true"></span>
+          <span id="audioLabel">Audio: Off</span>
+        </button>
+        <button type="button" class="icon-action-btn" id="sidebarToggleBtn" aria-expanded="true" aria-controls="controlSidebar" aria-label="Toggle controls panel">
+          <span aria-hidden="true">≡</span>
+          <span class="icon-label-text">Controls</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="control-sidebar" id="controlSidebar" aria-label="Fourier epicycle controls">
+        <div class="sidebar-scroll">
+          <!-- Playback -->
+          <section class="sidebar-group" aria-label="Playback controls">
+            <div class="group-header">
+              <span class="group-title">Playback</span>
+              <span class="group-meta" id="playbackStatus">LIVE</span>
+            </div>
+            <div class="btn-row tri">
+              <button type="button" class="lab-btn is-active" id="btnPlayPause" aria-pressed="true">Pause</button>
+              <button type="button" class="lab-btn" id="btnResetView">Reset View</button>
+              <button type="button" class="lab-btn" id="btnClear">Clear</button>
+            </div>
+            <div class="lab-control">
+              <div class="lab-control-top">
+                <label for="phaseSlider">Phase t</label>
+                <span class="lab-readout" id="phaseReadout">0.000</span>
+              </div>
+              <input type="range" class="lab-slider" id="phaseSlider" min="0" max="1" step="0.001" value="0">
+            </div>
+            <div class="lab-control">
+              <div class="lab-control-top">
+                <label for="speedSlider">Speed</label>
+                <span class="lab-readout" id="speedReadout">0.40x</span>
+              </div>
+              <input type="range" class="lab-slider" id="speedSlider" min="0.05" max="4.0" step="0.05" value="0.4">
+            </div>
+          </section>
+
+          <!-- Harmonics -->
+          <section class="sidebar-group" aria-label="DFT harmonic controls">
+            <div class="group-header">
+              <span class="group-title">Harmonics (DFT)</span>
+              <span class="group-meta magenta" id="energyReadout">0.0% E</span>
+            </div>
+            <div class="lab-control">
+              <div class="lab-control-top">
+                <label for="harmonicsSlider">Active Terms K</label>
+                <span class="lab-readout" id="harmonicsReadout">48 / 256</span>
+              </div>
+              <input type="range" class="lab-slider" id="harmonicsSlider" min="1" max="256" step="1" value="48">
+            </div>
+            <div class="btn-row penta" aria-label="Quick harmonic count">
+              <button type="button" class="lab-btn" data-k="1">1</button>
+              <button type="button" class="lab-btn" data-k="5">5</button>
+              <button type="button" class="lab-btn" data-k="15">15</button>
+              <button type="button" class="lab-btn" data-k="64">64</button>
+              <button type="button" class="lab-btn" data-k="max">Max</button>
+            </div>
+            <div class="inline-select-row">
+              <label for="samplesSelect">Samples N</label>
+              <select id="samplesSelect" class="select-input">
+                <option value="128">128 pts (fast)</option>
+                <option value="256" selected>256 pts (balanced)</option>
+                <option value="512">512 pts (fine)</option>
+              </select>
+            </div>
+          </section>
+
+          <!-- Presets -->
+          <section class="sidebar-group" aria-label="Procedural curve presets">
+            <div class="group-header">
+              <span class="group-title">Presets</span>
+              <span class="group-meta">Keys 1–8</span>
+            </div>
+            <div class="preset-grid" id="presetGrid"></div>
+          </section>
+
+          <!-- Display & Camera -->
+          <section class="sidebar-group" aria-label="Display and camera options">
+            <div class="group-header">
+              <span class="group-title">Display &amp; Camera</span>
+              <span class="group-meta" id="zoomReadout">1.00x</span>
+            </div>
+            <div class="toggle-grid">
+              <button type="button" class="toggle-btn" id="togRings" aria-pressed="true">
+                <span>Rings</span><span class="toggle-state">ON</span>
+              </button>
+              <button type="button" class="toggle-btn" id="togVectors" aria-pressed="true">
+                <span>Vectors</span><span class="toggle-state">ON</span>
+              </button>
+              <button type="button" class="toggle-btn" id="togOriginal" aria-pressed="true">
+                <span>Original</span><span class="toggle-state">ON</span>
+              </button>
+              <button type="button" class="toggle-btn" id="togFollow" aria-pressed="false">
+                <span>Follow Tip</span><span class="toggle-state">OFF</span>
+              </button>
+              <button type="button" class="toggle-btn" id="togFade" aria-pressed="true">
+                <span>Trail Fade</span><span class="toggle-state">ON</span>
+              </button>
+              <button type="button" class="toggle-btn" id="togFullGhost" aria-pressed="false">
+                <span>Full Orbit</span><span class="toggle-state">OFF</span>
+              </button>
+            </div>
+            <div class="lab-control">
+              <div class="lab-control-top">
+                <label for="trailSlider">Trail Length</label>
+                <span class="lab-readout" id="trailReadout">100%</span>
+              </div>
+              <input type="range" class="lab-slider" id="trailSlider" min="10" max="100" step="1" value="100">
+            </div>
+            <div class="lab-control">
+              <div class="lab-control-top">
+                <label for="zoomSlider">Zoom</label>
+                <span class="lab-readout" id="zoomSliderReadout">1.00x</span>
+              </div>
+              <input type="range" class="lab-slider" id="zoomSlider" min="0.25" max="10.0" step="0.05" value="1.0">
+            </div>
+          </section>
+
+          <!-- Spectrum -->
+          <section class="sidebar-group" aria-label="Harmonic magnitude spectrum">
+            <div class="group-header">
+              <span class="group-title">Magnitude Spectrum</span>
+              <button type="button" class="lab-btn" id="btnSpecScale" style="min-height:20px;padding:1px 6px;font-size:9px;">LOG</button>
+            </div>
+            <div class="spectrum-wrap">
+              <canvas id="spectrumCanvas" aria-label="Harmonic magnitude spectrum chart"></canvas>
+            </div>
+            <table class="freq-table" aria-label="Dominant frequencies">
+              <thead>
+                <tr>
+                  <th>FREQ k</th>
+                  <th class="col-num">|c_k|</th>
+                  <th class="col-num">PHASE φ</th>
+                  <th class="col-num">%E</th>
+                </tr>
+              </thead>
+              <tbody id="freqTableBody"></tbody>
+            </table>
+          </section>
+
+          <!-- Import -->
+          <section class="sidebar-group" aria-label="Safe SVG path or point import">
+            <div class="group-header">
+              <span class="group-title">Import Path / Points</span>
+              <span class="group-meta">Safe Parse</span>
+            </div>
+            <textarea id="importInput" class="import-area" spellcheck="false" placeholder="Paste SVG d=&quot;M 0 0 L 100 0 ...&quot; path, x,y pairs, or JSON [[x,y],...]"></textarea>
+            <div class="btn-row">
+              <button type="button" class="lab-btn" id="btnImport">Parse &amp; Load</button>
+              <button type="button" class="lab-btn" id="btnLoadSamplePath">Sample SVG</button>
+            </div>
+            <div class="import-status" id="importStatus" role="status" aria-live="polite"></div>
+          </section>
+
+          <!-- Audio -->
+          <section class="sidebar-group" aria-label="Web Audio additive synthesizer">
+            <div class="group-header">
+              <span class="group-title">Additive Audio Synth</span>
+              <span class="group-meta" id="audioStatusMeta">MUTED</span>
+            </div>
+            <div class="lab-control">
+              <div class="lab-control-top">
+                <label for="baseFreqSlider">Fundamental f0</label>
+                <span class="lab-readout" id="baseFreqReadout">110 Hz</span>
+              </div>
+              <input type="range" class="lab-slider" id="baseFreqSlider" min="55" max="440" step="1" value="110">
+            </div>
+            <div class="lab-control">
+              <div class="lab-control-top">
+                <label for="audioGainSlider">Master Gain</label>
+                <span class="lab-readout" id="audioGainReadout">30%</span>
+              </div>
+              <input type="range" class="lab-slider" id="audioGainSlider" min="0" max="100" step="1" value="30">
+            </div>
+            <div class="sidebar-hint">
+              Audio starts off. When enabled, voices the top 16 harmonics with amplitude-weighted sine oscillators.
+            </div>
+          </section>
+
+          <!-- Export -->
+          <section class="sidebar-group" aria-label="Export reconstruction">
+            <div class="group-header">
+              <span class="group-title">Export</span>
+              <span class="group-meta">Local Blob</span>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="lab-btn" id="btnExportPng">Export PNG</button>
+              <button type="button" class="lab-btn" id="btnExportSvg">Export SVG</button>
+            </div>
+          </section>
+
+          <div class="sidebar-hint">
+            Space: Play/Pause · ←/→: Harmonics · 1–8: Presets · Wheel: Zoom · Right-drag: Pan · R: Reset View · F: Follow Tip
+          </div>
+        </div>
+      </aside>
+
+      <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+
+      <main class="stage-panel" id="stagePanel">
+        <canvas id="stageCanvas" aria-label="Fourier epicycles drawing canvas"></canvas>
+
+        <div class="stage-badge" aria-live="polite">
+          <span class="stage-badge-accent" id="badgeHarmonics">48 / 256</span>
+          <span class="stage-badge-title" id="badgeTitle">Heart</span>
+          <span class="stage-badge-mag" id="badgeEnergy">99.9% E</span>
+        </div>
+
+        <div class="stage-tip" id="stageTip">Drag to draw · Wheel to zoom</div>
+
+        <div class="stage-info">
+          <div class="stage-info-math">z(t) = Σ c_k · exp(i · 2π · k · t)</div>
+          <div class="stage-info-coord" id="coordReadout">t = 0.000 · z = (0.00, 0.00) · N = 256</div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // Theme handling (matches portfolio light/dark message protocol)
+      // ============================================================
+      function getPalette() {
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        if (isLight) {
+          return {
+            bg: '#f8fafd',
+            grid: 'rgba(12, 18, 28, 0.065)',
+            axis: 'rgba(0, 119, 138, 0.25)',
+            original: 'rgba(12, 18, 28, 0.25)',
+            fullGhost: 'rgba(168, 0, 136, 0.22)',
+            ring: 'rgba(0, 119, 138, 0.26)',
+            ringSmall: 'rgba(0, 119, 138, 0.14)',
+            vector: 'rgba(12, 18, 28, 0.58)',
+            trailRgb: '0, 119, 138',
+            trailTip: '#a80088',
+            drawStroke: '#8c6200',
+            specActive: '#00778a',
+            specDom: '#a80088',
+            specInactive: 'rgba(12, 18, 28, 0.18)',
+            specText: '#4b5868',
+            specBg: '#f3f6fa'
+          };
+        }
+        return {
+          bg: '#05070b',
+          grid: 'rgba(255, 255, 255, 0.045)',
+          axis: 'rgba(0, 255, 255, 0.18)',
+          original: 'rgba(216, 225, 234, 0.22)',
+          fullGhost: 'rgba(255, 0, 255, 0.2)',
+          ring: 'rgba(0, 255, 255, 0.22)',
+          ringSmall: 'rgba(0, 255, 255, 0.10)',
+          vector: 'rgba(242, 246, 250, 0.62)',
+          trailRgb: '0, 255, 255',
+          trailTip: '#ff00ff',
+          drawStroke: '#ffff00',
+          specActive: '#00ffff',
+          specDom: '#ff00ff',
+          specInactive: 'rgba(255, 255, 255, 0.16)',
+          specText: '#8b9bad',
+          specBg: '#05070b'
+        };
+      }
+
+      window.addEventListener('message', function (event) {
+        if (event.origin !== window.location.origin) return;
+        const data = event.data;
+        if (!data || data.type !== 'kyzer-theme') return;
+        if (data.theme === 'light') {
+          document.documentElement.setAttribute('data-theme', 'light');
+        } else if (data.theme === 'dark') {
+          document.documentElement.removeAttribute('data-theme');
+        }
+        drawSpectrum();
+      });
+
+      // ============================================================
+      // Procedural Curve Presets (normalized around origin, ~radius 180)
+      // ============================================================
+      const PRESETS = [
+        {
+          id: 'heart',
+          key: '1',
+          name: 'Heart',
+          defaultK: 24,
+          generate: function (count) {
+            const pts = [];
+            for (let i = 0; i < count; i++) {
+              const t = (i / count) * Math.PI * 2;
+              const x = 16 * Math.pow(Math.sin(t), 3);
+              const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+              pts.push({ x: x * 11, y: y * 11 });
+            }
+            return pts;
+          }
+        },
+        {
+          id: 'star',
+          key: '2',
+          name: 'Star',
+          defaultK: 28,
+          generate: function (count) {
+            const pts = [];
+            const spikes = 5;
+            const outerR = 185;
+            const innerR = 76;
+            const verts = [];
+            for (let i = 0; i < spikes * 2; i++) {
+              const a = (i * Math.PI) / spikes - Math.PI / 2;
+              const r = i % 2 === 0 ? outerR : innerR;
+              verts.push({ x: Math.cos(a) * r, y: Math.sin(a) * r });
+            }
+            const segs = verts.length;
+            for (let i = 0; i < count; i++) {
+              const u = (i / count) * segs;
+              const idx = Math.floor(u) % segs;
+              const f = u - Math.floor(u);
+              const p0 = verts[idx];
+              const p1 = verts[(idx + 1) % segs];
+              pts.push({ x: p0.x + (p1.x - p0.x) * f, y: p0.y + (p1.y - p0.y) * f });
+            }
+            return pts;
+          }
+        },
+        {
+          id: 'trefoil',
+          key: '3',
+          name: 'Trefoil',
+          defaultK: 16,
+          generate: function (count) {
+            const pts = [];
+            for (let i = 0; i < count; i++) {
+              const t = (i / count) * Math.PI * 2;
+              const x = (Math.sin(t) + 2 * Math.sin(2 * t)) * 58;
+              const y = (Math.cos(t) - 2 * Math.cos(2 * t)) * 58;
+              pts.push({ x: x, y: y });
+            }
+            return pts;
+          }
+        },
+        {
+          id: 'square',
+          key: '4',
+          name: 'Square Wave',
+          defaultK: 32,
+          generate: function (count) {
+            const pts = [];
+            const half = Math.floor(count * 0.72);
+            const W = 380;
+            const H = 95;
+            for (let i = 0; i < half; i++) {
+              const u = i / (half - 1);
+              const x = -W / 2 + u * W;
+              const wave = Math.sin(u * Math.PI * 6);
+              const y = Math.abs(wave) < 0.04 ? 0 : (wave > 0 ? -H : H);
+              pts.push({ x: x, y: y });
+            }
+            // Return smoothly underneath to make a clean closed loop
+            const ret = count - half;
+            for (let i = 0; i < ret; i++) {
+              const u = i / ret;
+              const x = W / 2 - u * W;
+              const y = H + Math.sin(u * Math.PI) * 58;
+              pts.push({ x: x, y: y });
+            }
+            return pts;
+          }
+        },
+        {
+          id: 'lissajous',
+          key: '5',
+          name: 'Lissajous',
+          defaultK: 12,
+          generate: function (count) {
+            const pts = [];
+            for (let i = 0; i < count; i++) {
+              const t = (i / count) * Math.PI * 2;
+              pts.push({
+                x: 185 * Math.sin(3 * t + Math.PI / 4),
+                y: 165 * Math.sin(4 * t)
+              });
+            }
+            return pts;
+          }
+        },
+        {
+          id: 'spiral',
+          key: '6',
+          name: 'Spiral',
+          defaultK: 48,
+          generate: function (count) {
+            const pts = [];
+            const half = Math.floor(count / 2);
+            for (let i = 0; i < half; i++) {
+              const u = i / (half - 1);
+              const angle = u * Math.PI * 6;
+              const r = 18 + u * 165;
+              pts.push({ x: Math.cos(angle) * r, y: Math.sin(angle) * r });
+            }
+            for (let i = 0; i < count - half; i++) {
+              const u = 1 - i / (count - half);
+              const angle = u * Math.PI * 6 + 0.25;
+              const r = 18 + u * 165;
+              pts.push({ x: Math.cos(angle) * r, y: Math.sin(angle) * r });
+            }
+            return pts;
+          }
+        },
+        {
+          id: 'treble',
+          key: '7',
+          name: 'Treble Curve',
+          defaultK: 44,
+          generate: function (count) {
+            const pts = [];
+            // Parametric stylized clef-like closed ribbon
+            const raw = [
+              [-14, 158], [-32, 174], [-42, 156], [-26, 138], [-6, 142],
+              [6, 118], [4, 62], [-2, -2], [-18, -58], [-12, -124],
+              [8, -172], [28, -158], [32, -112], [12, -62], [-22, -14],
+              [-48, 34], [-42, 88], [-6, 114], [38, 102], [58, 62],
+              [48, 18], [14, -4], [-22, 12], [-28, 52], [-4, 78],
+              [24, 66], [26, 36], [4, 24], [-10, 42]
+            ];
+            for (let i = 0; i < count; i++) {
+              const u = (i / count) * raw.length;
+              const idx = Math.floor(u) % raw.length;
+              const f = u - Math.floor(u);
+              const p0 = raw[(idx - 1 + raw.length) % raw.length];
+              const p1 = raw[idx];
+              const p2 = raw[(idx + 1) % raw.length];
+              const p3 = raw[(idx + 2) % raw.length];
+              // Catmull-Rom interpolation for smooth curve
+              const f2 = f * f;
+              const f3 = f2 * f;
+              const x = 0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * f +
+                (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * f2 +
+                (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * f3);
+              const y = 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * f +
+                (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * f2 +
+                (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * f3);
+              pts.push({ x: x * 1.15, y: y * 1.05 });
+            }
+            return pts;
+          }
+        },
+        {
+          id: 'epitrochoid',
+          key: '8',
+          name: 'Epitrochoid',
+          defaultK: 16,
+          generate: function (count) {
+            const pts = [];
+            const R = 96;
+            const r = 32;
+            const d = 56;
+            for (let i = 0; i < count; i++) {
+              const t = (i / count) * Math.PI * 2;
+              const x = (R + r) * Math.cos(t) - d * Math.cos(((R + r) / r) * t);
+              const y = (R + r) * Math.sin(t) - d * Math.sin(((R + r) / r) * t);
+              pts.push({ x: x, y: y });
+            }
+            return pts;
+          }
+        }
+      ];
+
+      // ============================================================
+      // Pure numeric SVG path / point list parser (NO innerHTML / DOMParser)
+      // ============================================================
+      function parsePathInput(raw) {
+        const text = (raw || '').trim();
+        if (!text) return { error: 'Input is empty.' };
+        if (text.length > 200000) return { error: 'Input exceeds 200 KB safety limit.' };
+
+        // 1. Try JSON array of [x,y] or {x,y}
+        if (text[0] === '[') {
+          try {
+            const arr = JSON.parse(text);
+            if (Array.isArray(arr) && arr.length >= 2) {
+              const pts = [];
+              for (let i = 0; i < arr.length; i++) {
+                const item = arr[i];
+                if (Array.isArray(item) && item.length >= 2) {
+                  const x = Number(item[0]);
+                  const y = Number(item[1]);
+                  if (Number.isFinite(x) && Number.isFinite(y)) pts.push({ x: x, y: y });
+                } else if (item && typeof item === 'object') {
+                  const x = Number(item.x);
+                  const y = Number(item.y);
+                  if (Number.isFinite(x) && Number.isFinite(y)) pts.push({ x: x, y: y });
+                }
+              }
+              if (pts.length >= 2) return { points: pts };
+            }
+          } catch (e) {
+            return { error: 'Invalid JSON coordinate array.' };
+          }
+        }
+
+        // 2. Extract d="..." attribute safely with regex (string only, never DOM)
+        let dStr = text;
+        const dMatch = /\bd\s*=\s*(?:"([^"]+)"|'([^']+)')/i.exec(text);
+        if (dMatch) {
+          dStr = dMatch[1] || dMatch[2] || '';
+        }
+
+        // 3. Check if it contains SVG path command letters
+        if (/[MmLlHhVvCcSsQqTtAaZz]/.test(dStr)) {
+          return parseSvgPathD(dStr);
+        }
+
+        // 4. Plain numeric x,y / x y list
+        const numTokens = dStr.match(/[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g);
+        if (!numTokens || numTokens.length < 4) {
+          return { error: 'Could not find at least 2 numeric (x, y) pairs.' };
+        }
+        const pts = [];
+        for (let i = 0; i + 1 < numTokens.length; i += 2) {
+          const x = parseFloat(numTokens[i]);
+          const y = parseFloat(numTokens[i + 1]);
+          if (Number.isFinite(x) && Number.isFinite(y)) pts.push({ x: x, y: y });
+        }
+        if (pts.length < 2) return { error: 'Need at least 2 valid points.' };
+        return { points: pts };
+      }
+
+      function parseSvgPathD(d) {
+        const tokenRe = /([MmLlHhVvCcSsQqTtAaZz])|([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)/g;
+        const tokens = [];
+        let m;
+        while ((m = tokenRe.exec(d)) !== null) {
+          tokens.push(m[1] ? { type: 'cmd', val: m[1] } : { type: 'num', val: parseFloat(m[2]) });
+          if (tokens.length > 50000) return { error: 'Path exceeds 50,000 token safety limit.' };
+        }
+
+        const pts = [];
+        let i = 0;
+        let cmd = '';
+        let cx = 0, cy = 0;
+        let sx = 0, sy = 0;
+        let lastCtrlX = 0, lastCtrlY = 0;
+        let lastCmd = '';
+
+        function nextNum() {
+          if (i < tokens.length && tokens[i].type === 'num') {
+            return tokens[i++].val;
+          }
+          return NaN;
+        }
+
+        function sampleCubic(x0, y0, x1, y1, x2, y2, x3, y3, steps) {
+          for (let s = 1; s <= steps; s++) {
+            const t = s / steps;
+            const mt = 1 - t;
+            const x = mt * mt * mt * x0 + 3 * mt * mt * t * x1 + 3 * mt * t * t * x2 + t * t * t * x3;
+            const y = mt * mt * mt * y0 + 3 * mt * mt * t * y1 + 3 * mt * t * t * y2 + t * t * t * y3;
+            if (Number.isFinite(x) && Number.isFinite(y)) pts.push({ x: x, y: y });
+          }
+        }
+
+        function sampleQuad(x0, y0, x1, y1, x2, y2, steps) {
+          for (let s = 1; s <= steps; s++) {
+            const t = s / steps;
+            const mt = 1 - t;
+            const x = mt * mt * x0 + 2 * mt * t * x1 + t * t * x2;
+            const y = mt * mt * y0 + 2 * mt * t * y1 + t * t * y2;
+            if (Number.isFinite(x) && Number.isFinite(y)) pts.push({ x: x, y: y });
+          }
+        }
+
+        while (i < tokens.length) {
+          if (tokens[i].type === 'cmd') {
+            cmd = tokens[i++].val;
+          } else if (!cmd) {
+            i++;
+            continue;
+          }
+
+          const rel = cmd === cmd.toLowerCase();
+          const upper = cmd.toUpperCase();
+
+          if (upper === 'M') {
+            const x = nextNum(), y = nextNum();
+            if (!Number.isFinite(x) || !Number.isFinite(y)) break;
+            cx = rel ? cx + x : x;
+            cy = rel ? cy + y : y;
+            sx = cx; sy = cy;
+            pts.push({ x: cx, y: cy });
+            lastCmd = 'M';
+            cmd = rel ? 'l' : 'L';
+          } else if (upper === 'L') {
+            const x = nextNum(), y = nextNum();
+            if (!Number.isFinite(x) || !Number.isFinite(y)) break;
+            cx = rel ? cx + x : x;
+            cy = rel ? cy + y : y;
+            pts.push({ x: cx, y: cy });
+            lastCmd = 'L';
+          } else if (upper === 'H') {
+            const x = nextNum();
+            if (!Number.isFinite(x)) break;
+            cx = rel ? cx + x : x;
+            pts.push({ x: cx, y: cy });
+            lastCmd = 'H';
+          } else if (upper === 'V') {
+            const y = nextNum();
+            if (!Number.isFinite(y)) break;
+            cy = rel ? cy + y : y;
+            pts.push({ x: cx, y: cy });
+            lastCmd = 'V';
+          } else if (upper === 'C') {
+            const x1 = nextNum(), y1 = nextNum();
+            const x2 = nextNum(), y2 = nextNum();
+            const x = nextNum(), y = nextNum();
+            if (!Number.isFinite(x) || !Number.isFinite(y)) break;
+            const ax1 = rel ? cx + x1 : x1;
+            const ay1 = rel ? cy + y1 : y1;
+            const ax2 = rel ? cx + x2 : x2;
+            const ay2 = rel ? cy + y2 : y2;
+            const ax = rel ? cx + x : x;
+            const ay = rel ? cy + y : y;
+            sampleCubic(cx, cy, ax1, ay1, ax2, ay2, ax, ay, 12);
+            lastCtrlX = ax2; lastCtrlY = ay2;
+            cx = ax; cy = ay;
+            lastCmd = 'C';
+          } else if (upper === 'S') {
+            const x2 = nextNum(), y2 = nextNum();
+            const x = nextNum(), y = nextNum();
+            if (!Number.isFinite(x) || !Number.isFinite(y)) break;
+            const ax1 = (lastCmd === 'C' || lastCmd === 'S') ? 2 * cx - lastCtrlX : cx;
+            const ay1 = (lastCmd === 'C' || lastCmd === 'S') ? 2 * cy - lastCtrlY : cy;
+            const ax2 = rel ? cx + x2 : x2;
+            const ay2 = rel ? cy + y2 : y2;
+            const ax = rel ? cx + x : x;
+            const ay = rel ? cy + y : y;
+            sampleCubic(cx, cy, ax1, ay1, ax2, ay2, ax, ay, 12);
+            lastCtrlX = ax2; lastCtrlY = ay2;
+            cx = ax; cy = ay;
+            lastCmd = 'S';
+          } else if (upper === 'Q') {
+            const x1 = nextNum(), y1 = nextNum();
+            const x = nextNum(), y = nextNum();
+            if (!Number.isFinite(x) || !Number.isFinite(y)) break;
+            const ax1 = rel ? cx + x1 : x1;
+            const ay1 = rel ? cy + y1 : y1;
+            const ax = rel ? cx + x : x;
+            const ay = rel ? cy + y : y;
+            sampleQuad(cx, cy, ax1, ay1, ax, ay, 10);
+            lastCtrlX = ax1; lastCtrlY = ay1;
+            cx = ax; cy = ay;
+            lastCmd = 'Q';
+          } else if (upper === 'T') {
+            const x = nextNum(), y = nextNum();
+            if (!Number.isFinite(x) || !Number.isFinite(y)) break;
+            const ax1 = (lastCmd === 'Q' || lastCmd === 'T') ? 2 * cx - lastCtrlX : cx;
+            const ay1 = (lastCmd === 'Q' || lastCmd === 'T') ? 2 * cy - lastCtrlY : cy;
+            const ax = rel ? cx + x : x;
+            const ay = rel ? cy + y : y;
+            sampleQuad(cx, cy, ax1, ay1, ax, ay, 10);
+            lastCtrlX = ax1; lastCtrlY = ay1;
+            cx = ax; cy = ay;
+            lastCmd = 'T';
+          } else if (upper === 'A') {
+            // Skip arc params, linearly connect endpoint
+            nextNum(); nextNum(); nextNum(); nextNum(); nextNum();
+            const x = nextNum(), y = nextNum();
+            if (!Number.isFinite(x) || !Number.isFinite(y)) break;
+            const ax = rel ? cx + x : x;
+            const ay = rel ? cy + y : y;
+            const steps = 8;
+            for (let s = 1; s <= steps; s++) {
+              const t = s / steps;
+              pts.push({ x: cx + (ax - cx) * t, y: cy + (ay - cy) * t });
+            }
+            cx = ax; cy = ay;
+            lastCmd = 'A';
+          } else if (upper === 'Z') {
+            cx = sx; cy = sy;
+            pts.push({ x: cx, y: cy });
+            lastCmd = 'Z';
+            cmd = '';
+          } else {
+            break;
+          }
+        }
+
+        if (pts.length < 2) {
+          return { error: 'SVG path produced fewer than 2 valid points.' };
+        }
+        return { points: pts };
+      }
+
+      // ============================================================
+      // Resampling + Center/Normalize + Exact Complex DFT
+      // ============================================================
+      function resampleClosed(rawPoints, targetN) {
+        if (!rawPoints || rawPoints.length < 2) return [];
+        const pts = rawPoints.slice();
+        // Close loop if endpoints are far apart
+        const first = pts[0];
+        const last = pts[pts.length - 1];
+        const closeDist = Math.hypot(first.x - last.x, first.y - last.y);
+        if (closeDist > 1e-3) {
+          pts.push({ x: first.x, y: first.y });
+        }
+
+        const cumLen = [0];
+        let total = 0;
+        for (let i = 1; i < pts.length; i++) {
+          total += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+          cumLen.push(total);
+        }
+        if (total < 1e-6) return [];
+
+        const out = [];
+        let seg = 0;
+        for (let i = 0; i < targetN; i++) {
+          const target = (i / targetN) * total;
+          while (seg < cumLen.length - 2 && cumLen[seg + 1] < target) seg++;
+          const segStart = cumLen[seg];
+          const segLen = cumLen[seg + 1] - segStart;
+          const f = segLen > 1e-9 ? (target - segStart) / segLen : 0;
+          out.push({
+            x: pts[seg].x + (pts[seg + 1].x - pts[seg].x) * f,
+            y: pts[seg].y + (pts[seg + 1].y - pts[seg].y) * f
+          });
+        }
+        return out;
+      }
+
+      function normalizePoints(points, targetRadius) {
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (let i = 0; i < points.length; i++) {
+          const p = points[i];
+          if (p.x < minX) minX = p.x;
+          if (p.x > maxX) maxX = p.x;
+          if (p.y < minY) minY = p.y;
+          if (p.y > maxY) maxY = p.y;
+        }
+        const cx = (minX + maxX) * 0.5;
+        const cy = (minY + maxY) * 0.5;
+        const span = Math.max(maxX - minX, maxY - minY, 1e-6);
+        const scale = (targetRadius * 2) / span;
+        return points.map(function (p) {
+          return { x: (p.x - cx) * scale, y: (p.y - cy) * scale };
+        });
+      }
+
+      function computeDFT(points) {
+        const N = points.length;
+        const coeffs = [];
+        const half = Math.floor(N / 2);
+        let totalEnergy = 0;
+
+        for (let k = -half; k < N - half; k++) {
+          let re = 0;
+          let im = 0;
+          const base = (-2 * Math.PI * k) / N;
+          for (let n = 0; n < N; n++) {
+            const angle = base * n;
+            const c = Math.cos(angle);
+            const s = Math.sin(angle);
+            const px = points[n].x;
+            const py = points[n].y;
+            re += px * c - py * s;
+            im += px * s + py * c;
+          }
+          re /= N;
+          im /= N;
+          const amp = Math.hypot(re, im);
+          const phase = Math.atan2(im, re);
+          totalEnergy += amp * amp;
+          coeffs.push({ freq: k, re: re, im: im, amp: amp, phase: phase });
+        }
+
+        // Sort descending by magnitude so harmonic slider adds largest epicycles first
+        coeffs.sort(function (a, b) { return b.amp - a.amp; });
+
+        return { coeffs: coeffs, totalEnergy: totalEnergy || 1 };
+      }
+
+      function evaluateEpicycles(coeffs, K, t, recordChain) {
+        let x = 0;
+        let y = 0;
+        const count = Math.min(K, coeffs.length);
+        const chain = recordChain ? new Array(count) : null;
+        const twoPiT = Math.PI * 2 * t;
+
+        for (let i = 0; i < count; i++) {
+          const c = coeffs[i];
+          const prevX = x;
+          const prevY = y;
+          const angle = c.freq * twoPiT + c.phase;
+          x += c.amp * Math.cos(angle);
+          y += c.amp * Math.sin(angle);
+          if (chain) {
+            chain[i] = { px: prevX, py: prevY, x: x, y: y, r: c.amp, freq: c.freq };
+          }
+        }
+        return { x: x, y: y, chain: chain };
+      }
+
+      // ============================================================
+      // Application State
+      // ============================================================
+      const state = {
+        mode: 'draw',           // 'draw' | 'pan'
+        playing: true,
+        t: 0,
+        speed: 0.4,
+        sampleCount: 256,
+        harmonics: 48,
+        presetId: 'heart',
+        curveName: 'Heart',
+        rawSourcePoints: [],    // Un-normalized user or preset points
+        points: [],             // Resampled normalized points used for DFT
+        coeffs: [],             // Sorted DFT coefficients
+        totalEnergy: 1,
+        fullGhostPoints: [],    // Cached full reconstruction for K harmonics
+        showRings: true,
+        showVectors: true,
+        showOriginal: true,
+        followTip: false,
+        trailFade: true,
+        showFullGhost: false,
+        trailPct: 100,
+        zoom: 1.0,
+        panX: 0,
+        panY: 0,
+        specLog: true,
+        isDrawing: false,
+        drawBuffer: [],
+        isPanning: false,
+        panStartX: 0,
+        panStartY: 0,
+        panOrigX: 0,
+        panOrigY: 0,
+        lastTipX: 0,
+        lastTipY: 0,
+        audioEnabled: false,
+        baseFreq: 110,
+        audioGain: 0.30,
+        lastFrameTime: 0
+      };
+
+      // ============================================================
+      // DOM References
+      // ============================================================
+      const appShell = document.getElementById('appShell');
+      const stageCanvas = document.getElementById('stageCanvas');
+      const stageCtx = stageCanvas.getContext('2d');
+      const specCanvas = document.getElementById('spectrumCanvas');
+      const specCtx = specCanvas.getContext('2d');
+
+      const tabDraw = document.getElementById('tabDraw');
+      const tabPan = document.getElementById('tabPan');
+      const audioToggleBtn = document.getElementById('audioToggleBtn');
+      const audioLabel = document.getElementById('audioLabel');
+      const audioStatusMeta = document.getElementById('audioStatusMeta');
+      const sidebarToggleBtn = document.getElementById('sidebarToggleBtn');
+      const drawerBackdrop = document.getElementById('drawerBackdrop');
+
+      const playbackStatus = document.getElementById('playbackStatus');
+      const btnPlayPause = document.getElementById('btnPlayPause');
+      const btnResetView = document.getElementById('btnResetView');
+      const btnClear = document.getElementById('btnClear');
+      const phaseSlider = document.getElementById('phaseSlider');
+      const phaseReadout = document.getElementById('phaseReadout');
+      const speedSlider = document.getElementById('speedSlider');
+      const speedReadout = document.getElementById('speedReadout');
+
+      const harmonicsSlider = document.getElementById('harmonicsSlider');
+      const harmonicsReadout = document.getElementById('harmonicsReadout');
+      const energyReadout = document.getElementById('energyReadout');
+      const samplesSelect = document.getElementById('samplesSelect');
+      const presetGrid = document.getElementById('presetGrid');
+
+      const togRings = document.getElementById('togRings');
+      const togVectors = document.getElementById('togVectors');
+      const togOriginal = document.getElementById('togOriginal');
+      const togFollow = document.getElementById('togFollow');
+      const togFade = document.getElementById('togFade');
+      const togFullGhost = document.getElementById('togFullGhost');
+      const trailSlider = document.getElementById('trailSlider');
+      const trailReadout = document.getElementById('trailReadout');
+      const zoomSlider = document.getElementById('zoomSlider');
+      const zoomSliderReadout = document.getElementById('zoomSliderReadout');
+      const zoomReadout = document.getElementById('zoomReadout');
+
+      const btnSpecScale = document.getElementById('btnSpecScale');
+      const freqTableBody = document.getElementById('freqTableBody');
+      const importInput = document.getElementById('importInput');
+      const btnImport = document.getElementById('btnImport');
+      const btnLoadSamplePath = document.getElementById('btnLoadSamplePath');
+      const importStatus = document.getElementById('importStatus');
+
+      const baseFreqSlider = document.getElementById('baseFreqSlider');
+      const baseFreqReadout = document.getElementById('baseFreqReadout');
+      const audioGainSlider = document.getElementById('audioGainSlider');
+      const audioGainReadout = document.getElementById('audioGainReadout');
+
+      const btnExportPng = document.getElementById('btnExportPng');
+      const btnExportSvg = document.getElementById('btnExportSvg');
+
+      const badgeHarmonics = document.getElementById('badgeHarmonics');
+      const badgeTitle = document.getElementById('badgeTitle');
+      const badgeEnergy = document.getElementById('badgeEnergy');
+      const stageTip = document.getElementById('stageTip');
+      const coordReadout = document.getElementById('coordReadout');
+
+      // ============================================================
+      // Web Audio Additive Synthesizer (strictly off by default)
+      // ============================================================
+      const MAX_VOICES = 16;
+      let audioCtx = null;
+      let masterGain = null;
+      let voices = [];
+
+      function ensureAudio() {
+        if (audioCtx) return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+        const compressor = audioCtx.createDynamicsCompressor();
+        compressor.threshold.value = -14;
+        compressor.knee.value = 18;
+        compressor.ratio.value = 6;
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0;
+        masterGain.connect(compressor);
+        compressor.connect(audioCtx.destination);
+
+        voices = [];
+        for (let i = 0; i < MAX_VOICES; i++) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = state.baseFreq * (i + 1);
+          gain.gain.value = 0;
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start();
+          voices.push({ osc: osc, gain: gain });
+        }
+      }
+
+      function updateAudioVoices() {
+        if (!audioCtx || !masterGain) return;
+        const now = audioCtx.currentTime;
+        const shouldSound = state.audioEnabled && state.playing && state.coeffs.length > 0 && !state.isDrawing;
+        const targetMaster = shouldSound ? state.audioGain * 0.45 : 0;
+        masterGain.gain.setTargetAtTime(targetMaster, now, 0.04);
+
+        if (!shouldSound) return;
+
+        // Pick top active non-DC harmonics
+        const active = [];
+        const K = Math.min(state.harmonics, state.coeffs.length);
+        for (let i = 0; i < K && active.length < MAX_VOICES; i++) {
+          const c = state.coeffs[i];
+          if (c.freq !== 0 && c.amp > 1e-4) {
+            active.push(c);
+          }
+        }
+        const maxAmp = active.length > 0 ? active[0].amp : 1;
+        let sumWeight = 0;
+        for (let i = 0; i < active.length; i++) sumWeight += active[i].amp / maxAmp;
+        const norm = sumWeight > 0 ? 1 / sumWeight : 1;
+
+        for (let i = 0; i < MAX_VOICES; i++) {
+          const v = voices[i];
+          if (i < active.length) {
+            const c = active[i];
+            const ratio = Math.min(24, Math.max(1, Math.abs(c.freq)));
+            const freq = Math.min(4800, state.baseFreq * ratio);
+            const g = (c.amp / maxAmp) * norm;
+            v.osc.frequency.setTargetAtTime(freq, now, 0.05);
+            v.gain.gain.setTargetAtTime(g, now, 0.05);
+          } else {
+            v.gain.gain.setTargetAtTime(0, now, 0.04);
+          }
+        }
+      }
+
+      function toggleAudio() {
+        state.audioEnabled = !state.audioEnabled;
+        if (state.audioEnabled) {
+          ensureAudio();
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+        }
+        audioToggleBtn.classList.toggle('audio-on', state.audioEnabled);
+        audioToggleBtn.setAttribute('aria-pressed', String(state.audioEnabled));
+        audioLabel.textContent = state.audioEnabled ? 'Audio: On' : 'Audio: Off';
+        audioStatusMeta.textContent = state.audioEnabled ? 'ACTIVE' : 'MUTED';
+        audioStatusMeta.classList.toggle('magenta', state.audioEnabled);
+        updateAudioVoices();
+      }
+
+      // ============================================================
+      // Energy & Ghost Curve Caching
+      // ============================================================
+      function computeActiveEnergyPct() {
+        if (!state.coeffs.length) return 0;
+        const K = Math.min(state.harmonics, state.coeffs.length);
+        let sum = 0;
+        for (let i = 0; i < K; i++) sum += state.coeffs[i].amp * state.coeffs[i].amp;
+        return Math.min(100, (sum / state.totalEnergy) * 100);
+      }
+
+      function rebuildFullGhost() {
+        if (!state.coeffs.length) {
+          state.fullGhostPoints = [];
+          return;
+        }
+        const steps = Math.max(256, state.sampleCount);
+        const pts = new Array(steps);
+        for (let i = 0; i < steps; i++) {
+          const ev = evaluateEpicycles(state.coeffs, state.harmonics, i / steps, false);
+          pts[i] = { x: ev.x, y: ev.y };
+        }
+        state.fullGhostPoints = pts;
+      }
+
+      function loadCurvePoints(rawPts, name, keepNormalized, preferredK) {
+        if (!rawPts || rawPts.length < 2) return;
+        state.rawSourcePoints = rawPts;
+        state.curveName = name;
+
+        const resampled = resampleClosed(rawPts, state.sampleCount);
+        if (resampled.length < 2) return;
+
+        state.points = keepNormalized ? resampled : normalizePoints(resampled, 185);
+        const dft = computeDFT(state.points);
+        state.coeffs = dft.coeffs;
+        state.totalEnergy = dft.totalEnergy;
+
+        harmonicsSlider.max = String(state.coeffs.length);
+        if (typeof preferredK === 'number') {
+          state.harmonics = Math.min(state.coeffs.length, Math.max(1, preferredK));
+        } else {
+          state.harmonics = Math.min(state.coeffs.length, state.harmonics);
+        }
+        harmonicsSlider.value = String(state.harmonics);
+        state.t = 0;
+
+        rebuildFullGhost();
+        updateReadouts();
+        drawSpectrum();
+        updateFreqTable();
+        updateAudioVoices();
+      }
+
+      function loadPreset(presetId) {
+        const p = PRESETS.find(function (item) { return item.id === presetId; });
+        if (!p) return;
+        state.presetId = p.id;
+        const pts = p.generate(Math.max(256, state.sampleCount));
+        loadCurvePoints(pts, p.name, false, p.defaultK);
+        syncPresetButtons();
+      }
+
+      function syncPresetButtons() {
+        const btns = presetGrid.querySelectorAll('.preset-btn');
+        btns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.dataset.presetId === state.presetId);
+        });
+      }
+
+      function updateReadouts() {
+        const N = state.coeffs.length || state.sampleCount;
+        const K = state.coeffs.length ? Math.min(state.harmonics, state.coeffs.length) : 0;
+        const pct = computeActiveEnergyPct();
+
+        harmonicsReadout.textContent = K + ' / ' + N;
+        energyReadout.textContent = pct.toFixed(1) + '% E';
+        badgeHarmonics.textContent = K + ' / ' + N;
+        badgeTitle.textContent = state.curveName;
+        badgeEnergy.textContent = pct.toFixed(1) + '% E';
+        phaseReadout.textContent = state.t.toFixed(3);
+        speedReadout.textContent = state.speed.toFixed(2) + 'x';
+        trailReadout.textContent = state.trailPct + '%';
+        zoomReadout.textContent = state.zoom.toFixed(2) + 'x';
+        zoomSliderReadout.textContent = state.zoom.toFixed(2) + 'x';
+        zoomSlider.value = String(state.zoom);
+        baseFreqReadout.textContent = state.baseFreq + ' Hz';
+        audioGainReadout.textContent = Math.round(state.audioGain * 100) + '%';
+
+        if (state.isDrawing) {
+          playbackStatus.textContent = 'DRAWING';
+          playbackStatus.classList.add('magenta');
+        } else if (state.playing) {
+          playbackStatus.textContent = 'LIVE';
+          playbackStatus.classList.remove('magenta');
+        } else {
+          playbackStatus.textContent = 'PAUSED';
+          playbackStatus.classList.remove('magenta');
+        }
+      }
+
+      // ============================================================
+      // Safe DOM-based Frequency Table
+      // ============================================================
+      function updateFreqTable() {
+        while (freqTableBody.firstChild) {
+          freqTableBody.removeChild(freqTableBody.firstChild);
+        }
+        const limit = Math.min(7, state.coeffs.length);
+        for (let i = 0; i < limit; i++) {
+          const c = state.coeffs[i];
+          const tr = document.createElement('tr');
+          if (i === 0) tr.classList.add('is-dominant');
+          if (i >= state.harmonics) tr.classList.add('is-inactive');
+
+          const tdF = document.createElement('td');
+          tdF.textContent = (c.freq >= 0 ? '+' : '') + c.freq;
+          const tdA = document.createElement('td');
+          tdA.className = 'col-num';
+          tdA.textContent = c.amp.toFixed(1);
+          const tdP = document.createElement('td');
+          tdP.className = 'col-num';
+          tdP.textContent = ((c.phase * 180) / Math.PI).toFixed(0) + '°';
+          const tdE = document.createElement('td');
+          tdE.className = 'col-num';
+          tdE.textContent = (((c.amp * c.amp) / state.totalEnergy) * 100).toFixed(1);
+
+          tr.appendChild(tdF);
+          tr.appendChild(tdA);
+          tr.appendChild(tdP);
+          tr.appendChild(tdE);
+          freqTableBody.appendChild(tr);
+        }
+      }
+
+      // ============================================================
+      // Canvas Sizing
+      // ============================================================
+      let stageW = 800;
+      let stageH = 600;
+      let specW = 280;
+      let specH = 92;
+
+      function resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const sRect = stageCanvas.getBoundingClientRect();
+        stageW = Math.max(1, Math.floor(sRect.width));
+        stageH = Math.max(1, Math.floor(sRect.height));
+        stageCanvas.width = Math.floor(stageW * dpr);
+        stageCanvas.height = Math.floor(stageH * dpr);
+        stageCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const spRect = specCanvas.getBoundingClientRect();
+        specW = Math.max(1, Math.floor(spRect.width));
+        specH = Math.max(1, Math.floor(spRect.height));
+        specCanvas.width = Math.floor(specW * dpr);
+        specCanvas.height = Math.floor(specH * dpr);
+        specCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawSpectrum();
+      }
+
+      // ============================================================
+      // Magnitude Spectrum Renderer
+      // ============================================================
+      function drawSpectrum() {
+        const pal = getPalette();
+        specCtx.clearRect(0, 0, specW, specH);
+        specCtx.fillStyle = pal.specBg;
+        specCtx.fillRect(0, 0, specW, specH);
+
+        if (!state.coeffs.length) {
+          specCtx.fillStyle = pal.specText;
+          specCtx.font = '10px monospace';
+          specCtx.textAlign = 'center';
+          specCtx.fillText('NO DATA', specW / 2, specH / 2 + 3);
+          return;
+        }
+
+        const bins = Math.min(64, state.coeffs.length);
+        const maxAmp = Math.max(state.coeffs[0].amp, 1e-6);
+        const padX = 4;
+        const padTop = 8;
+        const padBot = 14;
+        const plotW = specW - padX * 2;
+        const plotH = specH - padTop - padBot;
+        const barW = Math.max(1, plotW / bins);
+
+        for (let i = 0; i < bins; i++) {
+          const c = state.coeffs[i];
+          let norm = c.amp / maxAmp;
+          if (state.specLog) {
+            norm = Math.log10(1 + norm * 99) / 2;
+          }
+          const h = Math.max(1, norm * plotH);
+          const x = padX + i * barW;
+          const y = padTop + plotH - h;
+          if (i < state.harmonics) {
+            specCtx.fillStyle = i < 3 ? pal.specDom : pal.specActive;
+          } else {
+            specCtx.fillStyle = pal.specInactive;
+          }
+          specCtx.fillRect(x, y, Math.max(1, barW - 1), h);
+        }
+
+        // Baseline & labels
+        specCtx.fillStyle = pal.specText;
+        specCtx.font = '9px monospace';
+        specCtx.textAlign = 'left';
+        specCtx.fillText('RANK #1', padX, specH - 3);
+        specCtx.textAlign = 'right';
+        specCtx.fillText('#' + bins + (state.specLog ? ' (LOG)' : ' (LIN)'), specW - padX, specH - 3);
+      }
+
+      // ============================================================
+      // Coordinate Transforms
+      // ============================================================
+      function getCameraCenter(tipX, tipY) {
+        if (state.followTip && state.coeffs.length && !state.isDrawing) {
+          return { cx: stageW * 0.5 - tipX * state.zoom, cy: stageH * 0.5 - tipY * state.zoom };
+        }
+        return { cx: stageW * 0.5 + state.panX, cy: stageH * 0.5 + state.panY };
+      }
+
+      function screenToWorld(sx, sy) {
+        const cam = getCameraCenter(state.lastTipX, state.lastTipY);
+        return {
+          x: (sx - cam.cx) / state.zoom,
+          y: (sy - cam.cy) / state.zoom
+        };
+      }
+
+      // ============================================================
+      // Main Stage Renderer
+      // ============================================================
+      function drawGrid(ctx, pal, cx, cy, zoom) {
+        const baseStep = 60;
+        let step = baseStep;
+        while (step * zoom < 28) step *= 2;
+        while (step * zoom > 110) step *= 0.5;
+        const pxStep = step * zoom;
+
+        ctx.strokeStyle = pal.grid;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        const startX = ((cx % pxStep) + pxStep) % pxStep;
+        for (let x = startX; x < stageW; x += pxStep) {
+          const rx = Math.round(x) + 0.5;
+          ctx.moveTo(rx, 0);
+          ctx.lineTo(rx, stageH);
+        }
+        const startY = ((cy % pxStep) + pxStep) % pxStep;
+        for (let y = startY; y < stageH; y += pxStep) {
+          const ry = Math.round(y) + 0.5;
+          ctx.moveTo(0, ry);
+          ctx.lineTo(stageW, ry);
+        }
+        ctx.stroke();
+
+        // Principal axes
+        ctx.strokeStyle = pal.axis;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        if (cx >= 0 && cx <= stageW) {
+          const rx = Math.round(cx) + 0.5;
+          ctx.moveTo(rx, 0);
+          ctx.lineTo(rx, stageH);
+        }
+        if (cy >= 0 && cy <= stageH) {
+          const ry = Math.round(cy) + 0.5;
+          ctx.moveTo(0, ry);
+          ctx.lineTo(stageW, ry);
+        }
+        ctx.stroke();
+      }
+
+      function renderFrame(now) {
+        if (!state.lastFrameTime) state.lastFrameTime = now;
+        const dt = Math.min(0.05, (now - state.lastFrameTime) / 1000);
+        state.lastFrameTime = now;
+
+        if (state.playing && !state.isDrawing && state.coeffs.length > 0) {
+          // One full loop takes ~8s at 1.0x speed
+          state.t = (state.t + dt * state.speed * 0.125) % 1;
+          phaseSlider.value = state.t.toFixed(3);
+          phaseReadout.textContent = state.t.toFixed(3);
+        }
+
+        const pal = getPalette();
+        stageCtx.clearRect(0, 0, stageW, stageH);
+        stageCtx.fillStyle = pal.bg;
+        stageCtx.fillRect(0, 0, stageW, stageH);
+
+        // Evaluate current epicycles
+        const evalRes = state.coeffs.length > 0
+          ? evaluateEpicycles(state.coeffs, state.harmonics, state.t, true)
+          : { x: 0, y: 0, chain: null };
+
+        state.lastTipX = evalRes.x;
+        state.lastTipY = evalRes.y;
+
+        const cam = getCameraCenter(evalRes.x, evalRes.y);
+        const cx = cam.cx;
+        const cy = cam.cy;
+        const z = state.zoom;
+
+        drawGrid(stageCtx, pal, cx, cy, z);
+
+        stageCtx.save();
+        stageCtx.translate(cx, cy);
+        stageCtx.scale(z, z);
+
+        // 1. Original input curve ghost
+        if (state.showOriginal && state.points.length > 1) {
+          stageCtx.strokeStyle = pal.original;
+          stageCtx.lineWidth = 1.2 / z;
+          stageCtx.beginPath();
+          stageCtx.moveTo(state.points[0].x, state.points[0].y);
+          for (let i = 1; i < state.points.length; i++) {
+            stageCtx.lineTo(state.points[i].x, state.points[i].y);
+          }
+          stageCtx.closePath();
+          stageCtx.stroke();
+        }
+
+        // 2. Full reconstructed orbit ghost
+        if (state.showFullGhost && state.fullGhostPoints.length > 1) {
+          stageCtx.strokeStyle = pal.fullGhost;
+          stageCtx.lineWidth = 1.2 / z;
+          stageCtx.setLineDash([4 / z, 4 / z]);
+          stageCtx.beginPath();
+          stageCtx.moveTo(state.fullGhostPoints[0].x, state.fullGhostPoints[0].y);
+          for (let i = 1; i < state.fullGhostPoints.length; i++) {
+            stageCtx.lineTo(state.fullGhostPoints[i].x, state.fullGhostPoints[i].y);
+          }
+          stageCtx.closePath();
+          stageCtx.stroke();
+          stageCtx.setLineDash([]);
+        }
+
+        // 3. Reconstructed Trail ending at current t
+        if (state.coeffs.length > 0 && !state.isDrawing) {
+          const span = Math.max(0.05, state.trailPct / 100);
+          const steps = Math.max(80, Math.round(state.sampleCount * 1.15 * span));
+          if (state.trailFade) {
+            const chunks = 16;
+            const perChunk = Math.max(2, Math.ceil(steps / chunks));
+            for (let c = 0; c < chunks; c++) {
+              const s0 = c / chunks;
+              const s1 = (c + 1) / chunks;
+              const alpha = 0.08 + 0.92 * Math.pow(s1, 1.35);
+              stageCtx.strokeStyle = 'rgba(' + pal.trailRgb + ',' + alpha.toFixed(3) + ')';
+              stageCtx.lineWidth = (1.6 + 1.0 * s1) / z;
+              stageCtx.beginPath();
+              for (let j = 0; j <= perChunk; j++) {
+                const frac = s0 + (s1 - s0) * (j / perChunk);
+                const tt = (state.t - span * (1 - frac) + 1) % 1;
+                const pt = evaluateEpicycles(state.coeffs, state.harmonics, tt, false);
+                if (j === 0) stageCtx.moveTo(pt.x, pt.y);
+                else stageCtx.lineTo(pt.x, pt.y);
+              }
+              stageCtx.stroke();
+            }
+          } else {
+            stageCtx.strokeStyle = 'rgba(' + pal.trailRgb + ',0.95)';
+            stageCtx.lineWidth = 2.1 / z;
+            stageCtx.beginPath();
+            for (let j = 0; j <= steps; j++) {
+              const frac = j / steps;
+              const tt = (state.t - span * (1 - frac) + 1) % 1;
+              const pt = evaluateEpicycles(state.coeffs, state.harmonics, tt, false);
+              if (j === 0) stageCtx.moveTo(pt.x, pt.y);
+              else stageCtx.lineTo(pt.x, pt.y);
+            }
+            stageCtx.stroke();
+          }
+        }
+
+        // 4. Epicycle rings & vectors
+        if (evalRes.chain && !state.isDrawing) {
+          const chain = evalRes.chain;
+          if (state.showRings) {
+            for (let i = 0; i < chain.length; i++) {
+              const node = chain[i];
+              if (node.r * z < 0.8) continue;
+              stageCtx.strokeStyle = node.r * z > 8 ? pal.ring : pal.ringSmall;
+              stageCtx.lineWidth = 1 / z;
+              stageCtx.beginPath();
+              stageCtx.arc(node.px, node.py, node.r, 0, Math.PI * 2);
+              stageCtx.stroke();
+            }
+          }
+          if (state.showVectors) {
+            stageCtx.strokeStyle = pal.vector;
+            stageCtx.lineWidth = 1.15 / z;
+            stageCtx.beginPath();
+            for (let i = 0; i < chain.length; i++) {
+              const node = chain[i];
+              if (node.r * z < 0.6) continue;
+              stageCtx.moveTo(node.px, node.py);
+              stageCtx.lineTo(node.x, node.y);
+            }
+            stageCtx.stroke();
+          }
+
+          // Tip marker
+          stageCtx.fillStyle = pal.trailTip;
+          stageCtx.beginPath();
+          stageCtx.arc(evalRes.x, evalRes.y, 4.2 / z, 0, Math.PI * 2);
+          stageCtx.fill();
+        }
+
+        // 5. Active freehand stroke
+        if (state.isDrawing && state.drawBuffer.length > 1) {
+          stageCtx.strokeStyle = pal.drawStroke;
+          stageCtx.lineWidth = 2.2 / z;
+          stageCtx.beginPath();
+          stageCtx.moveTo(state.drawBuffer[0].x, state.drawBuffer[0].y);
+          for (let i = 1; i < state.drawBuffer.length; i++) {
+            stageCtx.lineTo(state.drawBuffer[i].x, state.drawBuffer[i].y);
+          }
+          stageCtx.stroke();
+        }
+
+        stageCtx.restore();
+
+        coordReadout.textContent =
+          't = ' + state.t.toFixed(3) +
+          ' · z = (' + evalRes.x.toFixed(1) + ', ' + (-evalRes.y).toFixed(1) + ')' +
+          ' · N = ' + (state.coeffs.length || state.sampleCount);
+
+        requestAnimationFrame(renderFrame);
+      }
+
+      // ============================================================
+      // Export PNG & SVG (safe numeric string building + Blob download)
+      // ============================================================
+      function triggerBlobDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      function exportPNG() {
+        stageCanvas.toBlob(function (blob) {
+          if (!blob) return;
+          const slug = state.curveName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          triggerBlobDownload(blob, 'fourier-' + slug + '-k' + state.harmonics + '.png');
+        }, 'image/png');
+      }
+
+      function exportSVG() {
+        if (!state.coeffs.length) return;
+        const size = 600;
+        const half = size / 2;
+        const pal = getPalette();
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        const strokeColor = isLight ? '#00778a' : '#00ffff';
+        const bgColor = isLight ? '#f8fafd' : '#05070b';
+        const steps = Math.max(256, state.sampleCount * 2);
+
+        const coords = [];
+        for (let i = 0; i < steps; i++) {
+          const pt = evaluateEpicycles(state.coeffs, state.harmonics, i / steps, false);
+          coords.push((pt.x + half).toFixed(2) + ',' + (pt.y + half).toFixed(2));
+        }
+
+        const svgText =
+          '<?xml version="1.0" encoding="UTF-8"?>\n' +
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + size + ' ' + size + '" width="' + size + '" height="' + size + '">\n' +
+          '  <rect width="' + size + '" height="' + size + '" fill="' + bgColor + '"/>\n' +
+          '  <polygon points="' + coords.join(' ') + '" fill="none" stroke="' + strokeColor + '" stroke-width="2" stroke-linejoin="round"/>\n' +
+          '</svg>\n';
+
+        const blob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
+        const slug = state.curveName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        triggerBlobDownload(blob, 'fourier-' + slug + '-k' + state.harmonics + '.svg');
+      }
+
+      // ============================================================
+      // Mode, Controls & Events
+      // ============================================================
+      function setMode(mode) {
+        state.mode = mode;
+        const isDraw = mode === 'draw';
+        tabDraw.setAttribute('aria-selected', String(isDraw));
+        tabDraw.tabIndex = isDraw ? 0 : -1;
+        tabPan.setAttribute('aria-selected', String(!isDraw));
+        tabPan.tabIndex = !isDraw ? 0 : -1;
+        stageCanvas.classList.toggle('mode-pan', !isDraw);
+        stageTip.textContent = isDraw
+          ? 'Drag to draw · Right-drag pan · Wheel zoom'
+          : 'Drag to pan · Wheel to zoom · Inspect';
+      }
+
+      function setPlaying(playing) {
+        state.playing = playing;
+        btnPlayPause.textContent = playing ? 'Pause' : 'Play';
+        btnPlayPause.setAttribute('aria-pressed', String(playing));
+        btnPlayPause.classList.toggle('is-active', playing);
+        btnPlayPause.classList.toggle('is-paused', !playing);
+        updateReadouts();
+        updateAudioVoices();
+      }
+
+      function resetView() {
+        state.zoom = 1.0;
+        state.panX = 0;
+        state.panY = 0;
+        updateReadouts();
+      }
+
+      function bindToggle(btn, propName) {
+        btn.addEventListener('click', function () {
+          state[propName] = !state[propName];
+          const val = state[propName];
+          btn.setAttribute('aria-pressed', String(val));
+          const span = btn.querySelector('.toggle-state');
+          if (span) span.textContent = val ? 'ON' : 'OFF';
+        });
+      }
+
+      // Build preset buttons safely
+      PRESETS.forEach(function (preset) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'preset-btn';
+        btn.dataset.presetId = preset.id;
+
+        const keySpan = document.createElement('span');
+        keySpan.className = 'preset-key';
+        keySpan.textContent = preset.key;
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'preset-name';
+        nameSpan.textContent = preset.name;
+
+        btn.appendChild(keySpan);
+        btn.appendChild(nameSpan);
+        btn.addEventListener('click', function () {
+          loadPreset(preset.id);
+        });
+        presetGrid.appendChild(btn);
+      });
+
+      // Topbar events
+      tabDraw.addEventListener('click', function () { setMode('draw'); });
+      tabPan.addEventListener('click', function () { setMode('pan'); });
+      audioToggleBtn.addEventListener('click', toggleAudio);
+
+      function toggleSidebar(forceOpen) {
+        const collapsed = typeof forceOpen === 'boolean'
+          ? !forceOpen
+          : !appShell.classList.contains('sidebar-collapsed');
+        appShell.classList.toggle('sidebar-collapsed', collapsed);
+        sidebarToggleBtn.setAttribute('aria-expanded', String(!collapsed));
+        setTimeout(resizeCanvases, 30);
+      }
+      sidebarToggleBtn.addEventListener('click', function () { toggleSidebar(); });
+      drawerBackdrop.addEventListener('click', function () { toggleSidebar(false); });
+
+      // Playback controls
+      btnPlayPause.addEventListener('click', function () { setPlaying(!state.playing); });
+      btnResetView.addEventListener('click', resetView);
+      btnClear.addEventListener('click', function () {
+        state.points = [];
+        state.coeffs = [];
+        state.fullGhostPoints = [];
+        state.drawBuffer = [];
+        state.presetId = '';
+        state.curveName = 'Blank (Draw Curve)';
+        syncPresetButtons();
+        updateReadouts();
+        drawSpectrum();
+        updateFreqTable();
+        updateAudioVoices();
+      });
+
+      phaseSlider.addEventListener('input', function () {
+        state.t = parseFloat(phaseSlider.value);
+        phaseReadout.textContent = state.t.toFixed(3);
+      });
+
+      speedSlider.addEventListener('input', function () {
+        state.speed = parseFloat(speedSlider.value);
+        speedReadout.textContent = state.speed.toFixed(2) + 'x';
+      });
+
+      // Harmonics controls
+      harmonicsSlider.addEventListener('input', function () {
+        state.harmonics = parseInt(harmonicsSlider.value, 10) || 1;
+        rebuildFullGhost();
+        updateReadouts();
+        drawSpectrum();
+        updateFreqTable();
+        updateAudioVoices();
+      });
+
+      document.querySelectorAll('[data-k]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (!state.coeffs.length) return;
+          const v = btn.dataset.k;
+          state.harmonics = v === 'max'
+            ? state.coeffs.length
+            : Math.min(state.coeffs.length, parseInt(v, 10));
+          harmonicsSlider.value = String(state.harmonics);
+          rebuildFullGhost();
+          updateReadouts();
+          drawSpectrum();
+          updateFreqTable();
+          updateAudioVoices();
+        });
+      });
+
+      samplesSelect.addEventListener('change', function () {
+        state.sampleCount = parseInt(samplesSelect.value, 10) || 256;
+        if (state.presetId) {
+          const prevK = state.harmonics;
+          loadPreset(state.presetId);
+          state.harmonics = Math.min(state.coeffs.length, prevK);
+          harmonicsSlider.value = String(state.harmonics);
+          rebuildFullGhost();
+          updateReadouts();
+          drawSpectrum();
+          updateFreqTable();
+        } else if (state.rawSourcePoints.length >= 2) {
+          loadCurvePoints(state.rawSourcePoints, state.curveName, false);
+        }
+      });
+
+      // Display toggles
+      bindToggle(togRings, 'showRings');
+      bindToggle(togVectors, 'showVectors');
+      bindToggle(togOriginal, 'showOriginal');
+      bindToggle(togFollow, 'followTip');
+      bindToggle(togFade, 'trailFade');
+      bindToggle(togFullGhost, 'showFullGhost');
+
+      trailSlider.addEventListener('input', function () {
+        state.trailPct = parseInt(trailSlider.value, 10);
+        trailReadout.textContent = state.trailPct + '%';
+      });
+
+      zoomSlider.addEventListener('input', function () {
+        state.zoom = parseFloat(zoomSlider.value);
+        zoomReadout.textContent = state.zoom.toFixed(2) + 'x';
+        zoomSliderReadout.textContent = state.zoom.toFixed(2) + 'x';
+      });
+
+      btnSpecScale.addEventListener('click', function () {
+        state.specLog = !state.specLog;
+        btnSpecScale.textContent = state.specLog ? 'LOG' : 'LIN';
+        drawSpectrum();
+      });
+
+      // Safe Import
+      btnLoadSamplePath.addEventListener('click', function () {
+        importInput.value = 'M 0 -100 L 29 -31 L 95 -31 L 41 12 L 59 81 L 0 40 L -59 81 L -41 12 L -95 -31 L -29 -31 Z';
+        importStatus.textContent = 'Sample star SVG path loaded. Click Parse & Load.';
+        importStatus.className = 'import-status';
+      });
+
+      btnImport.addEventListener('click', function () {
+        const res = parsePathInput(importInput.value);
+        if (res.error) {
+          importStatus.textContent = res.error;
+          importStatus.className = 'import-status err';
+          return;
+        }
+        state.presetId = '';
+        syncPresetButtons();
+        loadCurvePoints(res.points, 'Imported Path', false, Math.min(48, state.sampleCount));
+        importStatus.textContent = 'Loaded ' + res.points.length + ' pts → ' + state.coeffs.length + ' DFT terms.';
+        importStatus.className = 'import-status ok';
+      });
+
+      // Audio sliders
+      baseFreqSlider.addEventListener('input', function () {
+        state.baseFreq = parseInt(baseFreqSlider.value, 10);
+        baseFreqReadout.textContent = state.baseFreq + ' Hz';
+        updateAudioVoices();
+      });
+      audioGainSlider.addEventListener('input', function () {
+        state.audioGain = parseInt(audioGainSlider.value, 10) / 100;
+        audioGainReadout.textContent = Math.round(state.audioGain * 100) + '%';
+        updateAudioVoices();
+      });
+
+      // Export
+      btnExportPng.addEventListener('click', exportPNG);
+      btnExportSvg.addEventListener('click', exportSVG);
+
+      // Canvas Pointer Interactions (Freehand Draw + Pan + Wheel Zoom)
+      stageCanvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+      stageCanvas.addEventListener('pointerdown', function (e) {
+        const rect = stageCanvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        stageCanvas.setPointerCapture(e.pointerId);
+
+        if (e.button === 2 || e.button === 1 || state.mode === 'pan') {
+          state.isPanning = true;
+          state.panStartX = sx;
+          state.panStartY = sy;
+          state.panOrigX = state.panX;
+          state.panOrigY = state.panY;
+        } else {
+          state.isDrawing = true;
+          state.drawBuffer = [screenToWorld(sx, sy)];
+          updateReadouts();
+          updateAudioVoices();
+        }
+      });
+
+      stageCanvas.addEventListener('pointermove', function (e) {
+        const rect = stageCanvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+
+        if (state.isPanning) {
+          state.panX = state.panOrigX + (sx - state.panStartX);
+          state.panY = state.panOrigY + (sy - state.panStartY);
+        } else if (state.isDrawing) {
+          const wp = screenToWorld(sx, sy);
+          const last = state.drawBuffer[state.drawBuffer.length - 1];
+          if (!last || Math.hypot(wp.x - last.x, wp.y - last.y) >= 2.5 / state.zoom) {
+            state.drawBuffer.push(wp);
+          }
+        }
+      });
+
+      function finishPointer(e) {
+        if (stageCanvas.hasPointerCapture(e.pointerId)) {
+          stageCanvas.releasePointerCapture(e.pointerId);
+        }
+        if (state.isPanning) {
+          state.isPanning = false;
+        }
+        if (state.isDrawing) {
+          state.isDrawing = false;
+          if (state.drawBuffer.length >= 4) {
+            state.presetId = '';
+            syncPresetButtons();
+            loadCurvePoints(state.drawBuffer.slice(), 'Freehand Drawing', false, Math.min(64, state.sampleCount));
+          }
+          state.drawBuffer = [];
+          updateReadouts();
+          updateAudioVoices();
+        }
+      }
+
+      stageCanvas.addEventListener('pointerup', finishPointer);
+      stageCanvas.addEventListener('pointercancel', finishPointer);
+
+      stageCanvas.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        const rect = stageCanvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        const before = screenToWorld(sx, sy);
+
+        const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+        state.zoom = Math.min(10.0, Math.max(0.25, state.zoom * factor));
+
+        if (!state.followTip) {
+          state.panX = sx - stageW * 0.5 - before.x * state.zoom;
+          state.panY = sy - stageH * 0.5 - before.y * state.zoom;
+        }
+        updateReadouts();
+      }, { passive: false });
+
+      // Keyboard Shortcuts
+      window.addEventListener('keydown', function (e) {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'textarea' || tag === 'input' || tag === 'select') return;
+
+        if (e.code === 'Space') {
+          e.preventDefault();
+          setPlaying(!state.playing);
+        } else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (!state.coeffs.length) return;
+          const step = e.shiftKey ? 10 : 1;
+          state.harmonics = Math.min(state.coeffs.length, state.harmonics + step);
+          harmonicsSlider.value = String(state.harmonics);
+          rebuildFullGhost();
+          updateReadouts();
+          drawSpectrum();
+          updateFreqTable();
+          updateAudioVoices();
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (!state.coeffs.length) return;
+          const step = e.shiftKey ? 10 : 1;
+          state.harmonics = Math.max(1, state.harmonics - step);
+          harmonicsSlider.value = String(state.harmonics);
+          rebuildFullGhost();
+          updateReadouts();
+          drawSpectrum();
+          updateFreqTable();
+          updateAudioVoices();
+        } else if (e.key === 'r' || e.key === 'R') {
+          resetView();
+        } else if (e.key === 'f' || e.key === 'F') {
+          togFollow.click();
+        } else if (e.key >= '1' && e.key <= '8') {
+          const idx = parseInt(e.key, 10) - 1;
+          if (PRESETS[idx]) loadPreset(PRESETS[idx].id);
+        }
+      });
+
+      // Collapse sidebar on narrow mobile by default
+      if (window.innerWidth <= 768) {
+        appShell.classList.add('sidebar-collapsed');
+        sidebarToggleBtn.setAttribute('aria-expanded', 'false');
+      }
+
+      window.addEventListener('resize', resizeCanvases);
+      resizeCanvases();
+      loadPreset('heart');
+      requestAnimationFrame(renderFrame);
+    })();
+  </script>
+  <script src="../../../assets/js/standalone-nav.js" defer></script>
+</body>
+</html>

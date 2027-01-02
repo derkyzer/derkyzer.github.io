@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="keywords" content="Dev, Code, Scratchpad, Notes, Snippets, Offline, Utility">
+  <title>Code Inbox</title>
+  <style>
+    :root {
+      /* Contract Tokens */
+      --bg: #0d0f12;
+      --panel: #13161b;
+      --panel-deep: #0a0c0f;
+      --border: #262b33;
+      --border-hi: #3a424e;
+      --text: #e2e8f0;
+      --muted: #7a8599;
+      --cyan: #00e5ff;
+      --magenta: #ff007f;
+      --yellow: #ffe600;
+      --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius: 0px;
+
+      /* Legacy Aliases */
+      --surface: var(--panel);
+      --surface-alt: #181c24;
+      --border-strong: var(--border-hi);
+      --cyan-rgb: 0, 229, 255;
+      --magenta-rgb: 255, 0, 127;
+      --yellow-rgb: 255, 230, 0;
+      --green: #38f29e;
+      --danger: #ff4f6d;
+      --text-muted: var(--muted);
+      --text-dim: #627285;
+      --heading: #f2f6fa;
+      --mono: var(--font-mono);
+      --sans: var(--font-ui);
+      --sidebar-w: 296px;
+      --topbar-h: 42px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f6f8;
+      --panel: #ffffff;
+      --panel-deep: #eaeef3;
+      --border: rgba(15, 23, 42, 0.14);
+      --border-hi: rgba(15, 23, 42, 0.28);
+      --text: #1c2430;
+      --muted: #4b5a6e;
+      --cyan: #007a8c;
+      --magenta: #a31188;
+      --yellow: #8a6d00;
+      --surface: var(--panel);
+      --surface-alt: #eaeef3;
+      --border-strong: var(--border-hi);
+      --cyan-rgb: 0, 122, 140;
+      --magenta-rgb: 163, 17, 136;
+      --yellow-rgb: 138, 109, 0;
+      --green: #0a7a4a;
+      --danger: #b91c3a;
+      --text-muted: var(--muted);
+      --text-dim: #6c7c91;
+      --heading: #0b1018;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+      border-radius: 0;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 1px;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      max-width: 100vw;
+      overflow: hidden;
+    }
+
+    .topbar {
+      flex: 0 0 auto;
+      height: var(--topbar-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      z-index: 40;
+      min-width: 0;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--heading);
+      white-space: nowrap;
+    }
+
+    .brand span {
+      color: var(--cyan);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--cyan);
+      color: var(--heading);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: rgba(var(--cyan-rgb), 0.12);
+    }
+
+    .btn-magenta {
+      border-color: rgba(var(--magenta-rgb), 0.55);
+      color: var(--magenta);
+    }
+
+    .btn-magenta:hover:not(:disabled) {
+      background: rgba(var(--magenta-rgb), 0.12);
+    }
+
+    .btn-danger {
+      border-color: rgba(255, 79, 109, 0.45);
+      color: var(--danger);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(255, 79, 109, 0.12);
+      border-color: var(--danger);
+    }
+
+    .workspace {
+      flex: 1 1 auto;
+      display: flex;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .sidebar {
+      flex: 0 0 var(--sidebar-w);
+      width: var(--sidebar-w);
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      min-height: 0;
+      overflow: hidden;
+      z-index: 30;
+    }
+
+    .sidebar-collapsed .sidebar {
+      display: none;
+    }
+
+    .sidebar-section {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .section-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .input, .select {
+      width: 100%;
+      height: 30px;
+      padding: 0 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--cyan);
+      outline: none;
+    }
+
+    .snippet-list {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      min-height: 0;
+    }
+
+    .snippet-item {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .snippet-item:hover {
+      background: var(--surface-alt);
+    }
+
+    .snippet-item.active {
+      background: rgba(var(--cyan-rgb), 0.08);
+      border-left: 2px solid var(--cyan);
+      padding-left: 10px;
+    }
+
+    .snippet-item-title {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--heading);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .snippet-item-meta {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .empty-list {
+      padding: 20px 12px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
+    .editor-pane {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: var(--bg);
+    }
+
+    .meta-bar {
+      display: grid;
+      grid-template-columns: minmax(140px, 1.5fr) 120px minmax(110px, 1fr);
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .code-area-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    #codeInput {
+      flex: 1 1 auto;
+      width: 100%;
+      height: 100%;
+      resize: none;
+      border: none;
+      background: var(--bg);
+      color: var(--heading);
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.55;
+      padding: 14px 16px;
+      tab-size: 2;
+      outline: none;
+    }
+
+    .statusbar {
+      flex: 0 0 auto;
+      height: 28px;
+      padding: 0 12px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .status-msg {
+      color: var(--cyan);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-msg.err {
+      color: var(--danger);
+    }
+
+    .status-msg.ok {
+      color: var(--green);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal {
+      width: min(520px, 100%);
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .modal-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .note-box {
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border-left: 2px solid var(--yellow);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(300px, 86vw);
+        border-right: 1px solid var(--border-strong);
+      }
+
+      .meta-bar {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .meta-bar > :first-child {
+        grid-column: 1 / -1;
+      }
+
+      .hide-sm {
+        display: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="btn" id="toggleSidebarBtn" aria-expanded="true" title="Toggle snippet list">☰</button>
+        <div class="brand">Code Inbox</div>
+      </div>
+      <div class="topbar-right">
+        <button type="button" class="btn btn-primary" id="newBtn" title="New snippet (Ctrl+Alt+N)">+ New</button>
+        <button type="button" class="btn" id="syncSettingsBtn" title="GitHub sync settings">Sync</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar" aria-label="Saved snippets">
+        <div class="sidebar-section">
+          <div class="section-label">
+            <span>Local Snippets</span>
+            <span id="snippetCount">0</span>
+          </div>
+          <input type="search" id="searchInput" class="input" placeholder="Search title, tags, code..." aria-label="Search snippets">
+          <div class="row">
+            <button type="button" class="btn" id="exportJsonBtn" style="flex:1">Export JSON</button>
+            <button type="button" class="btn" id="importJsonBtn" style="flex:1">Import</button>
+            <input type="file" id="importFileInput" accept=".json,application/json" hidden>
+          </div>
+        </div>
+        <div class="snippet-list" id="snippetList"></div>
+      </aside>
+
+      <main class="editor-pane">
+        <div class="meta-bar">
+          <input type="text" id="titleInput" class="input" placeholder="Snippet title (e.g. shader-noise-helper)" aria-label="Snippet title">
+          <select id="langSelect" class="select" aria-label="Language">
+            <option value="txt">txt</option>
+            <option value="js">js</option>
+            <option value="ts">ts</option>
+            <option value="py">py</option>
+            <option value="html">html</option>
+            <option value="css">css</option>
+            <option value="glsl">glsl</option>
+            <option value="json">json</option>
+            <option value="md">md</option>
+            <option value="sh">sh</option>
+            <option value="sql">sql</option>
+            <option value="c">c</option>
+            <option value="rs">rs</option>
+          </select>
+          <input type="text" id="tagsInput" class="input" placeholder="tags, comma-separated" aria-label="Tags">
+        </div>
+
+        <div class="action-bar">
+          <button type="button" class="btn btn-primary" id="saveBtn">Save Local</button>
+          <button type="button" class="btn" id="copyCodeBtn">Copy</button>
+          <button type="button" class="btn" id="downloadBtn">Download</button>
+          <button type="button" class="btn" id="shareLinkBtn" title="Compress snippet into a shareable #hash link">Copy #Link</button>
+          <button type="button" class="btn btn-magenta" id="pushGithubBtn" title="Push to private GitHub repo or secret Gist">Push GitHub</button>
+          <button type="button" class="btn btn-danger" id="deleteBtn">Delete</button>
+        </div>
+
+        <div class="code-area-wrap">
+          <textarea id="codeInput" spellcheck="false" placeholder="Paste or type code here...&#10;&#10;• Auto-saved locally in IndexedDB (offline, zero uploads).&#10;• Click 'Copy #Link' to compress into a URL hash (never sent to server).&#10;• Click 'Sync' to optionally push directly to your own private GitHub repo or secret Gist."></textarea>
+        </div>
+
+        <footer class="statusbar">
+          <span class="status-msg" id="statusMsg">Ready · Local-only IndexedDB</span>
+          <span class="hide-sm" id="metricsLabel">0 lines · 0 B</span>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- Sync Settings Modal -->
+  <div class="modal-backdrop hidden" id="syncModal" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <span id="syncModalTitle">Optional GitHub Sync</span>
+        <button type="button" class="btn" id="closeSyncModalBtn">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="note-box">
+          Your token is saved <strong>only</strong> in this browser's <code>localStorage</code> and sent strictly to <code>https://api.github.com</code>. Nothing is hardcoded or routed through any third-party server.
+          <br><br>
+          <strong>Privacy difference:</strong> A <em>Private Repo</em> returns 404 to everyone without your token (truly private). A <em>Secret Gist</em> is unlisted with a random hash URL, but anyone with the link can view it and it stays tied to your account.
+        </div>
+
+        <div class="field">
+          <label for="syncModeSelect">Target Mode</label>
+          <select id="syncModeSelect" class="select">
+            <option value="repo">Private GitHub Repo (Recommended — Truly Private)</option>
+            <option value="gist">GitHub Secret Gist (Unlisted Hash URL)</option>
+          </select>
+        </div>
+
+        <div class="field" id="repoField">
+          <label for="syncRepoInput">Repository (owner/name)</label>
+          <input type="text" id="syncRepoInput" class="input" placeholder="derkyzer/code-inbox">
+        </div>
+
+        <div class="field" id="folderField">
+          <label for="syncFolderInput">Folder inside repo (optional)</label>
+          <input type="text" id="syncFolderInput" class="input" placeholder="inbox">
+        </div>
+
+        <div class="field">
+          <label for="syncTokenInput">Fine-Grained PAT (stored locally only)</label>
+          <input type="password" id="syncTokenInput" class="input" autocomplete="off" placeholder="github_pat_... (Contents: R/W or Gists: R/W)">
+        </div>
+
+        <div class="row" style="justify-content:space-between;">
+          <button type="button" class="btn btn-danger" id="clearSyncBtn">Clear Token</button>
+          <button type="button" class="btn btn-primary" id="saveSyncBtn">Save Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const DB_NAME = 'kyzer-code-inbox-v1';
+      const STORE_NAME = 'snippets';
+      const SYNC_KEY = 'kyzer-code-inbox-sync-v1';
+      const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
+
+      const appShell = document.getElementById('appShell');
+      const toggleSidebarBtn = document.getElementById('toggleSidebarBtn');
+      const newBtn = document.getElementById('newBtn');
+      const syncSettingsBtn = document.getElementById('syncSettingsBtn');
+      const searchInput = document.getElementById('searchInput');
+      const snippetCount = document.getElementById('snippetCount');
+      const snippetList = document.getElementById('snippetList');
+      const exportJsonBtn = document.getElementById('exportJsonBtn');
+      const importJsonBtn = document.getElementById('importJsonBtn');
+      const importFileInput = document.getElementById('importFileInput');
+      const titleInput = document.getElementById('titleInput');
+      const langSelect = document.getElementById('langSelect');
+      const tagsInput = document.getElementById('tagsInput');
+      const codeInput = document.getElementById('codeInput');
+      const saveBtn = document.getElementById('saveBtn');
+      const copyCodeBtn = document.getElementById('copyCodeBtn');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const shareLinkBtn = document.getElementById('shareLinkBtn');
+      const pushGithubBtn = document.getElementById('pushGithubBtn');
+      const deleteBtn = document.getElementById('deleteBtn');
+      const statusMsg = document.getElementById('statusMsg');
+      const metricsLabel = document.getElementById('metricsLabel');
+
+      const syncModal = document.getElementById('syncModal');
+      const closeSyncModalBtn = document.getElementById('closeSyncModalBtn');
+      const syncModeSelect = document.getElementById('syncModeSelect');
+      const syncRepoInput = document.getElementById('syncRepoInput');
+      const syncFolderInput = document.getElementById('syncFolderInput');
+      const syncTokenInput = document.getElementById('syncTokenInput');
+      const repoField = document.getElementById('repoField');
+      const folderField = document.getElementById('folderField');
+      const saveSyncBtn = document.getElementById('saveSyncBtn');
+      const clearSyncBtn = document.getElementById('clearSyncBtn');
+
+      let db = null;
+      let snippets = [];
+      let activeId = null;
+      let autosaveTimer = null;
+
+      function setStatus(msg, kind) {
+        statusMsg.textContent = msg;
+        statusMsg.className = 'status-msg' + (kind ? ' ' + kind : '');
+      }
+
+      function updateMetrics() {
+        const val = codeInput.value || '';
+        const lines = val ? val.split('\n').length : 0;
+        const bytes = new TextEncoder().encode(val).length;
+        const sizeStr = bytes < 1024 ? bytes + ' B' : (bytes / 1024).toFixed(1) + ' KB';
+        metricsLabel.textContent = lines + (lines === 1 ? ' line · ' : ' lines · ') + sizeStr;
+      }
+
+      function makeId() {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+          return window.crypto.randomUUID();
+        }
+        return 'sn-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+      }
+
+      function sanitizeFilename(raw, ext) {
+        const base = String(raw || 'snippet')
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9._-]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 64) || 'snippet';
+        const safeExt = String(ext || 'txt').toLowerCase().replace(/[^a-z0-9]/g, '') || 'txt';
+        return base.endsWith('.' + safeExt) ? base : base + '.' + safeExt;
+      }
+
+      function formatTime(ts) {
+        if (!ts) return '';
+        const d = new Date(ts);
+        return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) +
+          ' ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+      }
+
+      // IndexedDB with localStorage fallback
+      function openDB() {
+        return new Promise((resolve) => {
+          if (!('indexedDB' in window)) {
+            resolve(null);
+            return;
+          }
+          try {
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = () => {
+              const storeDb = req.result;
+              if (!storeDb.objectStoreNames.contains(STORE_NAME)) {
+                storeDb.createObjectStore(STORE_NAME, { keyPath: 'id' });
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          } catch {
+            resolve(null);
+          }
+        });
+      }
+
+      function loadAllSnippets() {
+        return new Promise((resolve) => {
+          if (!db) {
+            try {
+              const raw = localStorage.getItem(DB_NAME);
+              const parsed = raw ? JSON.parse(raw) : [];
+              resolve(Array.isArray(parsed) ? parsed : []);
+            } catch {
+              resolve([]);
+            }
+            return;
+          }
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).getAll();
+          req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+          req.onerror = () => resolve([]);
+        });
+      }
+
+      function putSnippet(item) {
+        return new Promise((resolve, reject) => {
+          if (!db) {
+            try {
+              const idx = snippets.findIndex(s => s.id === item.id);
+              if (idx >= 0) snippets[idx] = item;
+              else snippets.push(item);
+              localStorage.setItem(DB_NAME, JSON.stringify(snippets));
+              resolve();
+            } catch (e) {
+              reject(e);
+            }
+            return;
+          }
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const req = tx.objectStore(STORE_NAME).put(item);
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function removeSnippet(id) {
+        return new Promise((resolve, reject) => {
+          if (!db) {
+            try {
+              snippets = snippets.filter(s => s.id !== id);
+              localStorage.setItem(DB_NAME, JSON.stringify(snippets));
+              resolve();
+            } catch (e) {
+              reject(e);
+            }
+            return;
+          }
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const req = tx.objectStore(STORE_NAME).delete(id);
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function renderList() {
+        const q = (searchInput.value || '').trim().toLowerCase();
+        const sorted = snippets
+          .slice()
+          .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+          .filter(s => {
+            if (!q) return true;
+            return (
+              (s.title || '').toLowerCase().includes(q) ||
+              (s.lang || '').toLowerCase().includes(q) ||
+              (s.tags || '').toLowerCase().includes(q) ||
+              (s.code || '').toLowerCase().includes(q)
+            );
+          });
+
+        snippetCount.textContent = String(sorted.length);
+        snippetList.textContent = '';
+
+        if (!sorted.length) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-list';
+          empty.textContent = q
+            ? 'No snippets match your search.'
+            : 'No saved snippets yet. Paste code and click Save Local (or just type — autosave runs after 0.6s).';
+          snippetList.appendChild(empty);
+          return;
+        }
+
+        sorted.forEach(s => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'snippet-item' + (s.id === activeId ? ' active' : '');
+
+          const titleEl = document.createElement('div');
+          titleEl.className = 'snippet-item-title';
+          titleEl.textContent = s.title || 'Untitled snippet';
+
+          const metaEl = document.createElement('div');
+          metaEl.className = 'snippet-item-meta';
+
+          const langEl = document.createElement('span');
+          langEl.textContent = (s.lang || 'txt').toUpperCase() + (s.tags ? ' · ' + s.tags : '');
+
+          const timeEl = document.createElement('span');
+          timeEl.textContent = formatTime(s.updatedAt);
+
+          metaEl.append(langEl, timeEl);
+          btn.append(titleEl, metaEl);
+          btn.addEventListener('click', () => loadSnippetIntoEditor(s));
+          snippetList.appendChild(btn);
+        });
+      }
+
+      function loadSnippetIntoEditor(s) {
+        activeId = s.id;
+        titleInput.value = s.title || '';
+        langSelect.value = s.lang || 'txt';
+        tagsInput.value = s.tags || '';
+        codeInput.value = s.code || '';
+        updateMetrics();
+        renderList();
+        if (window.innerWidth <= 768) {
+          appShell.classList.add('sidebar-collapsed');
+          toggleSidebarBtn.setAttribute('aria-expanded', 'false');
+        }
+      }
+
+      function startNewSnippet() {
+        activeId = null;
+        titleInput.value = '';
+        langSelect.value = 'txt';
+        tagsInput.value = '';
+        codeInput.value = '';
+        updateMetrics();
+        renderList();
+        titleInput.focus();
+        setStatus('New draft ready', '');
+      }
+
+      async function saveCurrent(quiet) {
+        const code = codeInput.value;
+        const title = titleInput.value.trim();
+        const tags = tagsInput.value.trim();
+        if (!code && !title) return;
+
+        const now = Date.now();
+        const existing = snippets.find(s => s.id === activeId);
+        const item = {
+          id: activeId || makeId(),
+          title: title || 'Untitled snippet',
+          lang: langSelect.value || 'txt',
+          tags,
+          code,
+          createdAt: existing ? existing.createdAt : now,
+          updatedAt: now
+        };
+        activeId = item.id;
+
+        try {
+          await putSnippet(item);
+          const idx = snippets.findIndex(s => s.id === item.id);
+          if (idx >= 0) snippets[idx] = item;
+          else snippets.push(item);
+          renderList();
+          if (!quiet) setStatus('Saved locally · ' + formatTime(now), 'ok');
+          else setStatus('Autosaved locally', 'ok');
+        } catch (err) {
+          setStatus('Local save failed: ' + (err && err.message ? err.message : 'storage error'), 'err');
+        }
+      }
+
+      function scheduleAutosave() {
+        updateMetrics();
+        if (autosaveTimer) clearTimeout(autosaveTimer);
+        autosaveTimer = setTimeout(() => {
+          if (codeInput.value || titleInput.value.trim()) {
+            saveCurrent(true);
+          }
+        }, 650);
+      }
+
+      // Base64URL + CompressionStream for #link sharing
+      function bytesToBase64Url(bytes) {
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += 1) {
+          bin += String.fromCharCode(bytes[i]);
+        }
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      function base64UrlToBytes(str) {
+        const padded = str.replace(/-/g, '+').replace(/_/g, '/');
+        const bin = atob(padded);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i += 1) {
+          out[i] = bin.charCodeAt(i);
+        }
+        return out;
+      }
+
+      async function encodePayloadToHash(obj) {
+        const jsonBytes = new TextEncoder().encode(JSON.stringify(obj));
+        if (typeof CompressionStream === 'function') {
+          const stream = new Blob([jsonBytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+          const buf = await new Response(stream).arrayBuffer();
+          return 'z=' + bytesToBase64Url(new Uint8Array(buf));
+        }
+        return 'b=' + bytesToBase64Url(jsonBytes);
+      }
+
+      async function decodePayloadFromHash(hash) {
+        const clean = (hash || '').replace(/^#/, '');
+        if (!clean.startsWith('z=') && !clean.startsWith('b=')) return null;
+        const rawBytes = base64UrlToBytes(clean.slice(2));
+        if (clean.startsWith('z=')) {
+          if (typeof DecompressionStream !== 'function') return null;
+          const stream = new Blob([rawBytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+          const text = await new Response(stream).text();
+          return JSON.parse(text);
+        }
+        return JSON.parse(new TextDecoder().decode(rawBytes));
+      }
+
+      // Sync Settings (stored strictly in localStorage)
+      function loadSyncConfig() {
+        try {
+          const raw = localStorage.getItem(SYNC_KEY);
+          const cfg = raw ? JSON.parse(raw) : {};
+          return {
+            mode: cfg.mode === 'gist' ? 'gist' : 'repo',
+            repo: typeof cfg.repo === 'string' ? cfg.repo : '',
+            folder: typeof cfg.folder === 'string' ? cfg.folder : 'inbox',
+            token: typeof cfg.token === 'string' ? cfg.token : ''
+          };
+        } catch {
+          return { mode: 'repo', repo: '', folder: 'inbox', token: '' };
+        }
+      }
+
+      function saveSyncConfig(cfg) {
+        localStorage.setItem(SYNC_KEY, JSON.stringify(cfg));
+      }
+
+      function updateSyncModalFields() {
+        const isRepo = syncModeSelect.value === 'repo';
+        repoField.style.display = isRepo ? 'flex' : 'none';
+        folderField.style.display = isRepo ? 'flex' : 'none';
+      }
+
+      function openSyncModal() {
+        const cfg = loadSyncConfig();
+        syncModeSelect.value = cfg.mode;
+        syncRepoInput.value = cfg.repo;
+        syncFolderInput.value = cfg.folder;
+        syncTokenInput.value = cfg.token;
+        updateSyncModalFields();
+        syncModal.classList.remove('hidden');
+      }
+
+      function closeSyncModal() {
+        syncModal.classList.add('hidden');
+      }
+
+      function toBase64Utf8(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += 1) {
+          bin += String.fromCharCode(bytes[i]);
+        }
+        return btoa(bin);
+      }
+
+      async function pushToGitHub() {
+        const cfg = loadSyncConfig();
+        if (!cfg.token) {
+          openSyncModal();
+          setStatus('Add a fine-grained GitHub PAT in Sync settings first', '');
+          return;
+        }
+        const code = codeInput.value;
+        if (!code) {
+          setStatus('Nothing to push — editor is empty', 'err');
+          return;
+        }
+
+        const filename = sanitizeFilename(titleInput.value || 'snippet', langSelect.value || 'txt');
+        pushGithubBtn.disabled = true;
+        setStatus('Pushing to GitHub…', '');
+
+        try {
+          if (cfg.mode === 'gist') {
+            const res = await fetch('https://api.github.com/gists', {
+              method: 'POST',
+              headers: {
+                'Accept': 'application/vnd.github+json',
+                'Authorization': 'Bearer ' + cfg.token,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                description: (titleInput.value.trim() || 'Code Inbox snippet') +
+                  (tagsInput.value.trim() ? ' [' + tagsInput.value.trim() + ']' : ''),
+                public: false,
+                files: {
+                  [filename]: { content: code }
+                }
+              })
+            });
+            if (!res.ok) throw new Error('GitHub API HTTP ' + res.status);
+            const data = await res.json();
+            await saveCurrent(true);
+            setStatus('Pushed secret Gist: ' + (data.id || 'done'), 'ok');
+          } else {
+            const repo = cfg.repo.trim();
+            if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) {
+              openSyncModal();
+              throw new Error('Set repo as owner/name in Sync settings');
+            }
+            const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+            const folder = cfg.folder.trim().replace(/^\/+|\/+$/g, '').replace(/\.\./g, '');
+            const relPath = (folder ? folder + '/' : '') + stamp + '-' + filename;
+            const res = await fetch('https://api.github.com/repos/' + repo + '/contents/' + relPath.split('/').map(encodeURIComponent).join('/'), {
+              method: 'PUT',
+              headers: {
+                'Accept': 'application/vnd.github+json',
+                'Authorization': 'Bearer ' + cfg.token,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                message: 'inbox: ' + (titleInput.value.trim() || filename),
+                content: toBase64Utf8(code)
+              })
+            });
+            if (!res.ok) throw new Error('GitHub API HTTP ' + res.status);
+            await saveCurrent(true);
+            setStatus('Pushed to private repo: ' + relPath, 'ok');
+          }
+        } catch (err) {
+          setStatus('Push failed: ' + (err && err.message ? err.message : 'network error'), 'err');
+        } finally {
+          pushGithubBtn.disabled = false;
+        }
+      }
+
+      // Event Wiring
+      toggleSidebarBtn.addEventListener('click', () => {
+        const collapsed = appShell.classList.toggle('sidebar-collapsed');
+        toggleSidebarBtn.setAttribute('aria-expanded', String(!collapsed));
+      });
+
+      newBtn.addEventListener('click', startNewSnippet);
+      syncSettingsBtn.addEventListener('click', openSyncModal);
+      closeSyncModalBtn.addEventListener('click', closeSyncModal);
+      syncModal.addEventListener('click', (e) => {
+        if (e.target === syncModal) closeSyncModal();
+      });
+      syncModeSelect.addEventListener('change', updateSyncModalFields);
+
+      saveSyncBtn.addEventListener('click', () => {
+        saveSyncConfig({
+          mode: syncModeSelect.value === 'gist' ? 'gist' : 'repo',
+          repo: syncRepoInput.value.trim(),
+          folder: syncFolderInput.value.trim(),
+          token: syncTokenInput.value.trim()
+        });
+        closeSyncModal();
+        setStatus('Sync settings saved locally', 'ok');
+      });
+
+      clearSyncBtn.addEventListener('click', () => {
+        localStorage.removeItem(SYNC_KEY);
+        syncTokenInput.value = '';
+        closeSyncModal();
+        setStatus('Cleared stored GitHub token', 'ok');
+      });
+
+      saveBtn.addEventListener('click', () => saveCurrent(false));
+      searchInput.addEventListener('input', renderList);
+      titleInput.addEventListener('input', scheduleAutosave);
+      langSelect.addEventListener('change', scheduleAutosave);
+      tagsInput.addEventListener('input', scheduleAutosave);
+      codeInput.addEventListener('input', scheduleAutosave);
+
+      copyCodeBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(codeInput.value);
+          setStatus('Copied code to clipboard', 'ok');
+        } catch {
+          setStatus('Clipboard unavailable — select and copy manually', 'err');
+        }
+      });
+
+      downloadBtn.addEventListener('click', () => {
+        const filename = sanitizeFilename(titleInput.value || 'snippet', langSelect.value || 'txt');
+        const blob = new Blob([codeInput.value], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setStatus('Downloaded ' + filename, 'ok');
+      });
+
+      shareLinkBtn.addEventListener('click', async () => {
+        try {
+          const payload = {
+            t: titleInput.value.trim(),
+            l: langSelect.value || 'txt',
+            g: tagsInput.value.trim(),
+            c: codeInput.value
+          };
+          const hash = await encodePayloadToHash(payload);
+          const url = window.location.origin + window.location.pathname + '#' + hash;
+          if (url.length > 32000) {
+            setStatus('Snippet is large (' + url.length + ' chars) — prefer Download or GitHub Sync', 'err');
+            return;
+          }
+          await navigator.clipboard.writeText(url);
+          setStatus('Copied #link (' + url.length + ' chars, server never sees hash)', 'ok');
+        } catch (err) {
+          setStatus('Could not build #link: ' + (err && err.message ? err.message : 'error'), 'err');
+        }
+      });
+
+      pushGithubBtn.addEventListener('click', pushToGitHub);
+
+      deleteBtn.addEventListener('click', async () => {
+        if (!activeId) {
+          startNewSnippet();
+          return;
+        }
+        const targetId = activeId;
+        try {
+          await removeSnippet(targetId);
+          snippets = snippets.filter(s => s.id !== targetId);
+          startNewSnippet();
+          setStatus('Deleted snippet from local storage', 'ok');
+        } catch (err) {
+          setStatus('Delete failed: ' + (err && err.message ? err.message : 'error'), 'err');
+        }
+      });
+
+      exportJsonBtn.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ version: 1, snippets }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'code-inbox-backup.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setStatus('Exported ' + snippets.length + ' snippets', 'ok');
+      });
+
+      importJsonBtn.addEventListener('click', () => importFileInput.click());
+      importFileInput.addEventListener('change', async () => {
+        const file = importFileInput.files && importFileInput.files[0];
+        importFileInput.value = '';
+        if (!file) return;
+        if (file.size > MAX_IMPORT_BYTES) {
+          setStatus('Import file too large (max 5 MB)', 'err');
+          return;
+        }
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.snippets) ? parsed.snippets : []);
+          let count = 0;
+          for (const raw of list) {
+            if (!raw || typeof raw !== 'object' || typeof raw.code !== 'string') continue;
+            const item = {
+              id: typeof raw.id === 'string' && raw.id ? raw.id : makeId(),
+              title: typeof raw.title === 'string' ? raw.title.slice(0, 140) : 'Imported snippet',
+              lang: typeof raw.lang === 'string' ? raw.lang.slice(0, 12) : 'txt',
+              tags: typeof raw.tags === 'string' ? raw.tags.slice(0, 140) : '',
+              code: raw.code,
+              createdAt: typeof raw.createdAt === 'number' ? raw.createdAt : Date.now(),
+              updatedAt: typeof raw.updatedAt === 'number' ? raw.updatedAt : Date.now()
+            };
+            await putSnippet(item);
+            const idx = snippets.findIndex(s => s.id === item.id);
+            if (idx >= 0) snippets[idx] = item;
+            else snippets.push(item);
+            count += 1;
+          }
+          renderList();
+          setStatus('Imported ' + count + ' snippets', 'ok');
+        } catch {
+          setStatus('Invalid JSON backup file', 'err');
+        }
+      });
+
+      // Keyboard shortcuts
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          saveCurrent(false);
+        } else if (e.key === 'Escape' && !syncModal.classList.contains('hidden')) {
+          closeSyncModal();
+        }
+      });
+
+      // Theme sync (origin-checked)
+      window.addEventListener('message', (event) => {
+        if (event.origin !== window.location.origin) return;
+        const data = event.data;
+        if (data && data.type === 'kyzer-theme') {
+          if (data.theme === 'light') {
+            document.documentElement.setAttribute('data-theme', 'light');
+          } else {
+            document.documentElement.removeAttribute('data-theme');
+          }
+        }
+      });
+
+      // Bootstrap
+      async function init() {
+        if (window.innerWidth <= 768) {
+          appShell.classList.add('sidebar-collapsed');
+          toggleSidebarBtn.setAttribute('aria-expanded', 'false');
+        }
+        db = await openDB();
+        snippets = await loadAllSnippets();
+        renderList();
+        updateMetrics();
+
+        // Check URL #hash import
+        if (window.location.hash.length > 3) {
+          try {
+            const payload = await decodePayloadFromHash(window.location.hash);
+            if (payload && typeof payload.c === 'string') {
+              activeId = null;
+              titleInput.value = typeof payload.t === 'string' ? payload.t : 'Shared snippet';
+              langSelect.value = typeof payload.l === 'string' ? payload.l : 'txt';
+              tagsInput.value = typeof payload.g === 'string' ? payload.g : '';
+              codeInput.value = payload.c;
+              updateMetrics();
+              setStatus('Loaded snippet from #link — click Save Local to keep it', 'ok');
+            }
+          } catch {
+            setStatus('Could not decode #link fragment', 'err');
+          }
+        }
+      }
+
+      init();
+    })();
+  </script>
+  <script src="../../../assets/js/standalone-nav.js" defer></script>
+</body>
+</html>

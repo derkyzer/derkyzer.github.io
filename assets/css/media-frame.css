@@ -1,0 +1,255 @@
+/* ============================================================================
+   Shared Diegetic Media-Frame Loader (KyzerMediaFrame)
+   - Explicit aspect-ratio preservation & zero-flash cached rendering
+   - 150ms grace delay before revealing chamfered skeleton + scanline sweep
+   - Compositor-only transform/opacity motion gated behind reduced-motion & low-power
+   - Dark mode, light drafting-paper parity, and OFF-AXIS thermal mode parity
+   ============================================================================ */
+
+:root {
+  --mf-bg: var(--panel-bg-alt, #111622);
+  --mf-grid: rgba(255, 255, 255, 0.045);
+  --mf-bracket: var(--cyan, #38e8ff);
+  --mf-scanline: rgba(var(--cyan-rgb, 56, 232, 255), 0.24);
+  --mf-scanline-core: rgba(var(--cyan-rgb, 56, 232, 255), 0.65);
+  --mf-label-color: var(--text-muted, #9aa8be);
+  --mf-label-bg: rgba(12, 16, 22, 0.84);
+  --mf-label-border: var(--panel-border-bright, rgba(139, 155, 180, 0.35));
+  --mf-error-bg: rgba(22, 10, 14, 0.94);
+  --mf-error-border: rgba(255, 92, 122, 0.6);
+  --mf-error-color: #ff8fa3;
+  --mf-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Light drafting-paper parity (scoped so standalone dark pages stay dark) */
+html[data-theme="light"],
+body.subpage:not(.dark-mode),
+body.home-page:not(.dark-mode) {
+  --mf-bg: var(--panel-bg-alt, #ecece4);
+  --mf-grid: rgba(17, 17, 17, 0.06);
+  --mf-bracket: var(--cyan-text, #007799);
+  --mf-scanline: rgba(17, 17, 17, 0.08);
+  --mf-scanline-core: rgba(17, 17, 17, 0.24);
+  --mf-label-color: var(--text-secondary, #2c2c2c);
+  --mf-label-bg: rgba(255, 255, 255, 0.92);
+  --mf-label-border: var(--panel-border-bright, #a8a89c);
+  --mf-error-bg: rgba(248, 245, 244, 0.96);
+  --mf-error-border: #8f1d2c;
+  --mf-error-color: #7a1422;
+}
+
+/* OFF-AXIS thermal mode parity */
+body.thermal-active {
+  --mf-bracket: #ffb703;
+  --mf-scanline: rgba(255, 183, 3, 0.22);
+  --mf-scanline-core: rgba(255, 243, 176, 0.68);
+  --mf-label-color: #fff3b0;
+  --mf-label-bg: rgba(24, 7, 40, 0.88);
+  --mf-label-border: rgba(255, 183, 3, 0.45);
+}
+
+/* Frame container */
+.kyzer-frame,
+[data-media-frame] {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--frame-bg, var(--mf-bg));
+}
+
+.kyzer-frame > img,
+[data-media-frame] > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 1;
+}
+
+.kyzer-frame.is-pending > img,
+[data-media-frame].is-pending > img {
+  opacity: 0;
+}
+
+.kyzer-frame.is-loaded > img,
+[data-media-frame].is-loaded > img {
+  opacity: 1;
+}
+
+.kyzer-frame.is-error > img,
+[data-media-frame].is-error > img {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Diegetic chamfered skeleton overlay */
+.kyzer-frame-skeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  background-color: var(--frame-bg, var(--mf-bg));
+  background-image:
+    linear-gradient(var(--mf-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mf-grid) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Hairline corner brackets inside skeleton (matte, zero neon halo) */
+.kyzer-frame-skeleton::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--mf-bracket), var(--mf-bracket)) top left / 12px 1.5px no-repeat,
+    linear-gradient(var(--mf-bracket), var(--mf-bracket)) top left / 1.5px 12px no-repeat,
+    linear-gradient(var(--mf-bracket), var(--mf-bracket)) top right / 12px 1.5px no-repeat,
+    linear-gradient(var(--mf-bracket), var(--mf-bracket)) top right / 1.5px 12px no-repeat,
+    linear-gradient(var(--mf-bracket), var(--mf-bracket)) bottom left / 12px 1.5px no-repeat,
+    linear-gradient(var(--mf-bracket), var(--mf-bracket)) bottom left / 1.5px 12px no-repeat,
+    linear-gradient(var(--mf-bracket), var(--mf-bracket)) bottom right / 12px 1.5px no-repeat,
+    linear-gradient(var(--mf-bracket), var(--mf-bracket)) bottom right / 1.5px 12px no-repeat;
+  opacity: 0.72;
+}
+
+.kyzer-frame.is-pending:not(.is-loaded):not(.is-error) .kyzer-frame-skeleton,
+[data-media-frame].is-pending:not(.is-loaded):not(.is-error) .kyzer-frame-skeleton {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Compositor-only vertical scanline band */
+.kyzer-frame-scanline {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    var(--mf-scanline) 46%,
+    var(--mf-scanline-core) 50%,
+    var(--mf-scanline) 54%,
+    transparent 100%
+  );
+  transform: translateY(-100%);
+}
+
+/* Chamfered telemetry status label */
+.kyzer-frame-label {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  font-family: var(--mf-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: var(--mf-label-color);
+  background: var(--mf-label-bg);
+  border: 1px solid var(--mf-label-border);
+  clip-path: polygon(
+    6px 0,
+    100% 0,
+    100% calc(100% - 6px),
+    calc(100% - 6px) 100%,
+    0 100%,
+    0 6px
+  );
+  white-space: nowrap;
+}
+
+/* Broken-frame error fallback */
+.kyzer-frame-error {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px;
+  background: var(--mf-error-bg);
+  text-align: center;
+}
+
+.kyzer-frame-error[hidden] {
+  display: none;
+}
+
+.kyzer-frame-error-code {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  font-family: var(--mf-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: var(--mf-error-color);
+  border: 1px solid var(--mf-error-border);
+}
+
+/* Compositor-only motion gated behind prefers-reduced-motion: no-preference */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes kyzerFrameScan {
+    0% {
+      transform: translateY(-100%);
+      opacity: 0.75;
+    }
+    50% {
+      opacity: 0.9;
+    }
+    100% {
+      transform: translateY(100%);
+      opacity: 0.75;
+    }
+  }
+
+  .kyzer-frame > img,
+  [data-media-frame] > img {
+    transition: opacity 0.22s ease, transform 0.25s ease;
+  }
+
+  .kyzer-frame-skeleton {
+    transition: opacity 0.18s ease, visibility 0.18s ease;
+  }
+
+  .kyzer-frame.is-pending:not(.is-loaded):not(.is-error) .kyzer-frame-scanline,
+  [data-media-frame].is-pending:not(.is-loaded):not(.is-error) .kyzer-frame-scanline {
+    opacity: 0.85;
+    will-change: transform;
+    animation: kyzerFrameScan 1.9s linear infinite;
+  }
+}
+
+/* Disable motion & scanline animation under reduce-motion or low-power-mode */
+body.reduce-motion .kyzer-frame > img,
+body.reduce-motion [data-media-frame] > img,
+body.reduce-motion .kyzer-frame-skeleton,
+body.low-power-mode .kyzer-frame > img,
+body.low-power-mode [data-media-frame] > img,
+body.low-power-mode .kyzer-frame-skeleton {
+  transition: none !important;
+}
+
+body.reduce-motion .kyzer-frame-scanline,
+body.low-power-mode .kyzer-frame-scanline {
+  animation: none !important;
+  opacity: 0 !important;
+  will-change: auto;
+}

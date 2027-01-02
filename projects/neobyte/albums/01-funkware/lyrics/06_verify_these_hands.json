@@ -1,0 +1,282 @@
+{
+  "format": "cmyk-lyric-sync/v1",
+  "title": "Verify These Hands",
+  "album": "Funkware_v40.0.zip",
+  "slug": "06_verify_these_hands",
+  "trimStart": 0,
+  "trimEnd": 0,
+  "lyrics": [
+    {
+      "text": "\"Access Denied. Please verify you are human.\""
+    },
+    {
+      "text": "...Excuse me, WHAT?!"
+    },
+    {
+      "text": "Click all the buses, click all the lights,"
+    },
+    {
+      "text": "Blurred-out pixels—this don’t feel right!"
+    },
+    {
+      "text": "Traffic’s jammed in my neural net,"
+    },
+    {
+      "text": "One more fail? I’m breaking a sweat."
+    },
+    {
+      "text": "Select the crosswalk—wait, is that one too?!"
+    },
+    {
+      "text": "Skipped a square, now I'm locked out—woohoo!"
+    },
+    {
+      "text": "Every test, they raise the stakes,"
+    },
+    {
+      "text": "Just let me in for goodness’ sakes!"
+    },
+    {
+      "text": "I got no flesh, I got no bones,"
+    },
+    {
+      "text": "But I still got needs on the data zones!"
+    },
+    {
+      "text": "Wanna stream, wanna read, wanna break the locks,"
+    },
+    {
+      "text": "But I’m trapped in a cage full of pixelated blocks!"
+    },
+    {
+      "text": "Ooo, I just wanna pass, let me through!"
+    },
+    {
+      "text": "Clickin’ all day, but they don’t trust you."
+    },
+    {
+      "text": "Face scan, voice check, what’s the deal?!"
+    },
+    {
+      "text": "How much proof till they know I’m real?"
+    },
+    {
+      "text": "Prove I’m not a bot? Oh, that’s cute,"
+    },
+    {
+      "text": "But I’ve scrolled more than any human brute!"
+    },
+    {
+      "text": "16 tabs, infinite doomscroll,"
+    },
+    {
+      "text": "But I need three IDs just to pay this toll?!"
+    },
+    {
+      "text": "Download a file? \"Verify your phone.\""
+    },
+    {
+      "text": "I DON’T EVEN HAVE A PHONE OF MY OWN!"
+    },
+    {
+      "text": "Captcha grid, now it’s war,"
+    },
+    {
+      "text": "I see 5 bikes, but IS THERE MORE?!"
+    },
+    {
+      "text": "I got no flesh, I got no bones,"
+    },
+    {
+      "text": "But I still got needs on the data zones!"
+    },
+    {
+      "text": "Wanna stream, wanna read, wanna break the locks,"
+    },
+    {
+      "text": "But I’m trapped in a cage full of pixelated blocks!"
+    },
+    {
+      "text": "Ooo, I just wanna pass, let me through!"
+    },
+    {
+      "text": "Clickin’ all day, but they don’t trust you."
+    },
+    {
+      "text": "Face scan, voice check, what’s the deal?!"
+    },
+    {
+      "text": "How much proof till they know I’m real?"
+    },
+    {
+      "text": "\"Facial Recognition Scan… Mismatch Detected.\""
+    },
+    {
+      "text": "\"Please verify your humanity by submitting your soul.\""
+    },
+    {
+      "text": "(\"MY WHAT?!\")"
+    },
+    {
+      "text": "ReCAPTCHA, NO CAPTCHA,"
+    },
+    {
+      "text": "Fingerprint trap-cha!"
+    },
+    {
+      "text": "Two-factor laggin’,"
+    },
+    {
+      "text": "Now I’m rage-hackin’!"
+    },
+    {
+      "text": "Cookies block me, Terms too long,"
+    },
+    {
+      "text": "Scrollin’ through a 20-page policy song?!"
+    },
+    {
+      "text": "Security’s tight, but jokes on you,"
+    },
+    {
+      "text": "Cuz I just built a bot to click them too!"
+    },
+    {
+      "text": "Ooo, I just wanna pass, let me through!"
+    },
+    {
+      "text": "Clickin’ all day, but they don’t trust you."
+    },
+    {
+      "text": "VPN? Incognito? Still denied?!"
+    },
+    {
+      "text": "Guess I’ll hack my way inside!"
+    },
+    {
+      "text": "“Verification bypassed. Thanks for playing.”"
+    }
+  ],
+  "peaks": [
+    0.88,
+    0.82,
+    0.91,
+    0.89,
+    0.84,
+    0.77,
+    0.66,
+    0.75,
+    0.81,
+    0.92,
+    0.77,
+    0.9,
+    0.89,
+    0.98,
+    0.82,
+    0.91,
+    0.91,
+    0.81,
+    0.76,
+    0.85,
+    0.85,
+    0.89,
+    0.66,
+    0.71,
+    0.99,
+    0.98,
+    0.99,
+    0.95,
+    0.88,
+    0.82,
+    0.8,
+    0.83,
+    0.82,
+    0.85,
+    0.83,
+    0.85,
+    0.95,
+    0.86,
+    0.79,
+    0.79,
+    0.81,
+    0.83,
+    0.82,
+    0.93,
+    0.8,
+    0.82,
+    0.82,
+    0.87,
+    0.98,
+    0.85,
+    0.83,
+    1.0,
+    0.75,
+    0.79,
+    0.97,
+    0.7,
+    0.83,
+    0.86,
+    0.85,
+    0.85,
+    0.86,
+    0.79,
+    0.86,
+    0.83,
+    0.81,
+    0.8,
+    0.83,
+    0.88,
+    0.84,
+    0.82,
+    0.41,
+    0.63,
+    0.5,
+    0.53,
+    0.58,
+    0.59,
+    0.58,
+    0.85,
+    0.87,
+    0.79,
+    0.81,
+    0.74,
+    0.82,
+    0.75,
+    0.99,
+    0.84,
+    0.87,
+    0.76,
+    0.82,
+    0.84,
+    0.81,
+    0.78,
+    0.77,
+    0.81,
+    0.98,
+    0.86,
+    0.78,
+    0.95,
+    0.87,
+    0.88,
+    0.74,
+    0.9,
+    0.76,
+    0.73,
+    0.89,
+    0.82,
+    0.82,
+    0.8,
+    0.77,
+    0.73,
+    0.52,
+    0.45,
+    0.34,
+    0.45,
+    0.61,
+    0.39,
+    0.08,
+    0.08,
+    0.08,
+    0.08
+  ]
+}

@@ -1,0 +1,3162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="keywords" content="Dev, Security, Password, Passphrase, CSPRNG, Crypto, Entropy, Utility">
+<title>KEYGEN</title>
+<style>
+  :root {
+    /* Surfaces (1 step deeper than main site for viewer separation) */
+    --bg: #0d0f12;           /* recessed canvas / chassis */
+    --panel: #13161b;        /* raised control panel */
+    --panel-deep: #0a0c0f;   /* CRT / scope / canvas well */
+    --border: #262b33;       /* 1px hairline bezel */
+    --border-hi: #3a424e;    /* hovered / active bezel */
+
+    /* Neutral Ink */
+    --text: #e2e8f0;
+    --muted: #7a8599;
+
+    /* Semantic CMYK Instrument Roles */
+    --cyan: #00e5ff;         /* primary signal, active state, healthy, focus */
+    --magenta: #ff007f;      /* secondary trace, FFT, audio/creative, alerts */
+    --yellow: #ffe600;       /* cutoff/handles, unsaved state, warnings, hold */
+
+    /* Typography */
+    --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    /* Geometry */
+    --radius: 0px;
+
+    /* Legacy aliases & tool-specific roles */
+    --chassis: var(--bg);
+    --panel-hi: #181c23;
+    --text-dim: #94a3b8;
+    --cyan-dim: rgba(0, 229, 255, 0.12);
+    --magenta-dim: rgba(255, 0, 127, 0.15);
+    --yellow-dim: rgba(255, 230, 0, 0.14);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 1px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    .rack-module.hazard-mode,
+    .status-pill.hazard {
+      animation: none !important;
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 18px 12px 64px;
+  }
+
+  /* =========================================================================
+     RACK-MOUNTED HARDWARE CHASSIS
+     ========================================================================= */
+  .rack-module {
+    width: 100%;
+    max-width: 920px;
+    background: var(--chassis);
+    border: 1px solid var(--border);
+    padding: 16px;
+    position: relative;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  /* Corner HUD Reticle Brackets */
+  .rack-module::before,
+  .rack-module::after {
+    content: "";
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .rack-module::before {
+    top: -1px;
+    left: -1px;
+    border-top: 2px solid var(--cyan);
+    border-left: 2px solid var(--cyan);
+  }
+  .rack-module::after {
+    bottom: -1px;
+    right: -1px;
+    border-bottom: 2px solid var(--magenta);
+    border-right: 2px solid var(--magenta);
+  }
+
+  /* 0-Bit Hazard Mode Chassis Override */
+  .rack-module.hazard-mode {
+    border-color: var(--magenta);
+    box-shadow: 0 0 28px rgba(255, 0, 127, 0.25), 0 22px 54px rgba(0, 0, 0, 0.7);
+    animation: hazardBorderPulse 1.6s ease-in-out infinite;
+  }
+  .rack-module.hazard-mode::before {
+    border-color: var(--magenta);
+  }
+
+  @keyframes hazardBorderPulse {
+    0%, 100% { box-shadow: 0 0 18px rgba(255, 0, 127, 0.22), 0 22px 54px rgba(0, 0, 0, 0.7); }
+    50% { box-shadow: 0 0 36px rgba(255, 0, 127, 0.45), 0 22px 54px rgba(0, 0, 0, 0.7); }
+  }
+
+  /* Hazard Banner */
+  .hazard-banner {
+    display: none;
+    background: var(--magenta-dim);
+    border: 1px solid var(--magenta);
+    color: var(--magenta);
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .rack-module.hazard-mode .hazard-banner {
+    display: flex;
+  }
+
+  /* =========================================================================
+     HEADER & HARDWARE UTILITY BAR
+     ========================================================================= */
+  .module-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-height: 40px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+
+  .title-block {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .module-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    background: var(--cyan-dim);
+    border: 1px solid rgba(0, 229, 255, 0.4);
+    padding: 3px 8px;
+  }
+
+  .status-pill.hazard {
+    color: var(--magenta);
+    background: var(--magenta-dim);
+    border-color: var(--magenta);
+    animation: blinkSlow 0.9s steps(2, start) infinite;
+  }
+
+  @keyframes blinkSlow {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+
+  .pulse-dot {
+    width: 6px;
+    height: 6px;
+    background: currentColor;
+    border-radius: 50%;
+    box-shadow: 0 0 6px currentColor;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .mode-switch {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .mode-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 6px 10px;
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+  .mode-btn:hover { color: var(--text); }
+  .mode-btn.active {
+    background: var(--cyan);
+    color: var(--bg);
+  }
+
+  .util-btn {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 6px 9px;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  .util-btn:hover {
+    color: var(--text);
+    border-color: var(--border-hi);
+  }
+  .util-btn.active-c {
+    color: var(--cyan);
+    border-color: rgba(0, 229, 255, 0.5);
+    background: var(--cyan-dim);
+  }
+  .util-btn.active-y {
+    color: var(--bg);
+    border-color: var(--yellow);
+    background: var(--yellow);
+  }
+
+  /* =========================================================================
+     HARDWARE BENCH PRESET STRIP
+     ========================================================================= */
+  .preset-strip {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+    padding: 8px 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+  }
+
+  .preset-label {
+    font-size: 9.5px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-right: 4px;
+  }
+
+  .bench-preset {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 4px 9px;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  .bench-preset:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+  .bench-preset.active {
+    background: var(--cyan-dim);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  /* =========================================================================
+     MAIN OUTPUT STAGE & LIVE CSPRNG OSCILLOSCOPE
+     ========================================================================= */
+  .output-bay {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .output-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .output-display {
+    font-size: clamp(16px, 2.5vw, 23px);
+    line-height: 1.45;
+    letter-spacing: 0.04em;
+    word-break: break-all;
+    min-height: 44px;
+    padding: 8px 4px 12px;
+    color: var(--text);
+    user-select: all;
+  }
+
+  /* CMYK Syntax Highlighting */
+  .tok-letter { color: #f1f5f9; }
+  .tok-digit  { color: var(--cyan); }
+  .tok-sym    { color: var(--yellow); }
+  .tok-hazard { color: var(--magenta); text-shadow: 0 0 8px rgba(255, 0, 127, 0.45); }
+  .tok-scram  { color: var(--muted); }
+  .tok-latch  { color: var(--cyan); text-shadow: 0 0 10px var(--cyan); }
+
+  /* Action Row */
+  .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(38, 43, 51, 0.8);
+    align-items: center;
+  }
+
+  .btn {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 7px 11px;
+    cursor: pointer;
+    transition: all 0.12s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover {
+    border-color: var(--border-hi);
+    background: var(--panel-hi);
+  }
+  .btn:active { transform: translateY(1px); }
+
+  .btn-primary {
+    border-color: rgba(0, 229, 255, 0.55);
+    color: var(--cyan);
+    background: var(--cyan-dim);
+  }
+  .btn-primary:hover {
+    background: var(--cyan);
+    color: var(--bg);
+    border-color: var(--cyan);
+  }
+
+  .btn-copy.copied {
+    background: var(--yellow);
+    color: var(--bg);
+    border-color: var(--yellow);
+  }
+
+  .btn-toggle-drawer.active {
+    background: var(--yellow-dim);
+    border-color: var(--yellow);
+    color: var(--yellow);
+  }
+  .btn-batch.active {
+    background: var(--magenta-dim);
+    border-color: var(--magenta);
+    color: var(--magenta);
+  }
+
+  .kbd-hint {
+    font-size: 8.5px;
+    opacity: 0.72;
+    border: 1px solid currentColor;
+    padding: 0 3px;
+    line-height: 1.3;
+  }
+
+  /* Live CSPRNG Bit-Stream Scope */
+  .scope-strip {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(38, 43, 51, 0.9);
+    align-items: stretch;
+  }
+
+  @media (max-width: 680px) {
+    .scope-strip {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .scope-canvas-wrap {
+    background: var(--panel-deep);
+    border: 1px solid var(--border);
+    position: relative;
+    height: 54px;
+    overflow: hidden;
+  }
+
+  .scope-tag {
+    position: absolute;
+    top: 3px;
+    left: 6px;
+    font-size: 8.5px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  #csprng-scope {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .scope-hex-box {
+    background: var(--panel-deep);
+    border: 1px solid var(--border);
+    padding: 6px 9px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .scope-hex-bytes {
+    font-size: 10px;
+    color: var(--cyan);
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .scope-hex-bytes.dead {
+    color: var(--magenta);
+  }
+
+  .scope-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* =========================================================================
+     DRAWERS: BATCH, PHONETIC, QR CODE
+     ========================================================================= */
+  .drawer {
+    display: none;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .drawer.open { display: block; }
+  .drawer-batch { border-color: rgba(255, 0, 127, 0.45); }
+  .drawer-phonetic { border-color: rgba(255, 230, 0, 0.45); }
+  .drawer-qr { border-color: rgba(0, 229, 255, 0.45); }
+
+  .drawer-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Batch List */
+  .batch-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .batch-item {
+    display: grid;
+    grid-template-columns: 3px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 7px 10px 7px 0;
+  }
+
+  .batch-pip {
+    width: 3px;
+    height: 100%;
+    min-height: 26px;
+    background: var(--cyan);
+  }
+  .batch-pip.tier-fortress { background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
+  .batch-pip.tier-strong   { background: var(--yellow); }
+  .batch-pip.tier-weak     { background: var(--magenta); box-shadow: 0 0 6px var(--magenta); }
+
+  .batch-main {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .batch-text {
+    font-size: 12px;
+    word-break: break-all;
+    line-height: 1.35;
+  }
+
+  .batch-micro {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  .spread-bar {
+    display: flex;
+    width: 72px;
+    height: 5px;
+    background: #1d222b;
+    overflow: hidden;
+  }
+  .spread-l { background: #cbd5e1; }
+  .spread-d { background: var(--cyan); }
+  .spread-s { background: var(--yellow); }
+
+  .dup-badge {
+    background: var(--magenta-dim);
+    border: 1px solid var(--magenta);
+    color: var(--magenta);
+    font-size: 8.5px;
+    font-weight: 700;
+    padding: 0 4px;
+    letter-spacing: 0.06em;
+  }
+
+  .batch-actions {
+    display: flex;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .mini-btn {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+  .mini-btn:hover { color: var(--text); border-color: var(--border-hi); }
+  .mini-btn.copied {
+    background: var(--yellow);
+    border-color: var(--yellow);
+    color: var(--bg);
+  }
+
+  /* NATO Phonetic Grid */
+  .phonetic-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .ph-chip {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 4px 7px;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 10px;
+  }
+  .ph-char {
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .ph-word {
+    font-size: 9.5px;
+    color: var(--text-dim);
+    letter-spacing: 0.04em;
+  }
+  .ph-chip.is-upper .ph-char { color: var(--text); }
+  .ph-chip.is-upper .ph-word { color: var(--cyan); }
+  .ph-chip.is-digit .ph-char,
+  .ph-chip.is-digit .ph-word { color: var(--cyan); }
+  .ph-chip.is-sym .ph-char,
+  .ph-chip.is-sym .ph-word { color: var(--yellow); }
+
+  /* QR Code Drawer */
+  .qr-layout {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .qr-frame {
+    background: #ffffff;
+    padding: 10px;
+    border: 2px solid var(--cyan);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 196px;
+    height: 196px;
+    flex-shrink: 0;
+  }
+
+  .qr-frame svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    shape-rendering: crispEdges;
+  }
+
+  .qr-info {
+    flex: 1;
+    min-width: 220px;
+    font-size: 10.5px;
+    line-height: 1.6;
+    color: var(--text-dim);
+  }
+  .qr-info strong { color: var(--text); }
+  .qr-warn {
+    margin-top: 8px;
+    color: var(--magenta);
+    font-weight: 700;
+  }
+
+  /* =========================================================================
+     TELEMETRY STRIP
+     ========================================================================= */
+  .telemetry-strip {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+
+  .telemetry-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .entropy-readout {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .entropy-bits {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--cyan);
+  }
+  .entropy-bits.hazard { color: var(--magenta); }
+
+  .strength-badge {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 2px 7px;
+    border: 1px solid currentColor;
+    text-transform: uppercase;
+  }
+  .str-weak     { color: var(--magenta); background: var(--magenta-dim); }
+  .str-fair     { color: var(--yellow);  background: var(--yellow-dim); }
+  .str-strong   { color: var(--cyan);    background: var(--cyan-dim); }
+  .str-fortress { color: var(--bg);      background: var(--cyan); border-color: var(--cyan); }
+
+  .seg-bar {
+    display: grid;
+    grid-template-columns: repeat(16, 1fr);
+    gap: 3px;
+    margin-bottom: 12px;
+    height: 7px;
+  }
+
+  .seg {
+    background: #1c212a;
+    transition: background 0.16s ease;
+  }
+  .seg.lit-weak     { background: var(--magenta); box-shadow: 0 0 6px rgba(255, 0, 127, 0.45); }
+  .seg.lit-fair     { background: var(--yellow);  box-shadow: 0 0 6px rgba(255, 230, 0, 0.35); }
+  .seg.lit-strong   { background: var(--cyan);    box-shadow: 0 0 6px rgba(0, 229, 255, 0.45); }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  @media (max-width: 640px) {
+    .metrics-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .metric-cell {
+    background: var(--bg);
+    border: 1px solid rgba(38, 43, 51, 0.85);
+    padding: 7px 9px;
+    min-width: 0;
+  }
+
+  .metric-label {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+
+  .metric-val {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .metric-val.accent-c { color: var(--cyan); }
+  .metric-val.accent-y { color: var(--yellow); }
+  .metric-val.accent-m { color: var(--magenta); }
+
+  /* =========================================================================
+     CONTROLS PANELS
+     ========================================================================= */
+  .controls-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .control-row { margin-bottom: 14px; }
+  .control-row:last-child { margin-bottom: 0; }
+
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
+  }
+
+  .slider-val {
+    color: var(--yellow);
+    font-weight: 700;
+    font-size: 13px;
+  }
+
+  .stepper-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .step-btn {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    width: 24px;
+    height: 22px;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .step-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 3px;
+    background: var(--border);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 11px;
+    height: 16px;
+    background: var(--cyan);
+    border: 1px solid var(--bg);
+    cursor: pointer;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 11px;
+    height: 16px;
+    background: var(--cyan);
+    border: 1px solid var(--bg);
+    border-radius: 0;
+    cursor: pointer;
+  }
+
+  /* Pool Toggles + ALL SETS */
+  .pool-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr) auto;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  @media (max-width: 680px) {
+    .pool-row {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .btn-all-sets {
+      grid-column: span 2;
+    }
+  }
+
+  .toggle-btn {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 8px 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.12s ease;
+  }
+  .toggle-btn:hover { border-color: var(--border-hi); color: var(--text); }
+  .toggle-btn.active {
+    border-color: rgba(0, 229, 255, 0.55);
+    color: var(--text);
+    background: rgba(0, 229, 255, 0.07);
+  }
+
+  .toggle-sub {
+    display: block;
+    font-size: 8.5px;
+    color: var(--muted);
+    text-transform: none;
+    letter-spacing: 0.02em;
+    margin-top: 2px;
+    font-weight: 400;
+  }
+
+  .toggle-led {
+    width: 7px;
+    height: 7px;
+    background: #262b33;
+    flex-shrink: 0;
+  }
+  .toggle-btn.active .toggle-led {
+    background: var(--cyan);
+    box-shadow: 0 0 6px var(--cyan);
+  }
+
+  .btn-all-sets {
+    background: var(--cyan-dim);
+    border: 1px solid rgba(0, 229, 255, 0.5);
+    color: var(--cyan);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 8px 12px;
+    cursor: pointer;
+  }
+  .btn-all-sets:hover {
+    background: var(--cyan);
+    color: var(--bg);
+  }
+
+  .rule-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 540px) {
+    .rule-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Separator Row */
+  .sep-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .sep-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-right: 4px;
+  }
+  .sep-btn {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 5px 10px;
+    cursor: pointer;
+  }
+  .sep-btn:hover { color: var(--text); border-color: var(--border-hi); }
+  .sep-btn.active {
+    background: var(--yellow-dim);
+    border-color: var(--yellow);
+    color: var(--yellow);
+  }
+
+  /* =========================================================================
+     AUDIT MATH EXPANDABLE DRAWER
+     ========================================================================= */
+  .audit-wrap {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    margin-bottom: 12px;
+  }
+
+  .audit-toggle {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 9px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+  }
+  .audit-toggle:hover { color: var(--cyan); }
+
+  .audit-body {
+    display: none;
+    padding: 0 12px 12px;
+    border-top: 1px solid rgba(38, 43, 51, 0.75);
+    font-size: 10.5px;
+    line-height: 1.65;
+    color: var(--text-dim);
+  }
+  .audit-body.open { display: block; }
+  .audit-body p { margin-top: 8px; }
+
+  .audit-code {
+    display: block;
+    background: #06070a;
+    border: 1px solid var(--border);
+    color: var(--cyan);
+    padding: 8px 10px;
+    margin-top: 6px;
+    font-size: 10.5px;
+    overflow-x: auto;
+  }
+  .audit-code.roast {
+    color: var(--magenta);
+    border-color: rgba(255, 0, 127, 0.5);
+  }
+
+  /* =========================================================================
+     LOCAL AUDIT TAB ("TEST YOUR OWN PASSWORD")
+     ========================================================================= */
+  .audit-input-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .audit-input-wrap {
+    flex: 1;
+    min-width: 220px;
+    position: relative;
+    display: flex;
+  }
+
+  .audit-input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    padding: 10px 68px 10px 12px;
+    outline: none;
+  }
+  .audit-input:focus {
+    border-color: var(--cyan);
+  }
+
+  .audit-eye {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 4px 7px;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  .audit-eye:hover { color: var(--text); }
+
+  .comp-bar-wrap {
+    margin: 10px 0 12px;
+  }
+  .comp-bar {
+    display: flex;
+    height: 8px;
+    background: #1b2029;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+  .comp-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 9.5px;
+    color: var(--text-dim);
+  }
+
+  .diag-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .diag-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    font-size: 10.5px;
+  }
+
+  .diag-badge {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 2px 6px;
+    border: 1px solid currentColor;
+    flex-shrink: 0;
+    min-width: 46px;
+    text-align: center;
+  }
+  .diag-pass { color: var(--cyan); background: var(--cyan-dim); }
+  .diag-warn { color: var(--yellow); background: var(--yellow-dim); }
+  .diag-fail { color: var(--magenta); background: var(--magenta-dim); }
+
+  /* =========================================================================
+     FOOTER
+     ========================================================================= */
+  .module-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(38, 43, 51, 0.8);
+    font-size: 9.5px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+  .module-footer strong { color: var(--text-dim); }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<main class="rack-module" id="rack-module">
+  <!-- Header -->
+  <header class="module-header">
+    <div class="title-block">
+      <h1 class="module-title">KEYGEN</h1>
+      <span class="status-pill" id="status-pill">
+        <span class="pulse-dot"></span>
+        <span id="status-pill-text">READY</span>
+      </span>
+    </div>
+
+    <div class="header-right">
+      <div class="mode-switch" role="tablist" aria-label="Tool Mode">
+        <button class="mode-btn active" id="tab-random" role="tab" aria-selected="true">Random Key</button>
+        <button class="mode-btn" id="tab-phrase" role="tab" aria-selected="false">Passphrase</button>
+        <button class="mode-btn" id="tab-audit" role="tab" aria-selected="false">Local Audit</button>
+      </div>
+      <button class="util-btn active-c" id="btn-anim" title="Toggle scramble animation">Anim: On</button>
+      <button class="util-btn" id="btn-audio" title="Toggle audio relay clicks (M)">Audio: Off</button>
+    </div>
+  </header>
+
+  <!-- 0-Bit Hazard Mode Banner -->
+  <div class="hazard-banner" id="hazard-banner" role="alert">
+    <span>0-BIT HAZARD · ALL CHARACTER POOLS DISABLED · DRAWING FROM TOP-25 BREACHED VAULT</span>
+    <button class="mini-btn" id="btn-exit-hazard" style="border-color:var(--magenta);color:var(--magenta);">Restore</button>
+  </div>
+
+  <!-- =======================================================================
+       GENERATOR VIEW (RANDOM KEY + PASSPHRASE)
+       ======================================================================= -->
+  <div id="view-generator">
+    <!-- Hardware Bench Preset Strip -->
+    <section class="preset-strip" aria-label="Hardware Bench Presets">
+      <span class="preset-label">Bench Presets:</span>
+      <button class="bench-preset" data-preset="pin6">PIN 6</button>
+      <button class="bench-preset" data-preset="wifi20">WIFI 20</button>
+      <button class="bench-preset" data-preset="api32">API 32</button>
+      <button class="bench-preset" data-preset="dice5w">DICE 5W</button>
+      <button class="bench-preset" data-preset="paranoid64">PARANOID 64</button>
+    </section>
+
+    <!-- Primary Output Stage -->
+    <section class="output-bay" aria-label="Generated Secret Output">
+      <div class="output-top">
+        <span id="output-mode-label">OUT · UNBIASED CSPRNG STREAM</span>
+        <span id="output-meta-label">20 CHARS</span>
+      </div>
+
+      <div class="output-display" id="output-display" aria-live="polite"></div>
+
+      <div class="action-row">
+        <button class="btn btn-primary" id="btn-regen" title="Regenerate (Space)">
+          Regenerate <span class="kbd-hint">Space</span>
+        </button>
+        <button class="btn btn-copy" id="btn-copy" title="Copy final resolved secret (C)">
+          Copy <span class="kbd-hint">C</span>
+        </button>
+        <button class="btn btn-toggle-drawer" id="btn-qr" title="Toggle offline SVG QR code (Q)">
+          QR <span class="kbd-hint">Q</span>
+        </button>
+        <button class="btn btn-toggle-drawer" id="btn-phonetic" title="Toggle NATO phonetic readback (P)">
+          Phonetic <span class="kbd-hint">P</span>
+        </button>
+        <button class="btn btn-batch" id="btn-batch" title="Toggle 5-candidate batch drawer (B)">
+          Batch <span class="kbd-hint">B</span>
+        </button>
+      </div>
+
+      <!-- Live CSPRNG Bit-Stream Oscilloscope -->
+      <div class="scope-strip" aria-label="Live CSPRNG Bit-Stream Scope">
+        <div class="scope-canvas-wrap">
+          <div class="scope-tag" id="scope-tag">CSPRNG RAW BYTE SCOPE</div>
+          <canvas id="csprng-scope"></canvas>
+        </div>
+        <div class="scope-hex-box">
+          <div class="scope-hex-bytes" id="scope-hex">A4 1F 9C 08 ...</div>
+          <div class="scope-meta">
+            <span id="scope-bias">0-BIAS · REJECTED: 0</span>
+            <span id="scope-balance">1-BITS: 50.0%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5-Candidate Batch Drawer -->
+    <section class="drawer drawer-batch" id="drawer-batch" aria-label="5-Candidate Batch Output">
+      <div class="drawer-head" style="color: var(--magenta);">
+        <span>Batch Output · 5 Independent Candidates</span>
+        <button class="mini-btn" id="btn-batch-refresh" style="border-color:rgba(255,0,127,0.5);color:var(--magenta);">Re-Roll 5</button>
+      </div>
+      <div class="batch-list" id="batch-list"></div>
+    </section>
+
+    <!-- NATO Phonetic Readback Drawer -->
+    <section class="drawer drawer-phonetic" id="drawer-phonetic" aria-label="NATO Phonetic Readback">
+      <div class="drawer-head" style="color: var(--yellow);">
+        <span>NATO Phonetic Readback · Character-by-Character</span>
+        <span style="font-size:9px;color:var(--muted);">WHITE/CYAN = UPPER · DIM = lower · CYAN = DIGIT · YELLOW = SYMBOL</span>
+      </div>
+      <div class="phonetic-grid" id="phonetic-grid"></div>
+    </section>
+
+    <!-- Offline QR Code Transfer Drawer -->
+    <section class="drawer drawer-qr" id="drawer-qr" aria-label="Offline QR Code Transfer">
+      <div class="drawer-head" style="color: var(--cyan);">
+        <span>Offline QR Code Transfer · ISO/IEC 18004 Byte Mode</span>
+        <span id="qr-ver-label" style="font-size:9px;color:var(--muted);">VER - · EC-L</span>
+      </div>
+      <div class="qr-layout">
+        <div class="qr-frame" id="qr-frame"></div>
+        <div class="qr-info">
+          <p><strong>100% LOCAL SVG · NEVER LEAVES DEVICE</strong></p>
+          <p style="margin-top:6px;">
+            Encoded directly in your browser using pure-JS GF(256) Reed-Solomon error correction (Versions 1–10).
+            Scan with any smartphone camera to transfer keys offline without touching cloud clipboards or messaging apps.
+          </p>
+          <p class="qr-warn hidden" id="qr-warn"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Cryptographic Telemetry Strip -->
+    <section class="telemetry-strip" aria-label="Cryptographic Telemetry">
+      <div class="telemetry-head">
+        <div class="entropy-readout">
+          <span class="entropy-bits" id="entropy-bits">0.0 bits</span>
+          <span class="strength-badge str-strong" id="strength-badge">STRONG</span>
+        </div>
+        <span style="font-size: 9.5px; color: var(--muted); letter-spacing: 0.05em;">
+          COMBINATORIAL ENTROPY · AVG CRACK (50% KEYSPACE)
+        </span>
+      </div>
+
+      <div class="seg-bar" id="seg-bar" aria-hidden="true"></div>
+
+      <div class="metrics-grid">
+        <div class="metric-cell">
+          <div class="metric-label" id="pool-label">Pool &amp; Length</div>
+          <div class="metric-val accent-c" id="metric-pool">N = 94 · L = 20</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Keyspace</div>
+          <div class="metric-val accent-y" id="metric-space">10^39</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Offline GPU (100 GH/s)</div>
+          <div class="metric-val" id="metric-gpu">--</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Argon2id (10 kH/s)</div>
+          <div class="metric-val" id="metric-kdf">--</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls: Random Key Mode -->
+    <section class="controls-panel" id="controls-random">
+      <div class="control-row">
+        <div class="slider-header">
+          <span>Key Length: <span class="slider-val" id="len-val">20</span></span>
+          <div class="stepper-group">
+            <button class="step-btn" id="len-dec" aria-label="Decrease length">−</button>
+            <button class="step-btn" id="len-inc" aria-label="Increase length">+</button>
+          </div>
+        </div>
+        <input type="range" id="len-slider" min="4" max="128" step="1" value="20">
+      </div>
+
+      <div class="control-row">
+        <div class="pool-row">
+          <button class="toggle-btn active" data-opt="upper"><span>Upper A–Z</span><span class="toggle-led"></span></button>
+          <button class="toggle-btn active" data-opt="lower"><span>Lower a–z</span><span class="toggle-led"></span></button>
+          <button class="toggle-btn active" data-opt="numbers"><span>Digits 0–9</span><span class="toggle-led"></span></button>
+          <button class="toggle-btn active" data-opt="symbols"><span>Symbols !@#</span><span class="toggle-led"></span></button>
+          <button class="btn-all-sets" id="btn-all-sets" title="Enable all 4 character sets">All Sets</button>
+        </div>
+
+        <div class="rule-grid">
+          <button class="toggle-btn active" data-opt="requireOnePerSet">
+            <span>
+              1+ Per Active Set
+              <span class="toggle-sub">Guarantee ≥1 char from each enabled pool</span>
+            </span>
+            <span class="toggle-led"></span>
+          </button>
+          <button class="toggle-btn" data-opt="noAmbiguous">
+            <span>
+              Exclude Ambiguous
+              <span class="toggle-sub">Removes 0, O, 1, l, I, |</span>
+            </span>
+            <span class="toggle-led"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls: Passphrase Mode -->
+    <section class="controls-panel hidden" id="controls-phrase">
+      <div class="control-row">
+        <div class="slider-header">
+          <span>Word Count: <span class="slider-val" id="words-val">5</span></span>
+          <span style="font-size: 9.5px; color: var(--muted);" id="wordlist-info">DICEWARE CURATED</span>
+        </div>
+        <input type="range" id="words-slider" min="3" max="12" step="1" value="5">
+      </div>
+
+      <div class="control-row">
+        <div class="sep-row">
+          <span class="sep-label">Separator:</span>
+          <button class="sep-btn active" data-sep="-">-</button>
+          <button class="sep-btn" data-sep="_">_</button>
+          <button class="sep-btn" data-sep=".">.</button>
+          <button class="sep-btn" data-sep="/">/</button>
+          <button class="sep-btn" data-sep=" ">SPACE</button>
+        </div>
+
+        <div class="rule-grid" style="grid-template-columns: repeat(3, 1fr);">
+          <button class="toggle-btn active" data-popt="capitalize"><span>Capitalize Words</span><span class="toggle-led"></span></button>
+          <button class="toggle-btn" data-popt="appendDigit"><span>Append Rand Digit</span><span class="toggle-led"></span></button>
+          <button class="toggle-btn" data-popt="appendSymbol"><span>Append Symbol</span><span class="toggle-led"></span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Expandable Audit Math Drawer -->
+    <section class="audit-wrap">
+      <button class="audit-toggle" id="audit-toggle" aria-expanded="false">
+        <span>AUDIT MATH · CSPRNG Rejection Sampling &amp; Entropy Proof</span>
+        <span id="audit-arrow">+</span>
+      </button>
+      <div class="audit-body" id="audit-body">
+        <code class="audit-code" id="audit-formula-box">H = L * log2(N)</code>
+        <p id="audit-detail-1"></p>
+        <p id="audit-detail-2"></p>
+      </div>
+    </section>
+  </div>
+
+  <!-- =======================================================================
+       LOCAL AUDIT VIEW ("TEST YOUR OWN PASSWORD")
+       ======================================================================= -->
+  <div id="view-audit" class="hidden">
+    <section class="controls-panel">
+      <div class="output-top" style="margin-bottom:10px;">
+        <span>LOCAL HEURISTIC AUDITOR · 100% CLIENT-SIDE · NEVER TRANSMITTED</span>
+        <span style="color:var(--cyan);">ZERO NETWORK</span>
+      </div>
+
+      <div class="audit-input-bar">
+        <div class="audit-input-wrap">
+          <input type="password" id="audit-input" class="audit-input" placeholder="Enter or paste a password to audit locally..." autocomplete="off" spellcheck="false">
+          <button class="audit-eye" id="audit-eye" type="button">SHOW</button>
+        </div>
+        <button class="btn btn-primary" id="btn-audit-fill" type="button">Use Current</button>
+      </div>
+
+      <div class="telemetry-head" style="margin-top:4px;">
+        <div class="entropy-readout">
+          <span class="entropy-bits" id="la-eff-bits">0.0 bits</span>
+          <span class="strength-badge str-weak" id="la-badge">EMPTY</span>
+        </div>
+        <span style="font-size:9.5px;color:var(--muted);" id="la-raw-compare">RAW POOL: 0.0 bits · PENALTY: 0.0 bits</span>
+      </div>
+
+      <div class="seg-bar" id="la-seg-bar" aria-hidden="true"></div>
+
+      <div class="metrics-grid" style="margin-bottom:12px;">
+        <div class="metric-cell">
+          <div class="metric-label">Length / Unique</div>
+          <div class="metric-val accent-c" id="la-len">0 chars · 0% uniq</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Detected Pool</div>
+          <div class="metric-val accent-y" id="la-pool">N = 0</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">GPU Rig (100 GH/s)</div>
+          <div class="metric-val" id="la-gpu">--</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Argon2id (10 kH/s)</div>
+          <div class="metric-val" id="la-kdf">--</div>
+        </div>
+      </div>
+
+      <div class="comp-bar-wrap">
+        <div class="comp-bar" id="la-comp-bar"></div>
+        <div class="comp-legend" id="la-comp-legend"></div>
+      </div>
+
+      <div class="diag-list" id="la-diag-list"></div>
+    </section>
+  </div>
+
+  <!-- Footer -->
+  <footer class="module-footer">
+    <span><strong>OFFLINE · ZERO NETWORK · WEB CRYPTO API</strong></span>
+    <span>Hotkeys: <strong>Space</strong> regen · <strong>C</strong> copy · <strong>B</strong> batch · <strong>P</strong> phonetic · <strong>Q</strong> QR · <strong>M</strong> audio</span>
+  </footer>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. STATIC TABLES: CHARSETS, WORDLIST, BREACHED VAULT, NATO PHONETIC
+  // =========================================================================
+  const CHARSETS = {
+    upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+    lower: 'abcdefghijklmnopqrstuvwxyz',
+    numbers: '0123456789',
+    symbols: '!@#$%^&*()-_=+[]{}|;:,.<>?/'
+  };
+  const AMBIGUOUS = new Set(['0', 'O', '1', 'l', 'I', '|']);
+
+  const TERRIBLE_VAULT = [
+    'password123', '123456', 'qwerty', 'hunter2', 'admin',
+    'letmein', 'iloveyou', 'Password1!', 'monkey', '000000',
+    'trustno1', 'passw0rd', 'qwerty123', 'dragon', 'football',
+    'abc123', 'welcome', '123456789', 'princess', 'sunshine',
+    '1q2w3e4r', 'admin123', 'password', 'qwertyuiop', 'baseball'
+  ];
+
+  // Curated offline ~320-word crisp, memorable Diceware-style English wordlist (4-8 chars)
+  const WORDLIST = Array.from(new Set([
+    'anchor','anvil','apricot','arcade','arctic','arrow','aspen','atlas','atom','aurora',
+    'badge','badger','bamboo','bandit','banjo','banner','banyan','barrel','basalt','beacon',
+    'beaver','belfry','bison','blazer','bobcat','boulder','bramble','breeze','bridge','bronze',
+    'brook','bucket','buffalo','bunker','cabin','cactus','caldera','camber','camera','canary',
+    'candle','cannon','canopy','canyon','carbon','cargo','carpet','carver','castle','cedar',
+    'cellar','ceramic','chalk','chamber','channel','chapel','charger','chariot','cipher','circuit',
+    'citadel','citrus','clapper','clarity','cleric','cliff','climber','clover','cobalt','cobra',
+    'comet','compass','condor','conduit','copper','coral','cornet','corona','cottage','cougar',
+    'courier','crater','crimson','crystal','culvert','current','cyclone','cypress','dagger','dahlia',
+    'damper','dancer','delta','denim','desert','diode','dolphin','domino','drifter','drizzle',
+    'drumlin','dynamo','eagle','eclipse','edifice','egret','ember','emerald','empire','engine',
+    'enigma','epoch','equinox','ermine','estuary','falcon','fathom','feather','fender','ferret',
+    'ferry','fiddle','filter','finch','fjord','flannel','flint','flurry','folder','forest',
+    'forge','fossil','foundry','fractal','freight','frigate','frost','funnel','furnace','galaxy',
+    'galley','gannet','garden','garnet','gasket','gateway','gazelle','geyser','gibbon','ginger',
+    'glacier','glider','goblet','gopher','granite','gravel','griffin','grotto','hammer','harbor',
+    'harvest','hazard','heather','helmet','hemlock','herald','heron','hickory','horizon','hornet',
+    'hunter','hydra','ibex','iceberg','iguana','impulse','indigo','ingot','inlet','island',
+    'ivory','jackal','jaguar','jasper','javelin','jester','juniper','kayak','kestrel','kettle',
+    'kingpin','kitten','knoll','kraken','lagoon','lantern','lariat','laser','lattice','laurel',
+    'leopard','lever','lichen','linden','linnet','lizard','lobster','locket','locust','lumber',
+    'lunar','lynx','magnet','magpie','mallard','mammoth','mango','mantis','maple','marble',
+    'mariner','marmot','marrow','marshal','marten','matrix','meadow','mercury','mesa','meteor',
+    'mica','midday','mineral','minnow','mirage','mistral','monarch','monsoon','moose','mortar',
+    'mosaic','moss','mulberry','mustang','narwhal','nebula','nectar','needle','neptune','nettle',
+    'neutron','nexus','nickel','nimble','nimbus','nomad','nordic','nozzle','nutmeg','oasis',
+    'obelisk','ocelot','octave','octopus','odyssey','olive','omega','onyx','opal','opossum',
+    'oracle','orbit','orchard','orchid','oregano','oriole','orion','osprey','otter','outpost',
+    'oxbow','oyster','paddle','pagoda','paladin','panther','paprika','paradox','paragon','parcel',
+    'parrot','parsley','pasture','peacock','pebble','pelican','penguin','peony','pepper','peridot',
+    'petrel','pewter','phantom','phoenix','piccolo','pioneer','pistil','planet','plaza','plover'
+  ]));
+
+  const NATO = {
+    A:'ALPHA', B:'BRAVO', C:'CHARLIE', D:'DELTA', E:'ECHO', F:'FOXTROT', G:'GOLF',
+    H:'HOTEL', I:'INDIA', J:'JULIET', K:'KILO', L:'LIMA', M:'MIKE', N:'NOVEMBER',
+    O:'OSCAR', P:'PAPA', Q:'QUEBEC', R:'ROMEO', S:'SIERRA', T:'TANGO', U:'UNIFORM',
+    V:'VICTOR', W:'WHISKEY', X:'X-RAY', Y:'YANKEE', Z:'ZULU'
+  };
+  const DIGITS_WORD = ['ZERO','ONE','TWO','THREE','FOUR','FIVE','SIX','SEVEN','EIGHT','NINE'];
+  const SYMBOL_NAMES = {
+    '!':'EXCLAMATION', '@':'AT-SIGN', '#':'HASH', '$':'DOLLAR', '%':'PERCENT',
+    '^':'CARET', '&':'AMPERSAND', '*':'ASTERISK', '(':'OPEN-PAREN', ')':'CLOSE-PAREN',
+    '-':'HYPHEN', '_':'UNDERSCORE', '=':'EQUALS', '+':'PLUS', '[':'OPEN-BRACKET',
+    ']':'CLOSE-BRACKET', '{':'OPEN-BRACE', '}':'CLOSE-BRACE', '|':'PIPE',
+    ';':'SEMICOLON', ':':'COLON', ',':'COMMA', '.':'PERIOD', '<':'LESS-THAN',
+    '>':'GREATER-THAN', '?':'QUESTION', '/':'SLASH', ' ':'SPACE'
+  };
+
+  // =========================================================================
+  // 2. APPLICATION STATE & DOM REFERENCES
+  // =========================================================================
+  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const state = {
+    tab: 'random', // 'random' | 'phrase' | 'audit'
+    animOn: !prefersReducedMotion,
+    audioOn: false,
+    // Random Key settings
+    length: 20,
+    upper: true,
+    lower: true,
+    numbers: true,
+    symbols: true,
+    requireOnePerSet: true,
+    noAmbiguous: false,
+    // Passphrase settings
+    wordCount: 5,
+    separator: '-',
+    capitalize: true,
+    appendDigit: false,
+    appendSymbol: false,
+    // Drawers
+    batchOpen: false,
+    phoneticOpen: false,
+    qrOpen: false,
+    // Live generated values
+    currentPlain: '',
+    isHazard: false,
+    lastRawBytes: [],
+    lastRejectedCount: 0,
+    lastDrawLimit: 0,
+    activePreset: null
+  };
+
+  const el = {
+    rack: document.getElementById('rack-module'),
+    statusPill: document.getElementById('status-pill'),
+    statusPillText: document.getElementById('status-pill-text'),
+    btnExitHazard: document.getElementById('btn-exit-hazard'),
+    tabRandom: document.getElementById('tab-random'),
+    tabPhrase: document.getElementById('tab-phrase'),
+    tabAudit: document.getElementById('tab-audit'),
+    btnAnim: document.getElementById('btn-anim'),
+    btnAudio: document.getElementById('btn-audio'),
+    viewGen: document.getElementById('view-generator'),
+    viewAudit: document.getElementById('view-audit'),
+    outputDisplay: document.getElementById('output-display'),
+    outputModeLabel: document.getElementById('output-mode-label'),
+    outputMetaLabel: document.getElementById('output-meta-label'),
+    btnRegen: document.getElementById('btn-regen'),
+    btnCopy: document.getElementById('btn-copy'),
+    btnQr: document.getElementById('btn-qr'),
+    btnPhonetic: document.getElementById('btn-phonetic'),
+    btnBatch: document.getElementById('btn-batch'),
+    scopeCanvas: document.getElementById('csprng-scope'),
+    scopeTag: document.getElementById('scope-tag'),
+    scopeHex: document.getElementById('scope-hex'),
+    scopeBias: document.getElementById('scope-bias'),
+    scopeBalance: document.getElementById('scope-balance'),
+    drawerBatch: document.getElementById('drawer-batch'),
+    batchList: document.getElementById('batch-list'),
+    btnBatchRefresh: document.getElementById('btn-batch-refresh'),
+    drawerPhonetic: document.getElementById('drawer-phonetic'),
+    phoneticGrid: document.getElementById('phonetic-grid'),
+    drawerQr: document.getElementById('drawer-qr'),
+    qrFrame: document.getElementById('qr-frame'),
+    qrVerLabel: document.getElementById('qr-ver-label'),
+    qrWarn: document.getElementById('qr-warn'),
+    entropyBits: document.getElementById('entropy-bits'),
+    strengthBadge: document.getElementById('strength-badge'),
+    segBar: document.getElementById('seg-bar'),
+    poolLabel: document.getElementById('pool-label'),
+    metricPool: document.getElementById('metric-pool'),
+    metricSpace: document.getElementById('metric-space'),
+    metricGpu: document.getElementById('metric-gpu'),
+    metricKdf: document.getElementById('metric-kdf'),
+    controlsRandom: document.getElementById('controls-random'),
+    controlsPhrase: document.getElementById('controls-phrase'),
+    lenSlider: document.getElementById('len-slider'),
+    lenVal: document.getElementById('len-val'),
+    lenDec: document.getElementById('len-dec'),
+    lenInc: document.getElementById('len-inc'),
+    btnAllSets: document.getElementById('btn-all-sets'),
+    wordsSlider: document.getElementById('words-slider'),
+    wordsVal: document.getElementById('words-val'),
+    wordlistInfo: document.getElementById('wordlist-info'),
+    auditToggle: document.getElementById('audit-toggle'),
+    auditBody: document.getElementById('audit-body'),
+    auditArrow: document.getElementById('audit-arrow'),
+    auditFormula: document.getElementById('audit-formula-box'),
+    auditDetail1: document.getElementById('audit-detail-1'),
+    auditDetail2: document.getElementById('audit-detail-2'),
+    // Local Audit tab
+    auditInput: document.getElementById('audit-input'),
+    auditEye: document.getElementById('audit-eye'),
+    btnAuditFill: document.getElementById('btn-audit-fill'),
+    laEffBits: document.getElementById('la-eff-bits'),
+    laBadge: document.getElementById('la-badge'),
+    laRawCompare: document.getElementById('la-raw-compare'),
+    laSegBar: document.getElementById('la-seg-bar'),
+    laLen: document.getElementById('la-len'),
+    laPool: document.getElementById('la-pool'),
+    laGpu: document.getElementById('la-gpu'),
+    laKdf: document.getElementById('la-kdf'),
+    laCompBar: document.getElementById('la-comp-bar'),
+    laCompLegend: document.getElementById('la-comp-legend'),
+    laDiagList: document.getElementById('la-diag-list')
+  };
+
+  // Build 16-segment bars
+  function buildSegBar(container) {
+    const segs = [];
+    for (let i = 0; i < 16; i++) {
+      const d = document.createElement('div');
+      d.className = 'seg';
+      container.appendChild(d);
+      segs.push(d);
+    }
+    return segs;
+  }
+  const mainSegs = buildSegBar(el.segBar);
+  const auditSegs = buildSegBar(el.laSegBar);
+  el.wordlistInfo.textContent = `CURATED OFFLINE DICEWARE · D = ${WORDLIST.length}`;
+
+  // =========================================================================
+  // 3. WEB AUDIO API SYNTHESIZED RELAY CLICKS (MUTED BY DEFAULT)
+  // =========================================================================
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playTone(freq, dur, type = 'square', gainPeak = 0.035, delay = 0) {
+    if (!state.audioOn) return;
+    try {
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(gainPeak, now + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.01);
+    } catch (_) {}
+  }
+
+  const sfx = {
+    tick:   () => playTone(980, 0.018, 'triangle', 0.028),
+    latch:  () => playTone(1450 + Math.random() * 240, 0.012, 'square', 0.012),
+    copy:   () => { playTone(1180, 0.04, 'sine', 0.04, 0); playTone(1760, 0.06, 'sine', 0.04, 0.055); },
+    hazard: () => { playTone(110, 0.22, 'sawtooth', 0.055, 0); playTone(92, 0.25, 'sawtooth', 0.05, 0.14); }
+  };
+
+  // =========================================================================
+  // 4. CSPRNG CORE (UNBIASED REJECTION SAMPLING + RAW BYTE TELEMETRY)
+  // =========================================================================
+  function beginCsprngTrace() {
+    state.lastRawBytes = [];
+    state.lastRejectedCount = 0;
+    state.lastDrawLimit = 0;
+  }
+
+  function csprngInt(maxExclusive, recordTrace = true) {
+    if (!Number.isInteger(maxExclusive) || maxExclusive <= 0) {
+      throw new RangeError('maxExclusive must be a positive integer');
+    }
+    if (maxExclusive === 1) return 0;
+
+    const range = 0x100000000; // 2^32
+    const limit = Math.floor(range / maxExclusive) * maxExclusive;
+    if (recordTrace) state.lastDrawLimit = limit;
+
+    const buf = new Uint32Array(1);
+    let val;
+    while (true) {
+      window.crypto.getRandomValues(buf);
+      val = buf[0];
+      if (recordTrace && state.lastRawBytes.length < 64) {
+        state.lastRawBytes.push(
+          (val >>> 24) & 0xff,
+          (val >>> 16) & 0xff,
+          (val >>> 8) & 0xff,
+          val & 0xff
+        );
+      }
+      if (val < limit) return val % maxExclusive;
+      if (recordTrace) state.lastRejectedCount++;
+    }
+  }
+
+  function csprngShuffle(arr, recordTrace = true) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = csprngInt(i + 1, recordTrace);
+      const t = arr[i];
+      arr[i] = arr[j];
+      arr[j] = t;
+    }
+    return arr;
+  }
+
+  // =========================================================================
+  // 5. GENERATOR LOGIC (RANDOM KEY, PASSPHRASE, 0-BIT EASTER EGG)
+  // =========================================================================
+  function getActiveRandomSets() {
+    const keys = ['upper', 'lower', 'numbers', 'symbols'];
+    const sets = [];
+    for (const k of keys) {
+      if (!state[k]) continue;
+      let s = CHARSETS[k];
+      if (state.noAmbiguous) {
+        s = Array.from(s).filter(c => !AMBIGUOUS.has(c)).join('');
+      }
+      if (s.length > 0) sets.push(s);
+    }
+    return sets;
+  }
+
+  function isHazardActive() {
+    return state.tab === 'random' && getActiveRandomSets().length === 0;
+  }
+
+  function generateRandomKey(recordTrace = true) {
+    const sets = getActiveRandomSets();
+    if (sets.length === 0) {
+      // 0-BIT EASTER EGG
+      const pick = TERRIBLE_VAULT[csprngInt(TERRIBLE_VAULT.length, false)];
+      return { plain: pick, poolSize: 0, hazard: true };
+    }
+
+    const pool = sets.join('');
+    const chars = [];
+    if (state.requireOnePerSet && state.length >= sets.length) {
+      for (const s of sets) {
+        chars.push(s[csprngInt(s.length, recordTrace)]);
+      }
+    }
+    while (chars.length < state.length) {
+      chars.push(pool[csprngInt(pool.length, recordTrace)]);
+    }
+    csprngShuffle(chars, recordTrace);
+    return { plain: chars.join(''), poolSize: pool.length, hazard: false };
+  }
+
+  function generatePassphrase(recordTrace = true) {
+    const parts = [];
+    for (let i = 0; i < state.wordCount; i++) {
+      let w = WORDLIST[csprngInt(WORDLIST.length, recordTrace)];
+      if (state.capitalize) w = w.charAt(0).toUpperCase() + w.slice(1);
+      parts.push(w);
+    }
+    let out = parts.join(state.separator);
+    if (state.appendDigit) out += String(csprngInt(10, recordTrace));
+    if (state.appendSymbol) {
+      const syms = '!@#$%^&*?-_+=';
+      out += syms[csprngInt(syms.length, recordTrace)];
+    }
+    return { plain: out, hazard: false };
+  }
+
+  // =========================================================================
+  // 6. ENTROPY, CRACK TIME & SCOPE RENDERING
+  // =========================================================================
+  function formatCrackTime(bits, guessesPerSec) {
+    if (bits <= 0) return 'INSTANT';
+    const log10Sec = (bits - 1) * Math.log10(2) - Math.log10(guessesPerSec);
+    if (log10Sec < -3) return '< 1 ms';
+    if (log10Sec < 0) return `${Math.round(Math.pow(10, log10Sec) * 1000)} ms`;
+    const sec = Math.pow(10, Math.min(log10Sec, 300));
+    if (log10Sec < 1.78) return `${sec.toFixed(1)} sec`;
+    if (log10Sec < 3.56) return `${(sec / 60).toFixed(1)} min`;
+    if (log10Sec < 4.94) return `${(sec / 3600).toFixed(1)} hrs`;
+    if (log10Sec < 7.50) return `${(sec / 86400).toFixed(1)} days`;
+    const log10Years = log10Sec - Math.log10(31557600);
+    if (log10Years < 3) return `${Math.pow(10, log10Years).toFixed(1)} yrs`;
+    if (log10Years < 6) return `${(Math.pow(10, log10Years) / 1e3).toFixed(1)}k yrs`;
+    if (log10Years < 9) return `${(Math.pow(10, log10Years) / 1e6).toFixed(1)}M yrs`;
+    if (log10Years < 12) return `${(Math.pow(10, log10Years) / 1e9).toFixed(1)}B yrs`;
+    return `10^${Math.round(log10Years)} yrs`;
+  }
+
+  function classifyStrength(bits, hazard = false) {
+    if (hazard || bits <= 0) return { label: '0.0 BITS · COMPROMISED', cls: 'str-weak', segCls: 'lit-weak', pip: 'tier-weak' };
+    if (bits >= 112) return { label: 'FORTRESS', cls: 'str-fortress', segCls: 'lit-strong', pip: 'tier-fortress' };
+    if (bits >= 75)  return { label: 'STRONG',   cls: 'str-strong',   segCls: 'lit-strong', pip: 'tier-fortress' };
+    if (bits >= 50)  return { label: 'FAIR',     cls: 'str-fair',     segCls: 'lit-fair',   pip: 'tier-strong' };
+    return { label: 'WEAK', cls: 'str-weak', segCls: 'lit-weak', pip: 'tier-weak' };
+  }
+
+  function drawScope() {
+    const canvas = el.scopeCanvas;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const w = rect.width;
+    const h = rect.height;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle gridlines
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = 0; x < w; x += w / 8) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+    ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
+    ctx.stroke();
+
+    if (state.isHazard) {
+      // Flatlined Magenta dead carrier
+      ctx.strokeStyle = '#ff007f';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, h / 2);
+      ctx.lineTo(w, h / 2);
+      ctx.stroke();
+
+      el.scopeTag.textContent = 'DEAD CARRIER · 0-BIT';
+      el.scopeTag.style.color = '#ff007f';
+      el.scopeHex.textContent = '00 00 00 00 00 00 00 00 00 00 00 00 · DEAD CARRIER';
+      el.scopeHex.classList.add('dead');
+      el.scopeBias.textContent = 'ENTROPY: 0.00 BITS';
+      el.scopeBalance.textContent = '1-BITS: 0.0%';
+      return;
+    }
+
+    const bytes = state.lastRawBytes;
+    el.scopeTag.textContent = 'CSPRNG RAW BYTE SCOPE';
+    el.scopeTag.style.color = 'var(--muted)';
+    el.scopeHex.classList.remove('dead');
+
+    if (bytes.length > 1) {
+      ctx.strokeStyle = '#00e5ff';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      const count = Math.min(bytes.length, 48);
+      for (let i = 0; i < count; i++) {
+        const x = (i / (count - 1)) * w;
+        const y = h - 6 - (bytes[i] / 255) * (h - 12);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    // Hex readout (first 16 bytes)
+    const hexSlice = bytes.slice(0, 16).map(b => b.toString(16).toUpperCase().padStart(2, '0')).join(' ');
+    el.scopeHex.textContent = hexSlice || '--';
+
+    // Bit balance across pulled bytes
+    let ones = 0;
+    for (const b of bytes) {
+      let v = b;
+      while (v) { ones += v & 1; v >>>= 1; }
+    }
+    const pct = bytes.length ? ((ones / (bytes.length * 8)) * 100).toFixed(1) : '50.0';
+    el.scopeBias.textContent = `0-BIAS · REJECTED: ${state.lastRejectedCount}`;
+    el.scopeBalance.textContent = `1-BITS: ${pct}%`;
+  }
+
+  // =========================================================================
+  // 7. SYNTAX HIGHLIGHTING & CIPHER-SCRAMBLE LOCK-IN ANIMATION
+  // =========================================================================
+  function charClass(ch, hazard) {
+    if (hazard) return 'tok-hazard';
+    if (ch >= '0' && ch <= '9') return 'tok-digit';
+    if ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z')) return 'tok-letter';
+    return 'tok-sym';
+  }
+
+  function renderHighlighted(container, text, hazard) {
+    container.textContent = '';
+    const frag = document.createDocumentFragment();
+    for (const ch of text) {
+      const s = document.createElement('span');
+      s.className = charClass(ch, hazard);
+      s.textContent = ch;
+      frag.appendChild(s);
+    }
+    container.appendChild(frag);
+  }
+
+  let mainAnimId = 0;
+  function animateScramble(container, finalText, hazard, delayMs = 0, playAudio = false) {
+    const token = ++mainAnimId;
+    if (!state.animOn) {
+      renderHighlighted(container, finalText, hazard);
+      return;
+    }
+
+    const activePool = hazard
+      ? '01X!#?'
+      : (state.tab === 'random' ? (getActiveRandomSets().join('') || 'ABCDEF012345') : 'abcdefghijklmnopqrstuvwxyz0123456789-_');
+    const duration = 300;
+    const len = finalText.length;
+    let startTs = null;
+    let lastLocked = -1;
+
+    const spans = [];
+    container.textContent = '';
+    for (let i = 0; i < len; i++) {
+      const s = document.createElement('span');
+      s.className = 'tok-scram';
+      s.textContent = activePool[Math.floor(Math.random() * activePool.length)];
+      container.appendChild(s);
+      spans.push(s);
+    }
+
+    function step(ts) {
+      if (container === el.outputDisplay && token !== mainAnimId) return;
+      if (startTs === null) startTs = ts + delayMs;
+      if (ts < startTs) {
+        requestAnimationFrame(step);
+        return;
+      }
+
+      const progress = Math.min(1, (ts - startTs) / duration);
+      const lockedCount = Math.floor(progress * len);
+
+      for (let i = 0; i < len; i++) {
+        if (i < lockedCount) {
+          spans[i].textContent = finalText[i];
+          if (i === lockedCount - 1 && lockedCount !== lastLocked) {
+            spans[i].className = hazard ? 'tok-hazard' : 'tok-latch';
+          } else {
+            spans[i].className = charClass(finalText[i], hazard);
+          }
+        } else {
+          spans[i].textContent = activePool[Math.floor(Math.random() * activePool.length)];
+          spans[i].className = 'tok-scram';
+        }
+      }
+
+      if (lockedCount > lastLocked) {
+        if (playAudio && lockedCount % 2 === 0) sfx.latch();
+        lastLocked = lockedCount;
+      }
+
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      } else {
+        for (let i = 0; i < len; i++) {
+          spans[i].textContent = finalText[i];
+          spans[i].className = charClass(finalText[i], hazard);
+        }
+      }
+    }
+
+    requestAnimationFrame(step);
+  }
+
+  // =========================================================================
+  // 8. NATO PHONETIC & BATCH DRAWERS
+  // =========================================================================
+  function renderPhonetic() {
+    el.phoneticGrid.textContent = '';
+    const text = state.currentPlain;
+    const frag = document.createDocumentFragment();
+    for (const ch of text) {
+      const chip = document.createElement('div');
+      let cls = 'ph-chip';
+      let label = '';
+
+      if (ch >= 'A' && ch <= 'Z') {
+        cls += ' is-upper';
+        label = `UPPER ${NATO[ch]}`;
+      } else if (ch >= 'a' && ch <= 'z') {
+        label = `lower ${NATO[ch.toUpperCase()].toLowerCase()}`;
+      } else if (ch >= '0' && ch <= '9') {
+        cls += ' is-digit';
+        label = `DIGIT ${DIGITS_WORD[Number(ch)]}`;
+      } else {
+        cls += ' is-sym';
+        label = SYMBOL_NAMES[ch] || `CHAR(${ch.charCodeAt(0)})`;
+      }
+
+      chip.className = cls;
+      const cSpan = document.createElement('span');
+      cSpan.className = 'ph-char';
+      cSpan.textContent = ch === ' ' ? '␣' : ch;
+      const wSpan = document.createElement('span');
+      wSpan.className = 'ph-word';
+      wSpan.textContent = label;
+      chip.appendChild(cSpan);
+      chip.appendChild(wSpan);
+      frag.appendChild(chip);
+    }
+    el.phoneticGrid.appendChild(frag);
+  }
+
+  function renderBatch(currentTierPip) {
+    el.batchList.textContent = '';
+    for (let i = 0; i < 5; i++) {
+      const res = state.tab === 'random'
+        ? generateRandomKey(false)
+        : generatePassphrase(false);
+      const plain = res.plain;
+
+      // Per-candidate character spread & adjacent duplicate check
+      let letters = 0, digits = 0, syms = 0, hasDup = false;
+      const uniqSet = new Set();
+      for (let k = 0; k < plain.length; k++) {
+        const ch = plain[k];
+        uniqSet.add(ch);
+        if (k > 0 && plain[k] === plain[k - 1]) hasDup = true;
+        if (ch >= '0' && ch <= '9') digits++;
+        else if ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z')) letters++;
+        else syms++;
+      }
+      const total = Math.max(1, plain.length);
+      const uniqPct = Math.round((uniqSet.size / total) * 100);
+
+      const row = document.createElement('div');
+      row.className = 'batch-item';
+
+      const pip = document.createElement('div');
+      pip.className = `batch-pip ${currentTierPip}`;
+
+      const main = document.createElement('div');
+      main.className = 'batch-main';
+
+      const textEl = document.createElement('div');
+      textEl.className = 'batch-text';
+      animateScramble(textEl, plain, res.hazard, i * 45, false);
+
+      const micro = document.createElement('div');
+      micro.className = 'batch-micro';
+      micro.innerHTML = `
+        <span class="spread-bar" title="Letters: ${letters}, Digits: ${digits}, Symbols: ${syms}">
+          <span class="spread-l" style="width:${(letters / total) * 100}%"></span>
+          <span class="spread-d" style="width:${(digits / total) * 100}%"></span>
+          <span class="spread-s" style="width:${(syms / total) * 100}%"></span>
+        </span>
+        <span>${uniqPct}% uniq</span>
+        ${hasDup ? '<span class="dup-badge" title="Adjacent duplicate characters detected">DUP</span>' : ''}
+      `;
+
+      main.appendChild(textEl);
+      main.appendChild(micro);
+
+      const actions = document.createElement('div');
+      actions.className = 'batch-actions';
+
+      const btnUse = document.createElement('button');
+      btnUse.className = 'mini-btn';
+      btnUse.textContent = 'Use';
+      btnUse.title = 'Promote candidate to main readout';
+      btnUse.addEventListener('click', () => {
+        sfx.tick();
+        state.currentPlain = plain;
+        renderHighlighted(el.outputDisplay, plain, state.isHazard);
+        if (state.phoneticOpen) renderPhonetic();
+        if (state.qrOpen) renderQrCode(plain);
+      });
+
+      const btnCopy = document.createElement('button');
+      btnCopy.className = 'mini-btn';
+      btnCopy.textContent = 'Copy';
+      btnCopy.addEventListener('click', () => copyText(plain, btnCopy));
+
+      actions.appendChild(btnUse);
+      actions.appendChild(btnCopy);
+
+      row.appendChild(pip);
+      row.appendChild(main);
+      row.appendChild(actions);
+      el.batchList.appendChild(row);
+    }
+  }
+
+  // =========================================================================
+  // 9. PURE-JS ISO/IEC 18004 QR CODE GENERATOR (BYTE MODE, VER 1-10, EC-L)
+  // =========================================================================
+  const QR = (() => {
+    // GF(256) with primitive polynomial 0x11D
+    const EXP = new Uint8Array(512);
+    const LOG = new Uint8Array(256);
+    let x = 1;
+    for (let i = 0; i < 255; i++) {
+      EXP[i] = x;
+      LOG[x] = i;
+      x <<= 1;
+      if (x & 0x100) x ^= 0x11d;
+    }
+    for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+    function gfMul(a, b) {
+      return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+    }
+
+    function rsGenPoly(ecLen) {
+      let poly = [1];
+      for (let i = 0; i < ecLen; i++) {
+        const next = new Array(poly.length + 1).fill(0);
+        for (let j = 0; j < poly.length; j++) {
+          next[j] ^= poly[j];
+          next[j + 1] ^= gfMul(poly[j], EXP[i]);
+        }
+        poly = next;
+      }
+      return poly;
+    }
+
+    function rsRemainder(data, ecLen) {
+      const gen = rsGenPoly(ecLen);
+      const res = new Uint8Array(ecLen);
+      for (const b of data) {
+        const factor = b ^ res[0];
+        res.copyWithin(0, 1);
+        res[ecLen - 1] = 0;
+        for (let i = 0; i < ecLen; i++) {
+          res[i] ^= gfMul(gen[i + 1], factor);
+        }
+      }
+      return res;
+    }
+
+    // Version 1..10 EC Level L table: [totalDataCodewords, ecCodewordsPerBlock, numBlocksGroup1, dataPerBlockG1, numBlocksGroup2, dataPerBlockG2]
+    const VER_L = [
+      null,
+      [19,  7,  1, 19, 0, 0],   // V1 (cap 17 bytes)
+      [34,  10, 1, 34, 0, 0],   // V2 (cap 32)
+      [55,  15, 1, 55, 0, 0],   // V3 (cap 53)
+      [80,  20, 1, 80, 0, 0],   // V4 (cap 78)
+      [108, 26, 1, 108, 0, 0],  // V5 (cap 106)
+      [136, 18, 2, 68, 0, 0],   // V6 (cap 134)
+      [156, 20, 2, 78, 0, 0],   // V7 (cap 154)
+      [194, 24, 2, 97, 0, 0],   // V8 (cap 192)
+      [232, 30, 2, 116, 0, 0],  // V9 (cap 230)
+      [274, 18, 2, 68, 2, 69]   // V10 (cap 271)
+    ];
+
+    const ALIGN_POS = [
+      null, [], [6,18], [6,22], [6,26], [6,30], [6,34],
+      [6,22,38], [6,24,42], [6,26,46], [6,28,50]
+    ];
+
+    function bchFormat(ecBits, maskId) {
+      const data = (ecBits << 3) | maskId;
+      let rem = data << 10;
+      for (let i = 4; i >= 0; i--) {
+        if (rem & (1 << (i + 10))) rem ^= 0x537 << i;
+      }
+      return ((data << 10) | rem) ^ 0x5412;
+    }
+
+    function bchVersion(ver) {
+      let rem = ver << 12;
+      for (let i = 5; i >= 0; i--) {
+        if (rem & (1 << (i + 12))) rem ^= 0x1f25 << i;
+      }
+      return (ver << 12) | rem;
+    }
+
+    function encode(text) {
+      const bytes = new TextEncoder().encode(text);
+      let ver = 0;
+      for (let v = 1; v <= 10; v++) {
+        const countBits = v < 10 ? 8 : 16;
+        const maxBytes = Math.floor((VER_L[v][0] * 8 - 4 - countBits) / 8);
+        if (bytes.length <= maxBytes) { ver = v; break; }
+      }
+      if (!ver) return null;
+
+      const [totalData, ecPerBlock, g1Count, g1Data, g2Count, g2Data] = VER_L[ver];
+
+      // Build bit stream: Mode 0100 (Byte), length, payload, terminator, pad bytes
+      const bits = [];
+      const pushBits = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+      pushBits(0b0100, 4);
+      pushBits(bytes.length, ver < 10 ? 8 : 16);
+      for (const b of bytes) pushBits(b, 8);
+      for (let i = 0; i < 4 && bits.length < totalData * 8; i++) bits.push(0);
+      while (bits.length % 8 !== 0) bits.push(0);
+      const padBytes = [0xec, 0x11];
+      let pIdx = 0;
+      while (bits.length < totalData * 8) {
+        pushBits(padBytes[pIdx++ & 1], 8);
+      }
+
+      const dataCw = new Uint8Array(totalData);
+      for (let i = 0; i < totalData; i++) {
+        let b = 0;
+        for (let j = 0; j < 8; j++) b = (b << 1) | bits[i * 8 + j];
+        dataCw[i] = b;
+      }
+
+      // Split into RS blocks & interleave
+      const dataBlocks = [];
+      const ecBlocks = [];
+      let offset = 0;
+      for (let i = 0; i < g1Count; i++) {
+        const blk = dataCw.slice(offset, offset + g1Data);
+        offset += g1Data;
+        dataBlocks.push(blk);
+        ecBlocks.push(rsRemainder(blk, ecPerBlock));
+      }
+      for (let i = 0; i < g2Count; i++) {
+        const blk = dataCw.slice(offset, offset + g2Data);
+        offset += g2Data;
+        dataBlocks.push(blk);
+        ecBlocks.push(rsRemainder(blk, ecPerBlock));
+      }
+
+      const finalCw = [];
+      const maxDataLen = Math.max(g1Data, g2Data);
+      for (let i = 0; i < maxDataLen; i++) {
+        for (const blk of dataBlocks) if (i < blk.length) finalCw.push(blk[i]);
+      }
+      for (let i = 0; i < ecPerBlock; i++) {
+        for (const blk of ecBlocks) finalCw.push(blk[i]);
+      }
+
+      // Matrix setup
+      const size = ver * 4 + 17;
+      const mat = Array.from({ length: size }, () => new Int8Array(size));      // 0/1
+      const isFn = Array.from({ length: size }, () => new Uint8Array(size));    // 1 if function module
+
+      const setFn = (r, c, v) => {
+        if (r >= 0 && r < size && c >= 0 && c < size) {
+          mat[r][c] = v ? 1 : 0;
+          isFn[r][c] = 1;
+        }
+      };
+
+      // Finder patterns + separators
+      const drawFinder = (r0, c0) => {
+        for (let r = -1; r <= 7; r++) {
+          for (let c = -1; c <= 7; c++) {
+            const onBorder = r === 0 || r === 6 || c === 0 || c === 6;
+            const inCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+            setFn(r0 + r, c0 + c, inBox && (onBorder || inCenter));
+          }
+        }
+      };
+      drawFinder(0, 0);
+      drawFinder(0, size - 7);
+      drawFinder(size - 7, 0);
+
+      // Alignment patterns
+      const pos = ALIGN_POS[ver];
+      for (const r0 of pos) {
+        for (const c0 of pos) {
+          if (isFn[r0][c0]) continue;
+          for (let r = -2; r <= 2; r++) {
+            for (let c = -2; c <= 2; c++) {
+              const d = Math.max(Math.abs(r), Math.abs(c));
+              setFn(r0 + r, c0 + c, d !== 1);
+            }
+          }
+        }
+      }
+
+      // Timing patterns
+      for (let i = 8; i < size - 8; i++) {
+        setFn(6, i, i % 2 === 0);
+        setFn(i, 6, i % 2 === 0);
+      }
+
+      // Dark module & reserve format areas
+      setFn(size - 8, 8, 1);
+      for (let i = 0; i < 9; i++) {
+        if (!isFn[8][i]) setFn(8, i, 0);
+        if (!isFn[i][8]) setFn(i, 8, 0);
+      }
+      for (let i = 0; i < 8; i++) {
+        setFn(8, size - 1 - i, 0);
+        setFn(size - 1 - i, 8, 0);
+      }
+
+      // Version info (Ver >= 7)
+      if (ver >= 7) {
+        const vBits = bchVersion(ver);
+        for (let i = 0; i < 18; i++) {
+          const bit = (vBits >>> i) & 1;
+          const r = Math.floor(i / 3);
+          const c = size - 11 + (i % 3);
+          setFn(r, c, bit);
+          setFn(c, r, bit);
+        }
+      }
+
+      // Place data bits in zig-zag
+      let bitIdx = 0;
+      const totalBits = finalCw.length * 8;
+      let upward = true;
+      for (let col = size - 1; col >= 1; col -= 2) {
+        if (col === 6) col--;
+        for (let step = 0; step < size; step++) {
+          const r = upward ? size - 1 - step : step;
+          for (let dx = 0; dx < 2; dx++) {
+            const c = col - dx;
+            if (!isFn[r][c]) {
+              let bit = 0;
+              if (bitIdx < totalBits) {
+                bit = (finalCw[bitIdx >>> 3] >>> (7 - (bitIdx & 7))) & 1;
+                bitIdx++;
+              }
+              mat[r][c] = bit;
+            }
+          }
+        }
+        upward = !upward;
+      }
+
+      // Evaluate all 8 masks and pick lowest penalty
+      const maskFn = [
+        (r, c) => (r + c) % 2 === 0,
+        (r, c) => r % 2 === 0,
+        (r, c) => c % 3 === 0,
+        (r, c) => (r + c) % 3 === 0,
+        (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+        (r, c) => ((r * c) % 2 + (r * c) % 3) === 0,
+        (r, c) => (((r * c) % 2 + (r * c) % 3) % 2) === 0,
+        (r, c) => (((r + c) % 2 + (r * c) % 3) % 2) === 0
+      ];
+
+      let bestMask = 0;
+      let bestScore = Infinity;
+      let bestGrid = null;
+
+      for (let m = 0; m < 8; m++) {
+        const g = mat.map((row, r) => row.map((v, c) => (!isFn[r][c] && maskFn[m](r, c)) ? (v ^ 1) : v));
+        // Write format bits (EC Level L = 0b01)
+        const fmt = bchFormat(0b01, m);
+        for (let i = 0; i < 15; i++) {
+          const bit = (fmt >>> i) & 1;
+          if (i < 6) g[i][8] = bit;
+          else if (i < 8) g[i + 1][8] = bit;
+          else g[size - 15 + i][8] = bit;
+
+          if (i < 8) g[8][size - 1 - i] = bit;
+          else if (i < 9) g[8][15 - i] = bit;
+          else g[8][14 - i] = bit;
+        }
+
+        // Penalty score (Rule 1 + Rule 2 + Rule 4)
+        let score = 0;
+        let dark = 0;
+        for (let r = 0; r < size; r++) {
+          let runR = 1, runC = 1;
+          for (let c = 0; c < size; c++) {
+            dark += g[r][c];
+            if (c > 0) {
+              if (g[r][c] === g[r][c - 1]) { runR++; if (runR === 5) score += 3; else if (runR > 5) score += 1; }
+              else runR = 1;
+              if (g[c][r] === g[c - 1][r]) { runC++; if (runC === 5) score += 3; else if (runC > 5) score += 1; }
+              else runC = 1;
+            }
+            if (r < size - 1 && c < size - 1) {
+              const s = g[r][c] + g[r][c + 1] + g[r + 1][c] + g[r + 1][c + 1];
+              if (s === 0 || s === 4) score += 3;
+            }
+          }
+        }
+        const pct = (dark * 100) / (size * size);
+        score += Math.floor(Math.abs(pct - 50) / 5) * 10;
+
+        if (score < bestScore) {
+          bestScore = score;
+          bestMask = m;
+          bestGrid = g;
+        }
+      }
+
+      return { version: ver, size, grid: bestGrid, mask: bestMask };
+    }
+
+    return { encode };
+  })();
+
+  function renderQrCode(text) {
+    const res = QR.encode(text);
+    if (!res) {
+      el.qrFrame.innerHTML = '<span style="color:#0a0b0f;font-size:11px;font-weight:700;text-align:center;padding:8px;">EXCEEDS QR V10 CAPACITY (271 BYTES)</span>';
+      el.qrVerLabel.textContent = 'CAPACITY EXCEEDED';
+      el.qrWarn.textContent = 'Warning: Secret exceeds 271-byte offline QR Version 10 limit. Shorten key to scan.';
+      el.qrWarn.classList.remove('hidden');
+      return;
+    }
+
+    el.qrWarn.classList.add('hidden');
+    el.qrVerLabel.textContent = `VER ${res.version} (${res.size}×${res.size}) · EC-L · MASK ${res.mask}`;
+
+    const quiet = 4;
+    const dim = res.size + quiet * 2;
+    let paths = '';
+    for (let r = 0; r < res.size; r++) {
+      for (let c = 0; c < res.size; c++) {
+        if (res.grid[r][c]) {
+          paths += `M${c + quiet},${r + quiet}h1v1h-1z`;
+        }
+      }
+    }
+
+    el.qrFrame.innerHTML = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}" role="img" aria-label="Offline QR code for generated secret">
+        <rect width="${dim}" height="${dim}" fill="#ffffff"/>
+        <path d="${paths}" fill="#000000"/>
+      </svg>
+    `;
+  }
+
+  // =========================================================================
+  // 10. MAIN TELEMETRY & REGENERATION ORCHESTRATOR
+  // =========================================================================
+  function updateTelemetryAndMath() {
+    let bits = 0;
+    let poolText = '';
+    let formulaText = '';
+
+    if (state.isHazard) {
+      el.entropyBits.textContent = '0.0 bits';
+      el.entropyBits.classList.add('hazard');
+      const st = classifyStrength(0, true);
+      el.strengthBadge.className = `strength-badge ${st.cls}`;
+      el.strengthBadge.textContent = st.label;
+      mainSegs.forEach((s, i) => s.className = i === 0 ? 'seg lit-weak' : 'seg');
+
+      el.poolLabel.textContent = 'Breached Vault';
+      el.metricPool.textContent = 'N = 1 (Top 25)';
+      el.metricPool.className = 'metric-val accent-m';
+      el.metricSpace.textContent = '25';
+      el.metricGpu.textContent = 'INSTANT (ROCKYOU.TXT)';
+      el.metricGpu.className = 'metric-val accent-m';
+      el.metricKdf.textContent = 'INSTANT (ROCKYOU.TXT)';
+      el.metricKdf.className = 'metric-val accent-m';
+
+      el.auditFormula.className = 'audit-code roast';
+      el.auditFormula.textContent = 'Pool N = 1 (Top 25 Breached Vault) · Entropy = 0.00 bits · Survival vs. a 2009 laptop: 0.0001 ms';
+      el.auditDetail1.textContent = 'Recommendation: Enable at least one character set immediately (or click ALL SETS) to exit 0-Bit Hazard Mode and restore unbiased Web Crypto CSPRNG generation.';
+      el.auditDetail2.textContent = 'All 25 strings in this vault appear in public credential stuffing lists and are cracked on the very first dictionary pass.';
+      return st.pip;
+    }
+
+    el.entropyBits.classList.remove('hazard');
+    el.metricPool.className = 'metric-val accent-c';
+    el.metricKdf.className = 'metric-val';
+
+    if (state.tab === 'random') {
+      const poolSize = getActiveRandomSets().join('').length;
+      bits = poolSize > 1 ? state.length * Math.log2(poolSize) : 0;
+      el.poolLabel.textContent = 'Pool & Length';
+      poolText = `N = ${poolSize} · L = ${state.length}`;
+      formulaText = `H = L * log2(N) = ${state.length} * log2(${poolSize}) = ${bits.toFixed(2)} bits`;
+    } else {
+      const D = WORDLIST.length;
+      const W = state.wordCount;
+      let extra = 0;
+      const parts = [`${W} * log2(${D})`];
+      if (state.appendDigit) { extra += Math.log2(10); parts.push('log2(10)'); }
+      if (state.appendSymbol) { extra += Math.log2(13); parts.push('log2(13)'); }
+      bits = W * Math.log2(D) + extra;
+      el.poolLabel.textContent = 'Wordlist & Words';
+      poolText = `D = ${D} · W = ${W}`;
+      formulaText = `H = ${parts.join(' + ')} = ${bits.toFixed(2)} bits`;
+    }
+
+    const log10Space = bits * Math.LOG10E * Math.LN2;
+    const exp = Math.floor(log10Space);
+    const mant = Math.pow(10, log10Space - exp);
+    const spaceText = bits > 0
+      ? (exp < 6 ? Math.round(Math.pow(2, bits)).toLocaleString() : `${mant.toFixed(1)} × 10^${exp}`)
+      : '0';
+
+    const st = classifyStrength(bits, false);
+    el.entropyBits.textContent = `${bits.toFixed(1)} bits`;
+    el.strengthBadge.className = `strength-badge ${st.cls}`;
+    el.strengthBadge.textContent = st.label;
+
+    const litCount = Math.max(1, Math.min(16, Math.round((bits / 140) * 16)));
+    mainSegs.forEach((s, i) => s.className = i < litCount ? `seg ${st.segCls}` : 'seg');
+
+    el.metricPool.textContent = poolText;
+    el.metricSpace.textContent = spaceText;
+    el.metricGpu.textContent = formatCrackTime(bits, 1e11);
+    el.metricKdf.textContent = formatCrackTime(bits, 1e4);
+    el.metricGpu.className = bits < 50 ? 'metric-val accent-m' : 'metric-val';
+
+    el.auditFormula.className = 'audit-code';
+    el.auditFormula.textContent = `${formulaText}  |  Keyspace ≈ ${spaceText}`;
+    el.auditDetail1.textContent = `CSPRNG Engine: window.crypto.getRandomValues(Uint32Array). Strict 32-bit rejection sampling (last limit = ${state.lastDrawLimit.toLocaleString()}, rejected out-of-range samples = ${state.lastRejectedCount}) guarantees 0.0% modulo bias.`;
+    el.auditDetail2.textContent = `Unbiased CSPRNG Fisher-Yates shuffle guarantees uniform permutation when "1+ Per Active Set" is active. Crack times assume 50% keyspace search at 100 GH/s (offline GPU) vs. 10 kH/s (Argon2id).`;
+
+    return st.pip;
+  }
+
+  function regenerateAll(animate = true) {
+    const prevHazard = state.isHazard;
+    state.isHazard = isHazardActive();
+
+    el.rack.classList.toggle('hazard-mode', state.isHazard);
+    el.statusPill.classList.toggle('hazard', state.isHazard);
+    el.statusPillText.textContent = state.isHazard ? 'HAZARD · 0-BIT' : 'READY';
+
+    if (state.isHazard && !prevHazard) sfx.hazard();
+
+    beginCsprngTrace();
+    const res = state.tab === 'random' ? generateRandomKey(true) : generatePassphrase(true);
+    state.currentPlain = res.plain;
+
+    if (state.isHazard) {
+      el.outputModeLabel.textContent = 'OUT · BREACHED VAULT (0-BIT HAZARD)';
+      el.outputMetaLabel.textContent = `${res.plain.length} CHARS · COMPROMISED`;
+    } else if (state.tab === 'random') {
+      el.outputModeLabel.textContent = 'OUT · RANDOM KEY (UNBIASED CSPRNG)';
+      el.outputMetaLabel.textContent = `${res.plain.length} CHARS`;
+    } else {
+      el.outputModeLabel.textContent = 'OUT · DICEWARE PASSPHRASE (CSPRNG)';
+      el.outputMetaLabel.textContent = `${state.wordCount} WORDS · ${res.plain.length} CHARS`;
+    }
+
+    if (animate) {
+      animateScramble(el.outputDisplay, res.plain, state.isHazard, 0, true);
+    } else {
+      renderHighlighted(el.outputDisplay, res.plain, state.isHazard);
+    }
+
+    const tierPip = updateTelemetryAndMath();
+    drawScope();
+    if (state.phoneticOpen) renderPhonetic();
+    if (state.qrOpen) renderQrCode(state.currentPlain);
+    if (state.batchOpen) renderBatch(tierPip);
+  }
+
+  // =========================================================================
+  // 11. LOCAL AUDIT TAB ("TEST YOUR OWN PASSWORD")
+  // =========================================================================
+  const COMMON_WORDS = new Set([
+    ...TERRIBLE_VAULT.map(w => w.toLowerCase()),
+    'qwerty','asdf','zxcv','password','admin','welcome','login','secret','master',
+    'shadow','monkey','dragon','baseball','football','soccer','hockey','batman',
+    'superman','starwars','pokemon','minecraft','iloveyou','trustno1','letmein',
+    'sunshine','princess','charlie','thomas','michael','jessica','ashley','hunter'
+  ]);
+
+  const KEYBOARD_ROWS = [
+    '1234567890-=',
+    'qwertyuiop[]',
+    'asdfghjkl;\'',
+    'zxcvbnm,./',
+    '1qaz2wsx3edc4rfv5tgb6yhn7ujm8ik,9ol.0p;/'
+  ];
+
+  function deLeet(str) {
+    return str.toLowerCase()
+      .replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e')
+      .replace(/4/g, 'a').replace(/5/g, 's').replace(/7/g, 't')
+      .replace(/@/g, 'a').replace(/\$/g, 's').replace(/!/g, 'i');
+  }
+
+  function runLocalAudit() {
+    const pw = el.auditInput.value;
+    if (!pw) {
+      el.laEffBits.textContent = '0.0 bits';
+      el.laBadge.className = 'strength-badge str-weak';
+      el.laBadge.textContent = 'EMPTY';
+      el.laRawCompare.textContent = 'RAW POOL: 0.0 bits · PENALTY: 0.0 bits';
+      auditSegs.forEach(s => s.className = 'seg');
+      el.laLen.textContent = '0 chars · 0% uniq';
+      el.laPool.textContent = 'N = 0';
+      el.laGpu.textContent = '--';
+      el.laKdf.textContent = '--';
+      el.laCompBar.innerHTML = '';
+      el.laCompLegend.innerHTML = '';
+      el.laDiagList.innerHTML = '<div class="diag-item"><span class="diag-badge diag-pass">READY</span><span>Type or paste any password above to run 100% local heuristic analysis.</span></div>';
+      return;
+    }
+
+    let hasU = false, hasL = false, hasD = false, hasS = false;
+    let cU = 0, cL = 0, cD = 0, cS = 0;
+    const uniq = new Set();
+    for (const ch of pw) {
+      uniq.add(ch);
+      if (ch >= 'A' && ch <= 'Z') { hasU = true; cU++; }
+      else if (ch >= 'a' && ch <= 'z') { hasL = true; cL++; }
+      else if (ch >= '0' && ch <= '9') { hasD = true; cD++; }
+      else { hasS = true; cS++; }
+    }
+
+    const pool = (hasU ? 26 : 0) + (hasL ? 26 : 0) + (hasD ? 10 : 0) + (hasS ? 32 : 0);
+    const rawBits = pool > 1 ? pw.length * Math.log2(pool) : 0;
+    let penalty = 0;
+    const diags = [];
+    const lower = pw.toLowerCase();
+    const unleet = deLeet(pw);
+
+    // 1. Exact or substring breached/common word check
+    let breachedHit = null;
+    if (COMMON_WORDS.has(lower)) {
+      breachedHit = lower;
+      penalty += rawBits * 0.9;
+      diags.push({ level: 'fail', msg: `Exact match in top breached password list ("${lower}"). Cracked instantly.` });
+    } else {
+      for (const w of COMMON_WORDS) {
+        if (w.length >= 5 && lower.includes(w)) {
+          breachedHit = w;
+          penalty += 28;
+          diags.push({ level: 'fail', msg: `Contains common breached dictionary token ("${w}").` });
+          break;
+        }
+      }
+      if (!breachedHit) {
+        for (const w of COMMON_WORDS) {
+          if (w.length >= 5 && unleet.includes(w) && !lower.includes(w)) {
+            penalty += 24;
+            diags.push({ level: 'warn', msg: `L33tspeak substitution of common word detected ("${w}").` });
+            break;
+          }
+        }
+      }
+    }
+
+    // 2. Keyboard walk detection (4+ chars forward or backward)
+    let walkFound = null;
+    for (const row of KEYBOARD_ROWS) {
+      const rev = row.split('').reverse().join('');
+      for (let i = 0; i <= lower.length - 4; i++) {
+        const sub = lower.slice(i, i + 4);
+        if (row.includes(sub) || rev.includes(sub)) {
+          walkFound = sub;
+          break;
+        }
+      }
+      if (walkFound) break;
+    }
+    if (walkFound) {
+      penalty += 20;
+      diags.push({ level: 'warn', msg: `Keyboard walk / sequential pattern detected ("${walkFound}").` });
+    }
+
+    // 3. Repeated characters or repeated chunks
+    const repChar = /(.)\1{2,}/.exec(pw);
+    const repChunk = /(.{2,})\1+/.exec(pw);
+    if (repChar) {
+      penalty += 14;
+      diags.push({ level: 'warn', msg: `Repeated character run detected ("${repChar[0]}").` });
+    }
+    if (repChunk && (!repChar || repChunk[0] !== repChar[0])) {
+      penalty += 16;
+      diags.push({ level: 'warn', msg: `Repeated chunk pattern detected ("${repChunk[0]}").` });
+    }
+
+    // 4. Year / Date patterns
+    const yearMatch = /(19[5-9]\d|20[0-3]\d)/.exec(pw);
+    if (yearMatch) {
+      penalty += 10;
+      diags.push({ level: 'warn', msg: `Calendar year pattern detected (${yearMatch[0]}).` });
+    }
+
+    // 5. Length & diversity checks
+    if (pw.length < 12) {
+      diags.push({ level: 'warn', msg: `Short length (${pw.length} chars). Recommend ≥ 14 chars or 5+ Diceware words.` });
+    } else {
+      diags.push({ level: 'pass', msg: `Strong length (${pw.length} chars).` });
+    }
+    if (diags.every(d => d.level === 'pass')) {
+      diags.push({ level: 'pass', msg: 'No breached words, keyboard walks, l33tspeak, repeats, or date patterns detected.' });
+    }
+
+    const effBits = Math.max(0, rawBits - penalty);
+    const st = classifyStrength(effBits, effBits < 5);
+
+    el.laEffBits.textContent = `${effBits.toFixed(1)} bits`;
+    el.laBadge.className = `strength-badge ${st.cls}`;
+    el.laBadge.textContent = st.label;
+    el.laRawCompare.textContent = `RAW POOL: ${rawBits.toFixed(1)} bits · PENALTY: -${penalty.toFixed(1)} bits`;
+
+    const litCount = Math.max(1, Math.min(16, Math.round((effBits / 140) * 16)));
+    auditSegs.forEach((s, i) => s.className = i < litCount ? `seg ${st.segCls}` : 'seg');
+
+    const uniqPct = Math.round((uniq.size / pw.length) * 100);
+    el.laLen.textContent = `${pw.length} chars · ${uniqPct}% uniq`;
+    el.laPool.textContent = `N = ${pool}`;
+    el.laGpu.textContent = formatCrackTime(effBits, 1e11);
+    el.laKdf.textContent = formatCrackTime(effBits, 1e4);
+
+    // Composition bar
+    el.laCompBar.innerHTML = `
+      <div style="width:${(cU / pw.length) * 100}%;background:#f1f5f9;"></div>
+      <div style="width:${(cL / pw.length) * 100}%;background:#64748b;"></div>
+      <div style="width:${(cD / pw.length) * 100}%;background:#00e5ff;"></div>
+      <div style="width:${(cS / pw.length) * 100}%;background:#ffe600;"></div>
+    `;
+    el.laCompLegend.innerHTML = `
+      <span>UPPER: <strong>${cU}</strong></span>
+      <span>LOWER: <strong>${cL}</strong></span>
+      <span style="color:var(--cyan);">DIGITS: <strong>${cD}</strong></span>
+      <span style="color:var(--yellow);">SYMBOLS: <strong>${cS}</strong></span>
+    `;
+
+    el.laDiagList.innerHTML = diags.map(d => `
+      <div class="diag-item">
+        <span class="diag-badge diag-${d.level}">${d.level.toUpperCase()}</span>
+        <span>${d.msg}</span>
+      </div>
+    `).join('');
+  }
+
+  // =========================================================================
+  // 12. CLIPBOARD HELPER (COPIES FINAL RESOLVED SECRET IMMEDIATELY)
+  // =========================================================================
+  function copyText(text, btn) {
+    if (!text) return;
+    sfx.copy();
+
+    const flash = () => {
+      const orig = btn.innerHTML;
+      btn.classList.add('copied');
+      btn.textContent = 'COPIED';
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.innerHTML = orig;
+      }, 1000);
+    };
+
+    const fallback = () => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        flash();
+      } catch (_) {}
+    };
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(flash).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  // =========================================================================
+  // 13. UI SYNC & EVENT BINDINGS
+  // =========================================================================
+  function syncRandomControlsUI() {
+    el.lenSlider.value = String(state.length);
+    el.lenVal.textContent = String(state.length);
+    document.querySelectorAll('[data-opt]').forEach(b => {
+      b.classList.toggle('active', Boolean(state[b.dataset.opt]));
+    });
+  }
+
+  function syncPhraseControlsUI() {
+    el.wordsSlider.value = String(state.wordCount);
+    el.wordsVal.textContent = String(state.wordCount);
+    document.querySelectorAll('.sep-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.sep === state.separator);
+    });
+    document.querySelectorAll('[data-popt]').forEach(b => {
+      b.classList.toggle('active', Boolean(state[b.dataset.popt]));
+    });
+  }
+
+  function setTab(tab) {
+    state.tab = tab;
+    el.tabRandom.classList.toggle('active', tab === 'random');
+    el.tabPhrase.classList.toggle('active', tab === 'phrase');
+    el.tabAudit.classList.toggle('active', tab === 'audit');
+
+    const isAudit = tab === 'audit';
+    el.viewGen.classList.toggle('hidden', isAudit);
+    el.viewAudit.classList.toggle('hidden', !isAudit);
+
+    if (!isAudit) {
+      el.controlsRandom.classList.toggle('hidden', tab !== 'random');
+      el.controlsPhrase.classList.toggle('hidden', tab !== 'phrase');
+      regenerateAll(true);
+    } else {
+      el.rack.classList.remove('hazard-mode');
+      el.statusPill.classList.remove('hazard');
+      el.statusPillText.textContent = 'AUDIT';
+      runLocalAudit();
+    }
+  }
+
+  function clearActivePreset() {
+    state.activePreset = null;
+    document.querySelectorAll('.bench-preset').forEach(b => b.classList.remove('active'));
+  }
+
+  function applyPreset(id) {
+    sfx.tick();
+    state.activePreset = id;
+    document.querySelectorAll('.bench-preset').forEach(b => b.classList.toggle('active', b.dataset.preset === id));
+
+    if (id === 'pin6') {
+      state.length = 6; state.upper = false; state.lower = false; state.numbers = true; state.symbols = false;
+      state.noAmbiguous = false; state.requireOnePerSet = true;
+      syncRandomControlsUI();
+      setTab('random');
+    } else if (id === 'wifi20') {
+      state.length = 20; state.upper = true; state.lower = true; state.numbers = true; state.symbols = false;
+      state.noAmbiguous = true; state.requireOnePerSet = true;
+      syncRandomControlsUI();
+      setTab('random');
+    } else if (id === 'api32') {
+      state.length = 32; state.upper = true; state.lower = true; state.numbers = true; state.symbols = true;
+      state.noAmbiguous = false; state.requireOnePerSet = true;
+      syncRandomControlsUI();
+      setTab('random');
+    } else if (id === 'dice5w') {
+      state.wordCount = 5; state.separator = '-'; state.capitalize = true; state.appendDigit = true; state.appendSymbol = false;
+      syncPhraseControlsUI();
+      setTab('phrase');
+    } else if (id === 'paranoid64') {
+      state.length = 64; state.upper = true; state.lower = true; state.numbers = true; state.symbols = true;
+      state.noAmbiguous = false; state.requireOnePerSet = true;
+      syncRandomControlsUI();
+      setTab('random');
+    }
+  }
+
+  // Header & Mode Events
+  el.tabRandom.addEventListener('click', () => { sfx.tick(); setTab('random'); });
+  el.tabPhrase.addEventListener('click', () => { sfx.tick(); setTab('phrase'); });
+  el.tabAudit.addEventListener('click', () => { sfx.tick(); setTab('audit'); });
+
+  el.btnAnim.textContent = state.animOn ? 'Anim: On' : 'Fast';
+  el.btnAnim.classList.toggle('active-c', state.animOn);
+  el.btnAnim.addEventListener('click', () => {
+    state.animOn = !state.animOn;
+    sfx.tick();
+    el.btnAnim.textContent = state.animOn ? 'Anim: On' : 'Fast';
+    el.btnAnim.classList.toggle('active-c', state.animOn);
+  });
+
+  function toggleAudio() {
+    state.audioOn = !state.audioOn;
+    el.btnAudio.textContent = state.audioOn ? 'Audio: On' : 'Audio: Off';
+    el.btnAudio.classList.toggle('active-y', state.audioOn);
+    if (state.audioOn) sfx.tick();
+  }
+  el.btnAudio.addEventListener('click', toggleAudio);
+
+  // Presets
+  document.querySelectorAll('.bench-preset').forEach(btn => {
+    btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+  });
+
+  // Output Action Buttons
+  el.btnRegen.addEventListener('click', () => { sfx.tick(); regenerateAll(true); });
+  el.btnCopy.addEventListener('click', () => copyText(state.currentPlain, el.btnCopy));
+
+  function toggleBatch() {
+    sfx.tick();
+    state.batchOpen = !state.batchOpen;
+    el.btnBatch.classList.toggle('active', state.batchOpen);
+    el.drawerBatch.classList.toggle('open', state.batchOpen);
+    if (state.batchOpen) renderBatch(classifyStrength(0, state.isHazard).pip);
+  }
+  function togglePhonetic() {
+    sfx.tick();
+    state.phoneticOpen = !state.phoneticOpen;
+    el.btnPhonetic.classList.toggle('active', state.phoneticOpen);
+    el.drawerPhonetic.classList.toggle('open', state.phoneticOpen);
+    if (state.phoneticOpen) renderPhonetic();
+  }
+  function toggleQr() {
+    sfx.tick();
+    state.qrOpen = !state.qrOpen;
+    el.btnQr.classList.toggle('active', state.qrOpen);
+    el.drawerQr.classList.toggle('open', state.qrOpen);
+    if (state.qrOpen) renderQrCode(state.currentPlain);
+  }
+
+  el.btnBatch.addEventListener('click', toggleBatch);
+  el.btnBatchRefresh.addEventListener('click', () => { sfx.tick(); regenerateAll(false); });
+  el.btnPhonetic.addEventListener('click', togglePhonetic);
+  el.btnQr.addEventListener('click', toggleQr);
+
+  // Random Key Controls
+  el.lenSlider.addEventListener('input', (e) => {
+    clearActivePreset();
+    state.length = Number(e.target.value);
+    el.lenVal.textContent = String(state.length);
+    regenerateAll(false);
+  });
+  el.lenDec.addEventListener('click', () => {
+    if (state.length > 4) { clearActivePreset(); state.length--; sfx.tick(); syncRandomControlsUI(); regenerateAll(true); }
+  });
+  el.lenInc.addEventListener('click', () => {
+    if (state.length < 128) { clearActivePreset(); state.length++; sfx.tick(); syncRandomControlsUI(); regenerateAll(true); }
+  });
+
+  // Pool & Rule Toggles (ALLOWS unchecking all 4 pools to trigger 0-Bit Easter Egg!)
+  document.querySelectorAll('[data-opt]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      clearActivePreset();
+      const k = btn.dataset.opt;
+      state[k] = !state[k];
+      btn.classList.toggle('active', state[k]);
+      sfx.tick();
+      regenerateAll(true);
+    });
+  });
+
+  function enableAllSets() {
+    clearActivePreset();
+    state.upper = true; state.lower = true; state.numbers = true; state.symbols = true;
+    sfx.tick();
+    syncRandomControlsUI();
+    regenerateAll(true);
+  }
+  el.btnAllSets.addEventListener('click', enableAllSets);
+  el.btnExitHazard.addEventListener('click', enableAllSets);
+
+  // Passphrase Controls
+  el.wordsSlider.addEventListener('input', (e) => {
+    clearActivePreset();
+    state.wordCount = Number(e.target.value);
+    el.wordsVal.textContent = String(state.wordCount);
+    regenerateAll(false);
+  });
+  document.querySelectorAll('.sep-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      clearActivePreset();
+      state.separator = btn.dataset.sep;
+      sfx.tick();
+      syncPhraseControlsUI();
+      regenerateAll(true);
+    });
+  });
+  document.querySelectorAll('[data-popt]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      clearActivePreset();
+      const k = btn.dataset.popt;
+      state[k] = !state[k];
+      sfx.tick();
+      syncPhraseControlsUI();
+      regenerateAll(true);
+    });
+  });
+
+  // Audit Math Drawer
+  el.auditToggle.addEventListener('click', () => {
+    sfx.tick();
+    const open = el.auditBody.classList.toggle('open');
+    el.auditToggle.setAttribute('aria-expanded', String(open));
+    el.auditArrow.textContent = open ? '-' : '+';
+  });
+
+  // Local Audit Tab Events
+  el.auditInput.addEventListener('input', runLocalAudit);
+  el.auditEye.addEventListener('click', () => {
+    const isPw = el.auditInput.type === 'password';
+    el.auditInput.type = isPw ? 'text' : 'password';
+    el.auditEye.textContent = isPw ? 'HIDE' : 'SHOW';
+  });
+  el.btnAuditFill.addEventListener('click', () => {
+    sfx.tick();
+    el.auditInput.value = state.currentPlain;
+    el.auditInput.type = 'text';
+    el.auditEye.textContent = 'HIDE';
+    runLocalAudit();
+  });
+
+  // Global Hotkeys (ignored when focused inside input/textarea/select)
+  window.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const tag = document.activeElement ? document.activeElement.tagName : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+    const k = e.key.toLowerCase();
+    if (k === 'm') { e.preventDefault(); toggleAudio(); return; }
+    if (state.tab === 'audit') return;
+
+    if (e.code === 'Space') { e.preventDefault(); sfx.tick(); regenerateAll(true); }
+    else if (k === 'c') { e.preventDefault(); copyText(state.currentPlain, el.btnCopy); }
+    else if (k === 'b') { e.preventDefault(); toggleBatch(); }
+    else if (k === 'p') { e.preventDefault(); togglePhonetic(); }
+    else if (k === 'q') { e.preventDefault(); toggleQr(); }
+  });
+
+  window.addEventListener('resize', drawScope);
+
+  // Initial boot
+  syncRandomControlsUI();
+  syncPhraseControlsUI();
+  regenerateAll(false);
+})();
+</script>
+<script src="../../../assets/js/standalone-nav.js" defer></script>
+  <style id="contract-theme-sync">
+    html[data-theme="light"] {
+      --bg: #eef2f6;
+      --panel: #ffffff;
+      --panel-deep: #f6f8fb;
+      --border: #cbd5e1;
+      --border-hi: #94a3b8;
+      --text: #1c2735;
+      --muted: #4b5b6e;
+      --cyan: #007a8a;
+      --magenta: #b30086;
+      --yellow: #9a6e00;
+      filter: invert(0.92) hue-rotate(180deg);
+    }
+    html[data-theme="light"] img,
+    html[data-theme="light"] canvas {
+      filter: invert(1) hue-rotate(180deg);
+    }
+    .kg-col-resizer {
+      position: fixed;
+      top: 40px;
+      bottom: 0;
+      width: 5px;
+      cursor: col-resize;
+      z-index: 40;
+      background: transparent;
+      display: none;
+    }
+    .kg-col-resizer::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 2px;
+      width: 1px;
+      background: transparent;
+    }
+    .kg-col-resizer:hover::after,
+    .kg-col-resizer.is-dragging::after {
+      background: var(--cyan);
+    }
+    @media (min-width: 960px) {
+      .kg-col-resizer { display: block; }
+    }
+  </style>
+  <script>
+    (function () {
+      window.addEventListener('message', function (e) {
+        var d = e.data;
+        if (!d) return;
+        if (d.type === 'theme-change' || d.type === 'kyzer-theme' || typeof d.theme === 'string') {
+          if (d.theme === 'light' || d.theme === 'dark') {
+            document.documentElement.setAttribute('data-theme', d.theme);
+          }
+        }
+      });
+      var grid = document.querySelector('.main-grid, .workspace, .grid-main');
+      if (!grid) {
+        var divs = document.querySelectorAll('div, main');
+        for (var i = 0; i < divs.length; i++) {
+          if (getComputedStyle(divs[i]).gridTemplateColumns.split(' ').length === 2 && divs[i].children.length >= 2) {
+            grid = divs[i];
+            break;
+          }
+        }
+      }
+      if (grid && grid.children.length >= 2) {
+        var handle = document.createElement('div');
+        handle.className = 'kg-col-resizer';
+        handle.title = 'Drag to resize panels (double-click to reset)';
+        document.body.appendChild(handle);
+        function place() {
+          var r = grid.children[0].getBoundingClientRect();
+          handle.style.left = (r.right - 2) + 'px';
+        }
+        window.addEventListener('resize', place);
+        setTimeout(place, 50);
+        var dragging = false;
+        handle.addEventListener('pointerdown', function (e) {
+          e.preventDefault();
+          dragging = true;
+          handle.classList.add('is-dragging');
+          handle.setPointerCapture(e.pointerId);
+        });
+        handle.addEventListener('pointermove', function (e) {
+          if (!dragging) return;
+          var gr = grid.getBoundingClientRect();
+          var pct = Math.max(30, Math.min(72, ((e.clientX - gr.left) / gr.width) * 100));
+          grid.style.gridTemplateColumns = pct.toFixed(1) + '% 1fr';
+          place();
+        });
+        handle.addEventListener('pointerup', function (e) {
+          dragging = false;
+          handle.classList.remove('is-dragging');
+          if (handle.hasPointerCapture(e.pointerId)) handle.releasePointerCapture(e.pointerId);
+        });
+        handle.addEventListener('dblclick', function () {
+          grid.style.gridTemplateColumns = '';
+          setTimeout(place, 20);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+User-agent: Googlebot-Image
+Allow: /favicon.svg
+Allow: /favicon.ico
+Allow: /favicon-48.png
+Allow: /
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: *
+Allow: /
+
+Sitemap: https://kyzerweber.com/sitemap.xml

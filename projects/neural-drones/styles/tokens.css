@@ -1,0 +1,50 @@
+/* Standalone dark engineering workbench design tokens — zero CDN dependencies */
+
+:root {
+  /* Surfaces */
+  --bg-app: #090c10;
+  --bg-essay: #0d1117;
+  --bg-stage: #0b0f16;
+  --bg-panel: #111722;
+  --bg-elevated: #171f2e;
+  --bg-hover: #1e283b;
+
+  /* Borders */
+  --border-subtle: #1d2636;
+  --border-strong: #2d3a52;
+  --border-focus: #22d3ee;
+
+  /* Text */
+  --text-primary: #edf2f7;
+  --text-secondary: #9fb0c7;
+  --text-muted: #6c7e99;
+  --text-inverse: #090c10;
+
+  /* Data & Semantic Accents */
+  --accent-cyan: #22d3ee;      /* Leader, thrust, primary action */
+  --accent-cyan-dim: rgba(34, 211, 238, 0.16);
+  --accent-amber: #f59e0b;     /* Tilt, lag, INT4, warnings */
+  --accent-amber-dim: rgba(245, 158, 11, 0.16);
+  --accent-magenta: #e879f9;   /* Negative weights, sabotage, error */
+  --accent-magenta-dim: rgba(232, 121, 249, 0.16);
+  --accent-lime: #4ade80;      /* Positive weights, elites, healthy fit */
+  --accent-lime-dim: rgba(74, 222, 128, 0.16);
+  --accent-red: #fb7185;       /* Crash, dead thruster, danger */
+  --accent-red-dim: rgba(251, 113, 133, 0.16);
+
+  /* Typography */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+  /* Sizing */
+  --header-h-desktop: 56px;
+  --header-h-mobile: 44px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.35);
+  --shadow-glow-cyan: 0 0 0 1px rgba(34, 211, 238, 0.35), 0 0 20px rgba(34, 211, 238, 0.12);
+}

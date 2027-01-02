@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<script>
+try{var t=localStorage.getItem('kyzer_theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}
+</script>
+<title>KYZER · Systems Architecture Explorer</title>
+<meta name="description" content="Interactive node graph explorer of Kyzer Weber's systems, agent runtime, 6-DOF flight prototype, audio pipelines, neuroevolution, and browser instruments.">
+<meta property="og:title" content="KYZER · Systems Architecture Explorer">
+<meta property="og:description" content="Interactive node graph explorer of projects, audio pipelines, physics engines, and browser instruments.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kyzerweber.com/systems/">
+<meta property="og:image" content="https://kyzerweber.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="KYZER · Systems Architecture Explorer">
+<meta name="twitter:description" content="Interactive node graph explorer of projects, audio pipelines, physics engines, and browser instruments.">
+<meta name="twitter:image" content="https://kyzerweber.com/og-image.png">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="../favicon-48.png">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/theme.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/command-palette.css">
+<link rel="stylesheet" href="../assets/css/systems.css">
+</head>
+
+<body class="dark-mode subpage">
+
+<!-- @partial:header -->
+<header class="title-bar">
+  <div class="nav-colophon-tag">
+    <a href="../" class="subpage-brand-kyzer" aria-label="Return to KYZER Home" data-tooltip="KYZER Home"><span class="morph-slot"><span class="swatch-rect rect-cyan"></span><span class="morph-char char-k">K</span></span><span class="morph-slot"><span class="swatch-rect rect-magenta"></span><span class="morph-char char-y">Y</span></span><span class="morph-slot"><span class="swatch-rect rect-yellow"></span><span class="morph-char char-z">Z</span></span><span class="morph-suffix"><span class="morph-char char-e">E</span><span class="morph-char char-r">R</span></span></a>
+  </div>
+
+  <div class="subpage-title-center mono">06 · SYSTEMS</div>
+
+  <a href="../search/" class="search-toggle chroma-hover" id="searchToggle" aria-label="Search site" title="Search (Ctrl+K or /)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+      <circle cx="10.5" cy="10.5" r="6.5" stroke="var(--magenta)"></circle>
+      <line x1="15.5" y1="15.5" x2="21" y2="21" stroke="var(--cyan)"></line>
+    </svg>
+  </a>
+  <button class="a11y-toggle chroma-hover" id="a11yToggle" aria-label="Accessibility Settings" title="Accessibility Settings" data-tooltip="Accessibility Options">
+    <svg viewBox="0 0 160 160" role="img" aria-label="Accessibility Settings Icon">
+      <circle cx="80" cy="40" r="14" fill="var(--cyan)"></circle>
+      <path d="M 45 65 L 115 65 M 80 65 L 80 110 M 80 110 L 55 150 M 80 110 L 105 150" stroke="var(--yellow)" stroke-width="8" stroke-linecap="round"></path>
+    </svg>
+  </button>
+  <button class="tray-toggle chroma-hover" id="trayToggle" aria-label="Open Navigation Drawer">☰</button>
+</header>
+<!-- /@partial:header -->
+
+<!-- @partial:drawer -->
+<div class="content-tray" id="contentTray">
+  <nav class="icon-links" aria-label="Navigation Drawer">
+    <a href="../projects/" aria-label="Projects">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Projects Icon">
+        <title>Projects</title>
+        <defs>
+          <linearGradient id="gradient0" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="var(--cyan)" />
+            <stop offset="1" stop-color="var(--magenta)" />
+          </linearGradient>
+        </defs>
+        <rect fill="none" stroke="url(#gradient0)" stroke-width="6" height="50" width="80" x="40" y="55"></rect>
+        <line stroke="url(#gradient0)" stroke-width="6" x1="55" x2="105" y1="40" y2="40"></line>
+        <circle cx="80" cy="80" fill="var(--cyan)" r="8"></circle>
+      </svg>
+      <span class="drawer-label">Projects</span>
+    </a>
+    <a href="../systems/" aria-label="Systems" aria-current="page">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Systems Icon">
+        <title>Systems</title>
+        <line stroke="var(--heading-color)" stroke-width="5" x1="80" y1="48" x2="48" y2="108"></line>
+        <line stroke="var(--heading-color)" stroke-width="5" x1="80" y1="48" x2="112" y2="108"></line>
+        <line stroke="var(--cyan)" stroke-width="4" x1="48" y1="108" x2="112" y2="108"></line>
+        <circle cx="80" cy="48" r="12" fill="none" stroke="var(--cyan)" stroke-width="6"></circle>
+        <circle cx="48" cy="108" r="11" fill="none" stroke="var(--magenta)" stroke-width="6"></circle>
+        <circle cx="112" cy="108" r="11" fill="none" stroke="var(--yellow)" stroke-width="6"></circle>
+      </svg>
+      <span class="drawer-label">Systems</span>
+    </a>
+    <a href="../tools/" aria-label="Tools">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Tools Icon">
+        <title>Tools</title>
+        <polygon fill="none" stroke="var(--cyan)" stroke-width="6" points="80,45 115,115 45,115"></polygon>
+        <circle cx="80" cy="90" fill="var(--magenta)" r="10"></circle>
+      </svg>
+      <span class="drawer-label">Tools</span>
+    </a>
+    <a href="../visuals/" aria-label="Visuals">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Visuals Icon">
+        <title>Visuals</title>
+        <polyline fill="none" stroke="var(--cyan)" stroke-width="6" points="40,66 40,48 58,48"></polyline>
+        <polyline fill="none" stroke="var(--cyan)" stroke-width="6" points="102,48 120,48 120,66"></polyline>
+        <polyline fill="none" stroke="var(--cyan)" stroke-width="6" points="40,94 40,112 58,112"></polyline>
+        <polyline fill="none" stroke="var(--cyan)" stroke-width="6" points="102,112 120,112 120,94"></polyline>
+        <circle cx="80" cy="80" r="18" fill="none" stroke="var(--magenta)" stroke-width="6"></circle>
+        <circle cx="80" cy="80" r="7" fill="var(--yellow)"></circle>
+      </svg>
+      <span class="drawer-label">Visuals</span>
+    </a>
+    <a href="#" id="themeToggle" aria-label="Toggle Theme">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Theme Toggle Icon">
+        <title>Toggle Theme</title>
+        <circle cx="80" cy="80" fill="none" stroke="var(--yellow)" stroke-width="6" r="30"></circle>
+        <circle cx="80" cy="80" fill="var(--cyan)" r="14"></circle>
+        <line stroke="var(--magenta)" stroke-width="4" x1="80" x2="80" y1="35" y2="45"></line>
+        <line stroke="var(--magenta)" stroke-width="4" x1="80" x2="80" y1="115" y2="125"></line>
+        <line stroke="var(--magenta)" stroke-width="4" x1="35" x2="45" y1="80" y2="80"></line>
+        <line stroke="var(--magenta)" stroke-width="4" x1="115" x2="125" y1="80" y2="80"></line>
+      </svg>
+      <span class="drawer-label">Theme</span>
+    </a>
+    <a href="../blog/" aria-label="Notes">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Notes Icon">
+        <title>Notes</title>
+        <defs>
+          <linearGradient id="gradient1" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="var(--magenta)" />
+            <stop offset="1" stop-color="var(--yellow)" />
+          </linearGradient>
+        </defs>
+        <rect fill="none" stroke="url(#gradient1)" stroke-width="6" height="70" width="60" x="50" y="45"></rect>
+        <line stroke="var(--heading-color)" stroke-width="4" x1="65" x2="95" y1="65" y2="65"></line>
+        <line stroke="var(--heading-color)" stroke-width="4" x1="65" x2="95" y1="85" y2="85"></line>
+        <line stroke="var(--heading-color)" stroke-width="4" x1="65" x2="85" y1="105" y2="105"></line>
+      </svg>
+      <span class="drawer-label">Notes</span>
+    </a>
+    <a href="../contact/" aria-label="Contact">
+      <svg class="icon" viewBox="0 0 160 160" role="img" aria-label="Contact Icon">
+        <title>Contact</title>
+        <rect fill="none" stroke="var(--yellow)" stroke-width="6" height="50" width="70" x="45" y="55"></rect>
+        <polyline fill="none" stroke="var(--cyan)" stroke-width="5" points="45,55 80,85 115,55"></polyline>
+      </svg>
+      <span class="drawer-label">Contact</span>
+    </a>
+  </nav>
+</div>
+<!-- /@partial:drawer -->
+
+<!-- @partial:a11y -->
+<div class="tray-a11y-panel" id="a11yPanel" aria-label="Accessibility Controls">
+  <div class="tray-a11y-header">
+    <span>ACCESSIBILITY</span>
+    <span style="font-size: 11px; color: var(--text-dim);">PREFERENCES</span>
+  </div>
+  <label class="tray-a11y-row">
+    <span>Reduced Motion</span>
+    <input type="checkbox" id="a11yReduceMotion" />
+  </label>
+  <label class="tray-a11y-row">
+    <span>High Contrast Borders</span>
+    <input type="checkbox" id="a11yHighContrast" />
+  </label>
+  <label class="tray-a11y-row">
+    <span>Disable Grid Waves</span>
+    <input type="checkbox" id="a11yDisableWaves" />
+  </label>
+  <label class="tray-a11y-row">
+    <span>Reader Friendly</span>
+    <input type="checkbox" id="a11yReaderFriendly" />
+  </label>
+  <label class="tray-a11y-row">
+    <span>Low Power Mode</span>
+    <input type="checkbox" id="a11yLowPower" />
+  </label>
+</div>
+<!-- /@partial:a11y -->
+
+<div class="tooltip" id="iconTooltip"></div>
+
+<div id="pageWrapper">
+  <div class="content-divider"></div>
+
+  <main class="subpage-content systems-main">
+    <section class="subpage-hero systems-hero tech-panel panel-brackets glow-container">
+      <div class="bracket-tr"></div>
+      <div class="bracket-bl"></div>
+
+      <div class="subpage-badge">
+        <span class="pip pip-cyan"></span>
+        <span>06 · SYSTEMS</span>
+      </div>
+
+      <h1 class="subpage-title chroma-hover">Systems Architecture Explorer</h1>
+      <p class="subpage-desc">
+        Interactive node graph mapping real projects, shared contracts, real-time signal pipelines, and browser instruments across <strong class="mono">kyzerweber.com</strong>. Select any node to frame its connected branch and trace outward BFS dependencies.
+      </p>
+    </section>
+
+    <section class="systems-workspace" id="systemsWorkspace" aria-label="Interactive Systems Node Graph" data-motion-mode="spring">
+      <div class="systems-toolbar tech-panel" role="toolbar" aria-label="Graph filters, edge legend, and view controls">
+        <div class="systems-toolbar-group systems-domain-filters" id="domainFilters" role="group" aria-label="Filter by domain">
+          <button type="button" class="sys-chip is-active" data-domain="all" aria-pressed="true">ALL</button>
+        </div>
+
+        <div class="systems-toolbar-group systems-edge-legend" id="edgeLegend" aria-label="Edge type legend">
+          <span class="sys-legend-item" data-edge-type="signal">
+            <span class="sys-legend-swatch sys-swatch-signal" aria-hidden="true"></span>
+            <span>SIGNAL</span>
+          </span>
+          <span class="sys-legend-item" data-edge-type="data">
+            <span class="sys-legend-swatch sys-swatch-data" aria-hidden="true"></span>
+            <span>DATA</span>
+          </span>
+          <span class="sys-legend-item" data-edge-type="power">
+            <span class="sys-legend-swatch sys-swatch-power" aria-hidden="true"></span>
+            <span>POWER</span>
+          </span>
+          <span class="sys-legend-item" data-edge-type="repo">
+            <span class="sys-legend-swatch sys-swatch-repo" aria-hidden="true"></span>
+            <span>REPO</span>
+          </span>
+        </div>
+
+        <div class="systems-toolbar-group systems-view-controls" aria-label="Canvas zoom and reset controls">
+          <button type="button" class="sys-ctrl-btn" id="btnZoomOut" aria-label="Zoom out" title="Zoom out (-)">−</button>
+          <span class="sys-zoom-readout mono" id="zoomReadout" aria-live="off">100%</span>
+          <button type="button" class="sys-ctrl-btn" id="btnZoomIn" aria-label="Zoom in" title="Zoom in (+)">+</button>
+          <button type="button" class="sys-ctrl-btn sys-ctrl-reset" id="btnResetView" title="Reset camera and selection (Esc)">
+            <span>RESET</span>
+            <kbd class="sys-kbd">ESC</kbd>
+          </button>
+        </div>
+      </div>
+
+      <div class="systems-stage">
+        <div class="systems-canvas-wrap tech-panel" id="graphViewportWrap">
+          <div class="sys-viewport-hud sys-hud-tl mono" aria-hidden="true">
+            <span class="pip pip-cyan"></span>
+            <span id="graphStatsReadout">LOADING GRAPH…</span>
+          </div>
+          <div class="sys-viewport-hud sys-hud-tr mono" id="graphFocusReadout" aria-live="polite">
+            OVERVIEW
+          </div>
+
+          <svg
+            id="systemsSvg"
+            class="systems-svg"
+            viewBox="0 0 1160 700"
+            role="application"
+            aria-label="Systems Engineering Node Graph. Use Tab or Arrow keys to move between nodes, Enter to focus a branch, Escape to reset view."
+          >
+            <defs>
+              <marker id="sysArrSignal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 1 1.5 L 8.8 5 L 1 8.5 z" class="sys-marker-signal" />
+              </marker>
+              <marker id="sysArrData" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 1 1.5 L 8.8 5 L 1 8.5 z" class="sys-marker-data" />
+              </marker>
+              <marker id="sysArrPower" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 1 1.5 L 8.8 5 L 1 8.5 z" class="sys-marker-power" />
+              </marker>
+              <marker id="sysArrRepo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 1 1.5 L 8.8 5 L 1 8.5 z" class="sys-marker-repo" />
+              </marker>
+              <radialGradient id="sysNodeSheenGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="var(--cyan)" stop-opacity="0.34" />
+                <stop offset="65%" stop-color="var(--cyan)" stop-opacity="0.10" />
+                <stop offset="100%" stop-color="var(--cyan)" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <g id="graphWorld" class="sys-world">
+              <g id="tierGuidesLayer" class="sys-tier-guides" aria-hidden="true"></g>
+              <g id="edgesLayer" class="sys-edges-layer"></g>
+              <g id="pulsesLayer" class="sys-pulses-layer" aria-hidden="true"></g>
+              <g id="nodesLayer" class="sys-nodes-layer"></g>
+            </g>
+          </svg>
+
+          <div class="sys-canvas-hint mono" aria-hidden="true">
+            CLICK NODE TO FOCUS · DRAG TO PAN · WHEEL / PINCH TO ZOOM · ARROWS / TAB / ESC
+          </div>
+
+          <div class="sys-empty-status mono" id="graphErrorBox" hidden role="alert"></div>
+        </div>
+
+        <aside
+          class="systems-inspector tech-panel"
+          id="systemsInspector"
+          aria-label="Node architecture inspector"
+          data-has-selection="false"
+        >
+          <div class="sys-sheet-handle" aria-hidden="true"><span></span></div>
+
+          <div class="sys-inspector-header">
+            <div class="sys-inspector-kicker mono">
+              <span class="pip pip-cyan" id="inspectorPip" aria-hidden="true"></span>
+              <span id="inspectorDomainTag">ARCHITECTURE OVERVIEW</span>
+            </div>
+            <button
+              type="button"
+              class="sys-inspector-close"
+              id="btnCloseInspector"
+              aria-label="Clear node selection and reset view"
+              title="Reset selection (Esc)"
+              hidden
+            >×</button>
+          </div>
+
+          <div id="inspectorEmptyState" class="sys-inspector-empty">
+            <h2 class="sys-inspector-title">Select a Node</h2>
+            <p class="sys-inspector-summary">
+              Click or activate any system node to inspect its verified scope, architectural metrics, direct links, and multi-hop BFS dependencies.
+            </p>
+            <div class="sys-inspector-section">
+              <h3 class="sys-section-label mono">QUICK ENTRY POINTS</h3>
+              <div class="sys-quick-list" id="quickEntryList"></div>
+            </div>
+          </div>
+
+          <div id="inspectorDetailState" class="sys-inspector-detail" hidden>
+            <div class="sys-title-row">
+              <h2 class="sys-inspector-title" id="inspectorTitle"></h2>
+              <span class="sys-status-badge mono" id="inspectorStatus"></span>
+            </div>
+
+            <div class="sys-tag-row" id="inspectorTags"></div>
+
+            <p class="sys-inspector-summary" id="inspectorSummary"></p>
+
+            <div class="sys-inspector-section" id="inspectorMetricsWrap">
+              <h3 class="sys-section-label mono">VERIFIED SPECIFICATIONS</h3>
+              <dl class="sys-metrics-grid" id="inspectorMetrics"></dl>
+            </div>
+
+            <div class="sys-inspector-section" id="inspectorConnectionsWrap">
+              <h3 class="sys-section-label mono">CONNECTED NODES</h3>
+              <div class="sys-connections-list" id="inspectorConnections"></div>
+            </div>
+
+            <div class="sys-inspector-section" id="inspectorLinksWrap">
+              <h3 class="sys-section-label mono">DIRECT LINKS</h3>
+              <div class="sys-links-row" id="inspectorLinks"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- @partial:footer -->
+  <footer class="triple-footer">
+    <div class="footer-col footer-col-location">
+      <h3>
+        <span class="footer-pip" style="background: var(--cyan);"></span>
+        <span>LOCATION</span>
+      </h3>
+      <div class="footer-meta">
+        <p><strong>BASE</strong> <span>Huntsville, AL</span></p>
+        <p><strong>REGION</strong> <span>Southeast US</span></p>
+        <p><strong>ZONE</strong> <span>CST · UTC-6</span></p>
+      </div>
+    </div>
+
+    <div class="footer-col footer-col-nav">
+      <h3>
+        <span class="footer-pip" style="background: var(--magenta);"></span>
+        <span>NAVIGATION</span>
+      </h3>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="../" class="chroma-hover">Home</a>
+        <a href="../projects/" class="chroma-hover">Projects</a>
+        <a href="../systems/" class="chroma-hover" aria-current="page">Systems</a>
+        <a href="../tools/" class="chroma-hover">Tools</a>
+        <a href="../visuals/" class="chroma-hover">Visuals</a>
+        <a href="../blog/" class="chroma-hover">Notes</a>
+        <a href="../contact/" class="chroma-hover">Contact</a>
+      </nav>
+    </div>
+
+    <div class="footer-col footer-col-links">
+      <h3>
+        <span class="footer-pip" style="background: var(--yellow);"></span>
+        <span>LINKS</span>
+      </h3>
+      <nav class="footer-nav" aria-label="Links">
+        <a href="https://github.com/derkyzer" class="chroma-hover" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.linkedin.com/in/kyzerw" class="chroma-hover" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="../contact/" class="chroma-hover">Contact</a>
+      </nav>
+    </div>
+
+    <div class="footer-bottom-bar">
+      <p class="footer-tagline">Electronics Engineering Technician &amp; Creative Technologist</p>
+      <p class="footer-bottom-text">KYZER WEBER © 2027 · Huntsville, AL · Cookieless analytics · No tracking</p>
+    </div>
+  </footer>
+  <!-- /@partial:footer -->
+</div>
+
+<button class="back-to-top chroma-hover" id="backToTop" aria-label="Back to Top">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <polyline points="18 15 12 9 6 15"></polyline>
+  </svg>
+</button>
+
+<script src="../assets/js/grid-shader.js" defer></script>
+<script src="../assets/js/core.js" defer></script>
+<script src="../assets/js/command-palette.js" defer></script>
+<script src="../assets/js/systems.js" defer></script>
+</body>
+</html>

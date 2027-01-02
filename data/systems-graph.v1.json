@@ -1,0 +1,451 @@
+{
+  "schema": "kyzer-systems-graph/v1",
+  "version": "1.0.0",
+  "updatedAt": "2027-01-01",
+  "edgeTypes": {
+    "signal": {
+      "label": "Signal",
+      "description": "Real-time control loops, audio DSP, input, and reactive rendering feeds"
+    },
+    "data": {
+      "label": "Data",
+      "description": "JSON contracts, model weights, shaders, manifests, and telemetry state"
+    },
+    "power": {
+      "label": "Power / Exec",
+      "description": "Actuation buses, firmware/HDL execution targets, and low-power watchdogs"
+    },
+    "repo": {
+      "label": "Repo / Host",
+      "description": "Static site structure, build stamping, and project/applet containment"
+    }
+  },
+  "domains": [
+    { "id": "platform", "label": "Platform" },
+    { "id": "systems", "label": "Systems" },
+    { "id": "simulation", "label": "Simulation" },
+    { "id": "audio", "label": "Audio" },
+    { "id": "ml", "label": "ML / TinyML" },
+    { "id": "tools", "label": "Tools" }
+  ],
+  "nodes": [
+    {
+      "id": "kyzer-platform",
+      "label": "kyzerweber.com Core",
+      "domain": "platform",
+      "parentIds": [],
+      "childrenIds": [
+        "visuals-gallery",
+        "grid-shader",
+        "allo-runtime",
+        "offaxis-sim",
+        "neobyte-player",
+        "neural-drones",
+        "applets-suite"
+      ],
+      "status": "Live",
+      "summary": "Static portfolio and engineering workbench built with zero-framework HTML/CSS/ES6, idempotent partial stamping (build_site.py), and cookieless GoatCounter analytics.",
+      "layout": { "x": 560, "y": 76 },
+      "metrics": [
+        { "label": "Architecture", "value": "Static HTML / CSS / ES6" },
+        { "label": "Build Tool", "value": "scripts/build_site.py" },
+        { "label": "Analytics", "value": "Cookieless GoatCounter" },
+        { "label": "Domain", "value": "kyzerweber.com" }
+      ],
+      "links": [
+        { "label": "Home", "url": "../" },
+        { "label": "Projects", "url": "../projects/" },
+        { "label": "Visuals", "url": "../visuals/" },
+        { "label": "Search Index", "url": "../search/" }
+      ]
+    },
+    {
+      "id": "visuals-gallery",
+      "label": "Visuals Gallery",
+      "domain": "platform",
+      "parentIds": ["kyzer-platform"],
+      "childrenIds": [],
+      "status": "Live",
+      "summary": "Unified showcase of WebGL2 shader captures, in-engine Godot renders, album artwork, and future photography backed by a verified static manifest and EXIF/GPS publishing gate.",
+      "layout": { "x": 260, "y": 76 },
+      "metrics": [
+        { "label": "Schema", "value": "visuals-manifest.v1" },
+        { "label": "Media", "value": "Static .webp Stills" },
+        { "label": "Privacy", "value": "EXIF/GPS Gate" }
+      ],
+      "links": [
+        { "label": "Open Visuals", "url": "../visuals/" }
+      ]
+    },
+    {
+      "id": "grid-shader",
+      "label": "WebGL Grid & Shell",
+      "domain": "platform",
+      "parentIds": ["kyzer-platform"],
+      "childrenIds": [],
+      "status": "Live",
+      "summary": "Shared 24px tactical drafting grid shader (grid-shader.js), CMYK dark/light theme tokens (theme.css), command palette (/ & Ctrl+K), and accessibility toggles (core.js).",
+      "layout": { "x": 860, "y": 76 },
+      "metrics": [
+        { "label": "Grid Cell", "value": "24 px" },
+        { "label": "Subpage CRT", "value": "0.0 (Flat Grid)" },
+        { "label": "Fallbacks", "value": "Low-Power + Static CSS" },
+        { "label": "Themes", "value": "Dark Room / Light Paper" }
+      ],
+      "links": [
+        { "label": "Home", "url": "../" },
+        { "label": "Contact", "url": "../contact/" }
+      ]
+    },
+    {
+      "id": "allo-runtime",
+      "label": "Allo Runtime",
+      "domain": "systems",
+      "parentIds": ["kyzer-platform"],
+      "childrenIds": ["allo-alloy-client", "allo-allotrope"],
+      "status": "In Development",
+      "summary": "Local-first headless Python agent runtime built around a microkernel boundary, policy gates, deterministic checks, and structured append-only run logs.",
+      "layout": { "x": 120, "y": 236 },
+      "metrics": [
+        { "label": "Core", "value": "22 Python modules" },
+        { "label": "Tests", "value": "711 passing" },
+        { "label": "Replay Gate", "value": "28 / 28 pass" },
+        { "label": "UI Imports", "value": "0 (Headless)" }
+      ],
+      "links": [
+        { "label": "Allo Overview", "url": "../projects/allo/" }
+      ]
+    },
+    {
+      "id": "allo-alloy-client",
+      "label": "Alloy Console",
+      "domain": "systems",
+      "parentIds": ["allo-runtime"],
+      "childrenIds": [],
+      "status": "Built",
+      "summary": "Thin mobile web console for reading Allo run summaries, approving sensitive edits, and steering tasks away from a desk over a private network.",
+      "layout": { "x": 120, "y": 392 },
+      "metrics": [
+        { "label": "Role", "value": "Remote Supervision" },
+        { "label": "Transport", "value": "Private Network" },
+        { "label": "Coupling", "value": "Thin Web Client" }
+      ],
+      "links": [
+        { "label": "Allo Ecosystem", "url": "../projects/allo/#stack" }
+      ]
+    },
+    {
+      "id": "allo-allotrope",
+      "label": "Allotrope Lenses",
+      "domain": "systems",
+      "parentIds": ["allo-runtime"],
+      "childrenIds": [],
+      "status": "Planned",
+      "summary": "Attachable visual instruments for code, spatial graphs, 3D math, and standalone browser explorables opened on demand via shared JSON contracts.",
+      "layout": { "x": 120, "y": 530 },
+      "metrics": [
+        { "label": "Stage", "value": "Concept / Planned" },
+        { "label": "Reuse Rule", "value": "JSON Contracts Only" }
+      ],
+      "links": [
+        { "label": "Allo Ecosystem", "url": "../projects/allo/#stack" }
+      ]
+    },
+    {
+      "id": "offaxis-sim",
+      "label": "OFF-AXIS",
+      "domain": "simulation",
+      "parentIds": ["kyzer-platform"],
+      "childrenIds": ["offaxis-locomotion", "offaxis-optics"],
+      "status": "Prototype",
+      "summary": "Solo-developed 6-DOF zero-gravity arena shooter prototype in Godot 4 with C#: parallel-transport mag-boots, Newtonian drift, grapple momentum, and 1-ATM glass breaches.",
+      "layout": { "x": 340, "y": 236 },
+      "metrics": [
+        { "label": "Engine", "value": "Godot 4 + C#" },
+        { "label": "Movement", "value": "6-DOF Zero-G" },
+        { "label": "Role", "value": "Solo Prototype" }
+      ],
+      "links": [
+        { "label": "Open OFF-AXIS", "url": "../projects/offaxis/" }
+      ]
+    },
+    {
+      "id": "offaxis-locomotion",
+      "label": "6-DOF Mag-Boots",
+      "domain": "simulation",
+      "parentIds": ["offaxis-sim"],
+      "childrenIds": [],
+      "status": "Prototype",
+      "summary": "360-degree surface locomotion using parallel-transport orientation alignment, Newtonian zero-G drift detachment, and grapple ring momentum without forced auto-upright.",
+      "layout": { "x": 340, "y": 392 },
+      "metrics": [
+        { "label": "Alignment", "value": "Parallel Transport" },
+        { "label": "Gravity", "value": "0-G / Newtonian" },
+        { "label": "Freedom", "value": "360° Full 6-DOF" }
+      ],
+      "links": [
+        { "label": "Core Mechanics", "url": "../projects/offaxis/#mechanics" }
+      ]
+    },
+    {
+      "id": "offaxis-optics",
+      "label": "Thermal Optics HUD",
+      "domain": "simulation",
+      "parentIds": ["offaxis-sim"],
+      "childrenIds": [],
+      "status": "Prototype",
+      "summary": "Switchable visible/thermal visor optics ([T]) featuring hexagonal iris sweep transitions and diegetic cursor pitch/roll flight instrumentation.",
+      "layout": { "x": 340, "y": 530 },
+      "metrics": [
+        { "label": "Optics Modes", "value": "Visible / Thermal" },
+        { "label": "Telemetry", "value": "Live Pitch & Roll" },
+        { "label": "Transition", "value": "Hex Iris Canvas" }
+      ],
+      "links": [
+        { "label": "Optics Demo", "url": "../projects/offaxis/#evolution" }
+      ]
+    },
+    {
+      "id": "neobyte-player",
+      "label": "NeoByte",
+      "domain": "audio",
+      "parentIds": ["kyzer-platform"],
+      "childrenIds": ["neobyte-lyric-contract", "neobyte-shader-stage"],
+      "status": "In Development",
+      "summary": "Self-contained discography player featuring era-reactive WebGL shaders, interactive 3D audio ribbon, synced lyrics, liner notes, and multi-album MP3 streaming.",
+      "layout": { "x": 560, "y": 236 },
+      "metrics": [
+        { "label": "Audio Encode", "value": "MP3 (libmp3lame -q:a 2)" },
+        { "label": "Cover Assets", "value": "WebP + MP4 Loops" },
+        { "label": "Lyric Schema", "value": "cmyk-lyric-sync/v1" }
+      ],
+      "links": [
+        { "label": "Open NeoByte", "url": "../projects/neobyte/" }
+      ]
+    },
+    {
+      "id": "neobyte-lyric-contract",
+      "label": "cmyk-lyric-sync/v1",
+      "domain": "audio",
+      "parentIds": ["neobyte-player"],
+      "childrenIds": [],
+      "status": "Live",
+      "summary": "UTF-8 JSON media contract holding plain synced lyrics, trim bounds, and 120 normalized waveform peaks bridging cmyk-audio-bench, Lyric-Sync Studio, and NeoByte.",
+      "layout": { "x": 560, "y": 392 },
+      "metrics": [
+        { "label": "Format", "value": "cmyk-lyric-sync/v1" },
+        { "label": "Waveform Peaks", "value": "120 floats (0..1)" },
+        { "label": "Encoding", "value": "UTF-8 JSON" }
+      ],
+      "links": [
+        { "label": "Lyric-Sync Studio", "url": "../tools/view.html?file=applets/audio/lyric-sync-studio.html" },
+        { "label": "NeoByte Player", "url": "../projects/neobyte/" }
+      ]
+    },
+    {
+      "id": "neobyte-shader-stage",
+      "label": "Era WebGL Stage",
+      "domain": "audio",
+      "parentIds": ["neobyte-player"],
+      "childrenIds": [],
+      "status": "In Development",
+      "summary": "Per-album WebGL fragment shader backdrops paired with Web Audio AnalyserNode FFT bands and a draggable audio-reactive 3D ribbon canvas.",
+      "layout": { "x": 560, "y": 530 },
+      "metrics": [
+        { "label": "Graphics", "value": "WebGL + Canvas 2D" },
+        { "label": "Audio Feed", "value": "Web Audio AnalyserNode" }
+      ],
+      "links": [
+        { "label": "NeoByte Stage", "url": "../projects/neobyte/" }
+      ]
+    },
+    {
+      "id": "neural-drones",
+      "label": "Neural Drones",
+      "domain": "ml",
+      "parentIds": ["kyzer-platform"],
+      "childrenIds": ["drone-physics-mlp", "drone-quant-c99"],
+      "status": "Live",
+      "summary": "Interactive 9-chapter explorable explanation of 2D (3DOF) thruster drone physics, 6->12->2 neuroevolution, sim-to-real failure modes, quantization, pruning, and C99 firmware export.",
+      "layout": { "x": 780, "y": 236 },
+      "metrics": [
+        { "label": "Chapters", "value": "9 Interactive" },
+        { "label": "Policy MLP", "value": "6 → 12 → 2 (110 params)" },
+        { "label": "Stack", "value": "ES6 + Canvas 2D" }
+      ],
+      "links": [
+        { "label": "Open Neural Drones", "url": "../projects/neural-drones/" }
+      ]
+    },
+    {
+      "id": "drone-physics-mlp",
+      "label": "3DOF Thruster MLP",
+      "domain": "ml",
+      "parentIds": ["neural-drones"],
+      "childrenIds": [],
+      "status": "Live",
+      "summary": "Deterministic PRNG flight arena evolving populations of 40 dual-nozzle thruster drones through a compact 110-parameter neural control policy.",
+      "layout": { "x": 780, "y": 392 },
+      "metrics": [
+        { "label": "Population", "value": "40 Evolving Drones" },
+        { "label": "Dynamics", "value": "2D / 3DOF Thrusters" },
+        { "label": "PRNG", "value": "Deterministic" }
+      ],
+      "links": [
+        { "label": "Open Simulation", "url": "../projects/neural-drones/" }
+      ]
+    },
+    {
+      "id": "drone-quant-c99",
+      "label": "INT4 & C99 Export",
+      "domain": "ml",
+      "parentIds": ["neural-drones"],
+      "childrenIds": [],
+      "status": "Live",
+      "summary": "Interactive FP32 -> INT8 -> INT4 quantization ruler and weight pruning pipeline compressing policy RAM from 440 B to 55 B for microcontroller C99 firmware export.",
+      "layout": { "x": 780, "y": 530 },
+      "metrics": [
+        { "label": "Precision", "value": "FP32 → INT8 → INT4" },
+        { "label": "RAM Budget", "value": "440 B → 55 B" },
+        { "label": "Output", "value": "C99 Firmware" }
+      ],
+      "links": [
+        { "label": "Quantization Stage", "url": "../projects/neural-drones/" }
+      ]
+    },
+    {
+      "id": "applets-suite",
+      "label": "Interactive Applets",
+      "domain": "tools",
+      "parentIds": ["kyzer-platform"],
+      "childrenIds": [
+        "applet-audio-labs",
+        "applet-shader-lab",
+        "applet-logicforge",
+        "applet-physics-math"
+      ],
+      "status": "Live",
+      "summary": "17 self-contained single-file browser instruments covering audio DSP, GLSL shaders, digital logic EDA, physics/math labs, image metrology, and arcade utilities.",
+      "layout": { "x": 1000, "y": 236 },
+      "metrics": [
+        { "label": "Catalog", "value": "17 Single-File Applets" },
+        { "label": "Index", "value": "tools-manifest.json" },
+        { "label": "Shell", "value": "tools/view.html" }
+      ],
+      "links": [
+        { "label": "Browse All Tools", "url": "../tools/" }
+      ]
+    },
+    {
+      "id": "applet-audio-labs",
+      "label": "Audio & DSP Labs",
+      "domain": "tools",
+      "parentIds": ["applets-suite"],
+      "childrenIds": [],
+      "status": "Live",
+      "summary": "Browser audio suite: Lyric-Sync Studio (two-handed LRC/ID3v2.3 & cmyk-lyric-sync/v1 authoring), Wavefold Synth Lab (wavefolder + oscilloscope), and Orbital Loop Studio (6-band EQ & equal-power loops).",
+      "layout": { "x": 1000, "y": 348 },
+      "metrics": [
+        { "label": "Applets", "value": "3 Audio Labs" },
+        { "label": "Authoring", "value": "LRC · ID3v2.3 · JSON" },
+        { "label": "DSP", "value": "Wavefolder · 6-Band EQ" }
+      ],
+      "links": [
+        { "label": "Lyric-Sync Studio", "url": "../tools/view.html?file=applets/audio/lyric-sync-studio.html" },
+        { "label": "Wavefold Synth Lab", "url": "../tools/view.html?file=applets/audio/wavefold-synth.html" },
+        { "label": "Orbital Loop Studio", "url": "../tools/view.html?file=applets/audio/orbital-loop-studio.html" }
+      ]
+    },
+    {
+      "id": "applet-shader-lab",
+      "label": "Shader Lab",
+      "domain": "tools",
+      "parentIds": ["applets-suite"],
+      "childrenIds": [],
+      "status": "Live",
+      "summary": "Live GLSL fragment shader workbench with error readout, interactive uniforms, and continuous photoelastic stress-bands shaders shared with the main site.",
+      "layout": { "x": 1000, "y": 442 },
+      "metrics": [
+        { "label": "Category", "value": "LAB / Shaders" },
+        { "label": "Language", "value": "GLSL / WebGL" }
+      ],
+      "links": [
+        { "label": "Open Shader Lab", "url": "../tools/view.html?file=applets/shaders/shader-lab.html" }
+      ]
+    },
+    {
+      "id": "applet-logicforge",
+      "label": "LogicForge EDA",
+      "domain": "tools",
+      "parentIds": ["applets-suite"],
+      "childrenIds": [],
+      "status": "Live",
+      "summary": "Browser-based logic gate, finite-state machine (FSM), and Verilog planner with live digital logic inspection.",
+      "layout": { "x": 1000, "y": 536 },
+      "metrics": [
+        { "label": "Category", "value": "EDA / Hardware" },
+        { "label": "Domains", "value": "Gates · FSM · Verilog" }
+      ],
+      "links": [
+        { "label": "Open LogicForge EDA", "url": "../tools/view.html?file=applets/eda/logicforge.html" }
+      ]
+    },
+    {
+      "id": "applet-physics-math",
+      "label": "Physics & Math Labs",
+      "domain": "tools",
+      "parentIds": ["applets-suite"],
+      "childrenIds": [],
+      "status": "Live",
+      "summary": "Four interactive simulation benches: Fluid Sim (2D Navier-Stokes), Bézier Optics Lab (ray reflection/refraction), Fourier Epicycles Lab (DFT phasors), and Spinor Visualizer (3D SU(2) / Bloch sphere).",
+      "layout": { "x": 1000, "y": 630 },
+      "metrics": [
+        { "label": "Applets", "value": "4 Simulation Labs" },
+        { "label": "Solvers", "value": "Navier-Stokes · Optics · DFT · SU(2)" }
+      ],
+      "links": [
+        { "label": "Fluid Sim", "url": "../tools/view.html?file=applets/physics/fluid-sim.html" },
+        { "label": "Bézier Optics Lab", "url": "../tools/view.html?file=applets/physics/bezier-optics.html" },
+        { "label": "Fourier Epicycles", "url": "../tools/view.html?file=applets/math/fourier-epicycles.html" },
+        { "label": "Spinor Visualizer", "url": "../tools/view.html?file=applets/math/spinor-visualizer.html" }
+      ]
+    }
+  ],
+  "edges": [
+    { "id": "e-plat-visuals", "from": "kyzer-platform", "to": "visuals-gallery", "type": "repo", "label": "visuals manifest" },
+    { "id": "e-plat-grid", "from": "kyzer-platform", "to": "grid-shader", "type": "repo", "label": "shell & grid" },
+    { "id": "e-plat-allo", "from": "kyzer-platform", "to": "allo-runtime", "type": "repo", "label": "project host" },
+    { "id": "e-plat-offaxis", "from": "kyzer-platform", "to": "offaxis-sim", "type": "repo", "label": "project host" },
+    { "id": "e-plat-neobyte", "from": "kyzer-platform", "to": "neobyte-player", "type": "repo", "label": "project host" },
+    { "id": "e-plat-drones", "from": "kyzer-platform", "to": "neural-drones", "type": "repo", "label": "project host" },
+    { "id": "e-plat-applets", "from": "kyzer-platform", "to": "applets-suite", "type": "repo", "label": "tools manifest" },
+
+    { "id": "e-allo-alloy", "from": "allo-runtime", "to": "allo-alloy-client", "type": "data", "label": "run summaries" },
+    { "id": "e-alloy-allo-sig", "from": "allo-alloy-client", "to": "allo-runtime", "type": "signal", "label": "approval steer" },
+    { "id": "e-allo-allotrope", "from": "allo-runtime", "to": "allo-allotrope", "type": "data", "label": "json contracts" },
+
+    { "id": "e-offaxis-loco", "from": "offaxis-sim", "to": "offaxis-locomotion", "type": "signal", "label": "6-dof control" },
+    { "id": "e-offaxis-optics", "from": "offaxis-sim", "to": "offaxis-optics", "type": "data", "label": "visor telemetry" },
+    { "id": "e-offaxis-bus", "from": "offaxis-locomotion", "to": "offaxis-optics", "type": "power", "label": "flight bus" },
+
+    { "id": "e-neo-lyric", "from": "neobyte-player", "to": "neobyte-lyric-contract", "type": "data", "label": "lyric + peaks" },
+    { "id": "e-neo-shader", "from": "neobyte-player", "to": "neobyte-shader-stage", "type": "signal", "label": "analyser fft" },
+
+    { "id": "e-drone-mlp", "from": "neural-drones", "to": "drone-physics-mlp", "type": "signal", "label": "sensor → policy" },
+    { "id": "e-drone-quant", "from": "neural-drones", "to": "drone-quant-c99", "type": "data", "label": "quant pipeline" },
+    { "id": "e-mlp-quant", "from": "drone-physics-mlp", "to": "drone-quant-c99", "type": "data", "label": "110 fp32 params" },
+
+    { "id": "e-app-audio", "from": "applets-suite", "to": "applet-audio-labs", "type": "repo", "label": "audio applets" },
+    { "id": "e-app-shader", "from": "applets-suite", "to": "applet-shader-lab", "type": "repo", "label": "shader applet" },
+    { "id": "e-app-eda", "from": "applets-suite", "to": "applet-logicforge", "type": "repo", "label": "eda applet" },
+    { "id": "e-app-phys", "from": "applets-suite", "to": "applet-physics-math", "type": "repo", "label": "lab applets" },
+
+    { "id": "e-x-lyric-studio", "from": "applet-audio-labs", "to": "neobyte-lyric-contract", "type": "data", "label": "cmyk-lyric-sync/v1" },
+    { "id": "e-x-shader-grid", "from": "applet-shader-lab", "to": "grid-shader", "type": "data", "label": "glsl stress-bands" },
+    { "id": "e-x-shader-visuals", "from": "applet-shader-lab", "to": "visuals-gallery", "type": "data", "label": "webgl stills" },
+    { "id": "e-x-offaxis-visuals", "from": "offaxis-sim", "to": "visuals-gallery", "type": "data", "label": "engine captures" },
+    { "id": "e-x-shader-neo", "from": "applet-shader-lab", "to": "neobyte-shader-stage", "type": "signal", "label": "webgl shader core" },
+    { "id": "e-x-quant-eda", "from": "drone-quant-c99", "to": "applet-logicforge", "type": "power", "label": "mcu / hdl target" },
+    { "id": "e-x-grid-power", "from": "grid-shader", "to": "kyzer-platform", "type": "power", "label": "low-power watchdog" }
+  ]
+}

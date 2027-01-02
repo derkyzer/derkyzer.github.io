@@ -1,0 +1,14 @@
+/* HUMAN */
+Name: Kyzer Weber
+Site: https://kyzerweber.com
+Location: Huntsville, AL · CST · UTC-6
+
+/* SITE */
+Built with: HTML, CSS, vanilla JavaScript, WebGL
+Fonts: Inter, JetBrains Mono, Lexend
+Hosting: GitHub Pages
+Frameworks: None
+Last updated: 2026-12-29
+
+/* NOTE */
+If you are reading this, try Ctrl+K on the site.
