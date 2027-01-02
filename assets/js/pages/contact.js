@@ -27,6 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: 'substack', name: 'Substack', url: 'https://substack.com/@kyzerweber' },
     { id: 'itch', name: 'itch.io', url: 'https://kyzerweber.itch.io/' },
     { id: 'kofi', name: 'Ko-fi', url: 'https://ko-fi.com/kyzerweber' },
+    { id: 'linkedin', name: 'LinkedIn', url: 'https://www.linkedin.com/in/kyzerw' },
   ];
 
   const ring = document.getElementById('radarRing');
@@ -51,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let angularVelocity = 0.0055;
   const BASE_SPEED = 0.0055;
   const DRAG_SENSITIVITY = 0.0085;
-  const DRAG_THRESHOLD_PX = 6;
+  const DRAG_THRESHOLD_PX = 10;
   const FRICTION = 0.945;
   const MAX_VELOCITY = 0.22;
   let isHovered = false;
@@ -165,13 +166,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function setIdleReadout() {
     if (!targetName || hoveredNodeName) return;
+    const pointerInside = Boolean(viewport && typeof viewport.matches === 'function' && viewport.matches(':hover'));
     if (isDragging) {
       targetName.textContent = 'Spinning';
     } else if (isMotionReduced()) {
       targetName.textContent = 'Stationary';
-    } else if (Math.abs(angularVelocity) > Math.abs(BASE_SPEED) * 2.2) {
-      targetName.textContent = 'Spinning';
-    } else if (isHovered) {
+    } else if (isHovered || pointerInside) {
       targetName.textContent = 'Paused';
     } else {
       targetName.textContent = 'Rotating';
@@ -362,6 +362,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function animateRing() {
     const reduced = isMotionReduced();
+    const pointerInside = Boolean(viewport && typeof viewport.matches === 'function' && viewport.matches(':hover'));
+    const engaged = isHovered || pointerInside || Boolean(hoveredNodeName);
+
     if (reduced && !isDragging && Math.abs(angularVelocity) < 0.0005) {
       angularVelocity = 0;
       stopLoop();
@@ -369,9 +372,11 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    const targetTilt = isDragging ? 52 : isHovered && !reduced ? 0 : reduced ? 0 : 60;
+    // Only lay back down while actively spinning/dragging; stand straight up (0deg) on hover/focus
+    const targetTilt = isDragging ? 52 : (engaged || reduced) ? 0 : 60;
+    const tiltLerp = isDragging ? 0.16 : engaged ? 0.18 : 0.09;
     if (Math.abs(targetTilt - currentTilt) > 0.01) {
-      currentTilt += (targetTilt - currentTilt) * 0.09;
+      currentTilt += (targetTilt - currentTilt) * tiltLerp;
     } else {
       currentTilt = targetTilt;
     }
@@ -380,10 +385,14 @@ document.addEventListener('DOMContentLoaded', () => {
       if (reduced) {
         currentAngle += angularVelocity;
         angularVelocity *= 0.92;
-      } else if (isHovered) {
-        // Let a user-imparted spin coast even while hovering, then settle softly to a pause
+      } else if (hoveredNodeName) {
+        // Hard-stop under the cursor when hovering a node so clicking is effortless
+        angularVelocity = 0;
+      } else if (engaged) {
+        // Stop promptly when mousing over the frame so icons sit still and clickable
         currentAngle += angularVelocity;
-        angularVelocity *= Math.abs(angularVelocity) > 0.0008 ? FRICTION : 0;
+        angularVelocity *= 0.72;
+        if (Math.abs(angularVelocity) < 0.002) angularVelocity = 0;
       } else {
         // Ease smoothly from throw velocity back to the calm base rotation speed
         currentAngle += angularVelocity;
@@ -450,7 +459,7 @@ document.addEventListener('DOMContentLoaded', () => {
       suppressClickTimer = setTimeout(() => {
         suppressClick = false;
         suppressClickTimer = null;
-      }, 80);
+      }, 50);
       // Decay velocity if pointer lingered before release
       const ageMs = performance.now() - lastMoveTime;
       if (ageMs > 90) {
@@ -463,20 +472,34 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (viewport) {
     viewport.addEventListener('pointerenter', (e) => {
-      if (e.pointerType === 'mouse') {
+      if (e.pointerType !== 'touch') {
         isHovered = true;
         setIdleReadout();
       }
     });
+    viewport.addEventListener('mouseenter', () => {
+      isHovered = true;
+      setIdleReadout();
+    });
     viewport.addEventListener('pointerleave', (e) => {
-      if (e.pointerType === 'mouse') {
+      if (e.pointerType !== 'touch') {
         isHovered = false;
         hoveredNodeName = null;
         setIdleReadout();
       }
     });
+    viewport.addEventListener('mouseleave', () => {
+      isHovered = false;
+      hoveredNodeName = null;
+      setIdleReadout();
+    });
     viewport.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
+      suppressClick = false;
+      if (suppressClickTimer) {
+        clearTimeout(suppressClickTimer);
+        suppressClickTimer = null;
+      }
       // Do NOT preventDefault, do NOT capture pointer, and do NOT suppress click until deadzone exceeded
       isPointerDown = true;
       isDragging = false;
@@ -490,6 +513,9 @@ document.addEventListener('DOMContentLoaded', () => {
       dragDistance = 0;
     });
     viewport.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'touch') {
+        isHovered = true;
+      }
       if (!isPointerDown || e.pointerId !== activePointerId) return;
       const distFromStart = Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY);
       if (!isDragging) {
